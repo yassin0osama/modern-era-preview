@@ -1,0 +1,1721 @@
+<?php
+// Prevent direct execution of view files without the application bootstrap.
+if (!function_exists('h')) {
+    $_SERVER['REQUEST_URI'] = '/';
+    require dirname(__DIR__) . '/index.php';
+    exit;
+}
+?>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نسق الهوية للدعاية والإعلان</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --gold: #f6741f;
+            --gold-light: #ff8b35;
+            --gold-dark: #c94d00;
+            --navy: #251867;
+            --navy-mid: #342482;
+            --navy-light: #4935a0;
+            --white: #f7f2ff;
+            --cream: #f5f3f8;
+            --text-muted: #777282;
+            --border: rgba(246, 116, 31, 0.2);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--cream);
+            color: var(--navy);
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* ─── SCROLLBAR ─── */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--navy); }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+        /* ─── HEADER ─── */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            padding: 0 2rem;
+            transition: all 0.5s ease;
+        }
+
+        header.scrolled {
+            background: rgba(37, 24, 103, 0.97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+        }
+
+        .header-inner {
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            text-decoration: none;
+        }
+
+        .logo-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--gold);
+            transition: transform 0.3s;
+        }
+
+        .logo:hover .logo-img { transform: rotate(5deg) scale(1.05); }
+
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.1;
+        }
+
+        .logo-text .brand {
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 0.02em;
+        }
+
+        .logo-text .tagline {
+            font-size: 0.7rem;
+            color: var(--gold);
+            font-weight: 300;
+            letter-spacing: 0.08em;
+        }
+
+        nav {
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+
+        nav a {
+            color: rgba(244, 241, 235, 0.8);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            right: 0;
+            width: 0;
+            height: 1px;
+            background: var(--gold);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover { color: var(--gold); }
+        nav a:hover::after { width: 100%; }
+
+        .nav-cta {
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+            color: var(--navy) !important;
+            padding: 9px 24px;
+            border-radius: 3px;
+            font-weight: 700 !important;
+            font-size: 0.85rem !important;
+            transition: all 0.3s ease !important;
+        }
+
+        .nav-cta::after { display: none !important; }
+        .nav-cta:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(200, 169, 110, 0.4);
+            color: var(--navy) !important;
+        }
+
+        /* ─── HERO ─── */
+        .hero {
+            min-height: 100vh;
+            position: relative;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background: center/cover no-repeat;
+            background-attachment: fixed;
+            transform: scale(1.05);
+            transition: transform 8s ease;
+        }
+
+        .hero-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(
+                135deg,
+                rgba(37, 24, 103, 0.92) 0%,
+                rgba(37, 24, 103, 0.7) 50%,
+                rgba(37, 24, 103, 0.85) 100%
+            );
+        }
+
+        .hero-lines {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .hero-lines::before {
+            content: '';
+            position: absolute;
+            top: 0; right: -10%;
+            width: 60%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                -60deg,
+                transparent,
+                transparent 60px,
+                rgba(246, 116, 31, 0.04) 60px,
+                rgba(246, 116, 31, 0.04) 61px
+            );
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            width: 100%;
+            padding-top: 80px;
+        }
+
+        .hero-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeUp 0.8s 0.2s forwards;
+        }
+
+        .hero-eyebrow span {
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            color: var(--gold);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .eyebrow-line {
+            width: 60px;
+            height: 1px;
+            background: var(--gold);
+            opacity: 0.6;
+        }
+
+        .hero h1 {
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            font-size: clamp(2.8rem, 6vw, 5.5rem);
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeUp 0.8s 0.4s forwards;
+        }
+
+        .hero h1 em {
+            font-style: normal;
+            color: var(--gold);
+            position: relative;
+        }
+
+        .hero-sub {
+            font-size: 1.2rem;
+            color: rgba(244, 241, 235, 0.7);
+            max-width: 550px;
+            line-height: 1.8;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeUp 0.8s 0.6s forwards;
+            font-weight: 300;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeUp 0.8s 0.8s forwards;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+            color: var(--navy);
+            padding: 15px 36px;
+            border-radius: 3px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.03em;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(200, 169, 110, 0.4);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            color: var(--white);
+            padding: 14px 36px;
+            border-radius: 3px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: 1px solid rgba(244, 241, 235, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            transform: translateY(-3px);
+        }
+
+        .hero-stats {
+            position: absolute;
+            bottom: 60px;
+            left: 2rem;
+            right: 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+            display: flex;
+            gap: 3rem;
+            opacity: 0;
+            animation: fadeUp 0.8s 1s forwards;
+            z-index: 5;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-num {
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: rgba(244, 241, 235, 0.6);
+            letter-spacing: 0.05em;
+            margin-top: 4px;
+        }
+
+        .stat-divider {
+            width: 1px;
+            background: rgba(200, 169, 110, 0.3);
+            align-self: stretch;
+        }
+
+        .scroll-hint {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            animation: fadeIn 1s 1.5s forwards;
+            z-index: 5;
+        }
+
+        .scroll-hint span {
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            color: rgba(244, 241, 235, 0.4);
+        }
+
+        .scroll-line {
+            width: 1px;
+            height: 50px;
+            background: linear-gradient(to bottom, var(--gold), transparent);
+            animation: scrollPulse 2s infinite;
+        }
+
+        /* ─── HERO SLIDESHOW ─── */
+        .hero-slideshow {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        .hero-slide {
+            position: absolute;
+            inset: 0;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 1.5s ease-in-out;
+        }
+
+        .hero-slide.active {
+            opacity: 1;
+        }
+
+        .hero-dots {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .hero-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            background: transparent;
+            cursor: pointer;
+            transition: all 0.3s;
+            padding: 0;
+        }
+
+        .hero-dot.active {
+            background: var(--gold);
+            border-color: var(--gold);
+        }
+
+        .hero-dot:hover {
+            border-color: var(--gold);
+        }
+
+        /* ─── SECTION COMMONS ─── */
+        section { position: relative; }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 5rem;
+        }
+
+        .section-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 1rem;
+        }
+
+        .section-eyebrow span {
+            font-size: 0.72rem;
+            letter-spacing: 0.22em;
+            color: var(--gold);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .eyebrow-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--gold);
+            opacity: 0.5;
+        }
+
+        .section-header h2 {
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 900;
+            color: var(--navy);
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 550px;
+            margin: 0 auto;
+            line-height: 1.8;
+        }
+
+        /* ─── ABOUT ─── */
+        .about {
+            padding: 8rem 0;
+            background: var(--cream);
+        }
+
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6rem;
+            align-items: center;
+        }
+
+        .about-visual {
+            position: relative;
+        }
+
+        .about-img-main {
+            width: 100%;
+            aspect-ratio: 4/3;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+        }
+
+        .about-img-frame {
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            width: 100%;
+            height: 100%;
+            border: 2px solid var(--gold);
+            border-radius: 4px;
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        .about-badge {
+            position: absolute;
+            bottom: -30px;
+            left: -30px;
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--navy), var(--navy-light));
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(10, 22, 40, 0.3);
+        }
+
+        .about-badge .num {
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .about-badge .lbl {
+            font-size: 0.62rem;
+            color: rgba(244, 241, 235, 0.6);
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+        }
+
+        .about-text h2 {
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: var(--navy);
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        .about-text h2 em {
+            font-style: normal;
+            color: var(--gold-dark);
+        }
+
+        .about-text p {
+            color: #555;
+            line-height: 1.9;
+            margin-bottom: 2.5rem;
+            font-size: 0.98rem;
+        }
+
+        .features-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            border-radius: 4px;
+            background: white;
+            border: 1px solid rgba(200, 169, 110, 0.12);
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover {
+            border-color: rgba(200, 169, 110, 0.4);
+            box-shadow: 0 4px 20px rgba(10, 22, 40, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--navy);
+            font-size: 0.85rem;
+        }
+
+        .feature-item span {
+            font-size: 0.85rem;
+            color: var(--navy);
+            font-weight: 500;
+            line-height: 1.5;
+            margin-top: 2px;
+        }
+
+        /* ─── SERVICES ─── */
+        .services {
+            padding: 8rem 0;
+            background: var(--navy);
+            overflow: hidden;
+        }
+
+        .services .section-header h2 { color: var(--white); }
+        .services .section-header p { color: rgba(244, 241, 235, 0.5); }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5px;
+            background: rgba(246, 116, 31, 0.15);
+            border: 1px solid rgba(246, 116, 31, 0.15);
+        }
+
+        .service-card {
+            background: var(--navy-mid);
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+            display: block;
+            transition: all 0.4s ease;
+        }
+
+        .service-card:hover {
+            background: var(--navy-light);
+            z-index: 2;
+        }
+
+        .service-card-inner {
+            padding: 2.5rem;
+            height: 100%;
+            position: relative;
+        }
+
+        .service-num {
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            color: rgba(246, 116, 31, 0.08);
+            line-height: 1;
+            margin-bottom: -10px;
+            transition: color 0.4s;
+        }
+
+        .service-card:hover .service-num {
+            color: rgba(246, 116, 31, 0.15);
+        }
+
+        .service-img-wrap {
+            width: 100%;
+            height: 180px;
+            overflow: hidden;
+            border-radius: 3px;
+            margin-bottom: 1.5rem;
+        }
+
+        .service-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+            filter: brightness(0.85);
+        }
+
+        .service-card:hover .service-img-wrap img {
+            transform: scale(1.08);
+            filter: brightness(1);
+        }
+
+        .service-card h3 {
+            font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 0.8rem;
+            line-height: 1.4;
+            transition: color 0.3s;
+        }
+
+        .service-card:hover h3 { color: var(--gold-light); }
+
+        .service-card p {
+            font-size: 0.83rem;
+            color: rgba(244, 241, 235, 0.5);
+            line-height: 1.8;
+        }
+
+        .service-arrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 1.2rem;
+            font-size: 0.8rem;
+            color: var(--gold);
+            font-weight: 600;
+            opacity: 0;
+            transform: translateX(-10px);
+            transition: all 0.3s ease;
+        }
+
+        .service-card:hover .service-arrow {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ─── PARTNERS ─── */
+        .partners {
+            padding: 8rem 0;
+            background: white;
+        }
+
+        .partners-strip {
+            overflow: hidden;
+            margin-top: 3rem;
+            padding: 10px 0;
+            direction: ltr;
+        }
+
+        .partners-strip:hover .partners-track { animation-play-state: paused; }
+
+        .partners-track {
+            display: flex;
+            align-items: center;
+            width: max-content;
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .partner-slide {
+            flex-shrink: 0;
+            width: 180px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 16px;
+            border-right: 1px solid rgba(37, 24, 103, 0.08);
+        }
+
+        .partner-slide img {
+            height: 60px;
+            width: auto;
+            max-width: 148px;
+            object-fit: contain;
+            filter: none;
+            opacity: 1;
+            transition: transform 0.4s ease;
+        }
+
+        .partner-slide:hover img {
+            transform: scale(1.1);
+        }
+
+        .partners-empty {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+        }
+
+        /* ─── REVIEWS ─── */
+        .reviews {
+            padding: 8rem 0;
+            background: var(--cream);
+        }
+
+        .reviews-top {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.75rem;
+            margin-bottom: 3rem;
+        }
+
+        .review-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .review-card-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .review-avatar {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-dark), var(--gold-light));
+            color: var(--navy);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .review-card-name { font-weight: 700; color: var(--navy); }
+        .review-card-date { font-size: 0.75rem; color: var(--text-muted); }
+
+        .review-card-message {
+            color: #4a5c5e;
+            line-height: 1.8;
+            font-size: 0.92rem;
+            flex: 1;
+        }
+
+        .review-card-images {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .review-card-images img {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+        }
+
+        .reviews-empty {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            grid-column: 1 / -1;
+        }
+
+        /* ─── REVIEW MODAL ─── */
+        .review-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(37, 24, 103, 0.75);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .review-modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .review-modal {
+            background: var(--cream);
+            border-radius: 10px;
+            max-width: 560px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 2.5rem;
+            position: relative;
+            transform: translateY(20px);
+            transition: transform 0.25s ease;
+        }
+
+        .review-modal-overlay.active .review-modal { transform: translateY(0); }
+
+        .review-modal-close {
+            position: absolute;
+            top: 1.2rem;
+            left: 1.2rem;
+            background: transparent;
+            border: none;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .review-modal h3 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--navy);
+            margin-bottom: 0.4rem;
+        }
+
+        .review-modal p.hint {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .review-form .form-group { margin-bottom: 1.1rem; }
+
+        .review-form label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--navy);
+            margin-bottom: 6px;
+        }
+
+        .review-form input[type="text"],
+        .review-form input[type="tel"],
+        .review-form textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            background: white;
+            color: var(--navy);
+        }
+
+        .review-form input:focus,
+        .review-form textarea:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .review-form textarea { resize: vertical; min-height: 100px; }
+
+        .review-photo-zone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.2s ease;
+        }
+
+        .review-photo-zone:hover, .review-photo-zone.dragover { border-color: var(--gold); }
+
+        .review-photo-zone i { color: var(--gold); font-size: 1.4rem; margin-bottom: 6px; }
+        .review-photo-zone p { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
+
+        .review-photo-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .review-photo-count { font-size: 0.8rem; color: var(--text-muted); }
+
+        .review-clear-all-btn {
+            background: none;
+            border: none;
+            color: var(--gold-dark);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .review-photo-previews {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .review-photo-thumb {
+            position: relative;
+            width: 72px;
+            height: 72px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .review-photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        .review-photo-thumb .remove-photo-btn {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(37, 24, 103, 0.85);
+            color: white;
+            border: none;
+            font-size: 0.65rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .review-photo-thumb .remove-photo-btn:hover { background: var(--gold-dark); }
+
+        .review-form-error {
+            background: rgba(220, 53, 69, 0.1);
+            color: #c0392b;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .review-form-success {
+            text-align: center;
+            padding: 2rem 0;
+            display: none;
+        }
+
+        .review-form-success i {
+            font-size: 3rem;
+            color: #27ae60;
+            margin-bottom: 1rem;
+        }
+
+        .review-submit-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .review-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        @media (max-width: 900px) {
+            .reviews-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* ─── CONTACT ─── */
+        .contact {
+            padding: 8rem 0;
+            background: var(--navy);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.6fr;
+            gap: 5rem;
+            align-items: start;
+        }
+
+        .contact .section-header {
+            text-align: right;
+            margin-bottom: 3rem;
+        }
+
+        .contact .section-header h2 { color: var(--white); }
+
+        .contact-info-block { margin-bottom: 2rem; }
+
+        .contact-info-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(246, 116, 31, 0.12);
+            transition: all 0.3s;
+        }
+
+        .contact-info-item:first-child { border-top: 1px solid rgba(246, 116, 31, 0.12); }
+        .contact-info-item:hover { padding-right: 8px; }
+
+        .contact-icon {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border: 1px solid rgba(246, 116, 31, 0.3);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .contact-info-item:hover .contact-icon {
+            background: var(--gold);
+            color: var(--navy);
+            border-color: var(--gold);
+        }
+
+        .contact-info-text small {
+            font-size: 0.68rem;
+            color: rgba(244, 241, 235, 0.4);
+            letter-spacing: 0.1em;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .contact-info-text strong {
+            color: var(--white);
+            font-size: 0.95rem;
+            font-weight: 600;
+            direction: ltr;
+            display: block;
+        }
+
+        .social-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 2rem;
+        }
+
+        .social-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 20px;
+            border: 1px solid rgba(246, 116, 31, 0.25);
+            border-radius: 3px;
+            text-decoration: none;
+            color: rgba(244, 241, 235, 0.7);
+            font-size: 0.82rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .social-btn:hover {
+            border-color: var(--gold);
+            color: var(--gold);
+            background: rgba(246, 116, 31, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .map-container {
+            border-radius: 4px;
+            overflow: hidden;
+            height: 420px;
+            border: 1px solid rgba(246, 116, 31, 0.2);
+            position: relative;
+        }
+
+        .map-open-btn {
+            position: absolute;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--gold);
+            color: white;
+            padding: 10px 22px;
+            border-radius: 3px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 20px rgba(246, 116, 31, 0.4);
+            transition: all 0.3s;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        .map-open-btn:hover {
+            background: var(--gold-dark);
+            transform: translateX(-50%) translateY(-2px);
+            box-shadow: 0 8px 30px rgba(246, 116, 31, 0.5);
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            filter: grayscale(0.3);
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            background: #120a32;
+            padding: 2.5rem 0;
+            border-top: 1px solid rgba(246, 116, 31, 0.1);
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .footer-copy {
+            font-size: 0.82rem;
+            color: rgba(244, 241, 235, 0.35);
+        }
+
+        .footer-copy strong { color: var(--gold); font-weight: 600; }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-links a {
+            font-size: 0.8rem;
+            color: rgba(244, 241, 235, 0.35);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-links a:hover { color: var(--gold); }
+
+        /* ─── ANIMATIONS ─── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes scrollPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ─── RESPONSIVE ─── */
+        @media (max-width: 1024px) {
+            .about-grid { grid-template-columns: 1fr; gap: 4rem; }
+            .about-visual { max-width: 500px; }
+            .services-grid { grid-template-columns: repeat(2, 1fr); }
+            .contact-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 768px) {
+            nav { display: none; }
+            .hero h1 { font-size: 2.5rem; }
+            .hero-stats { flex-wrap: wrap; gap: 1.5rem; bottom: 30px; }
+            .services-grid { grid-template-columns: 1fr; }
+            .reviews-grid { grid-template-columns: 1fr; }
+            .review-modal { padding: 1.75rem; }
+            .features-list { grid-template-columns: 1fr; }
+            .hero-bg { background-attachment: scroll; }
+            .footer-inner { flex-direction: column; text-align: center; }
+            .footer-links { justify-content: center; }
+            .about-badge { width: 90px; height: 90px; bottom: -20px; left: -15px; }
+            .about-badge .num { font-size: 1.4rem; }
+            .hero-dots { bottom: 75px; }
+            .hero-slideshow + .hero-lines + .hero-content { padding-top: 60px; }
+        }
+
+        @media (max-width: 480px) {
+            .social-row { flex-direction: column; }
+            .hero-actions { flex-direction: column; }
+            .partner-slide { padding: 16px 24px; }
+            .partner-slide img { height: 45px; }
+            .stat-num { font-size: 1.8rem; }
+        }
+    </style>
+    <link rel="stylesheet" href="/css/gallery.css">
+    <link rel="stylesheet" href="/css/premium.css?v=20260715">
+</head>
+<body class="site-home">
+
+    <!-- ══════════ HEADER ══════════ -->
+    <header id="header">
+        <div class="header-inner">
+            <a href="#home" class="logo">
+                <img src="/assets/logo-nasaq-light.png" alt="شعار نسق الهوية" class="logo-img">
+                <div class="logo-text">
+                    <span class="brand">نسق الهوية</span>
+                    <span class="tagline">للدعاية والإعلان والديكورات</span>
+                </div>
+            </a>
+            <nav>
+                <a href="#home">الرئيسية</a>
+                <a href="#about">من نحن</a>
+                <a href="#services">خدماتنا</a>
+                <a href="#partners">شركاؤنا</a>
+                <a href="#reviews">آراء عملائنا</a>
+                <a href="#contact" class="nav-cta">تواصل معنا</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ══════════ HERO ══════════ -->
+    <section class="hero" id="home">
+        <?php if (count($heroImages) > 0): ?>
+        <div class="hero-slideshow" id="heroSlideshow">
+            <?php foreach ($heroImages as $index => $img): ?>
+            <div class="hero-slide<?= $index === 0 ? ' active' : '' ?>" data-index="<?= h($index) ?>" style="background-image: url('<?= h($img['url'] ?? '') ?>');"></div>
+            <?php endforeach; ?>
+            <?php if (count($heroImages) > 1): ?>
+            <div class="hero-dots">
+                <?php foreach ($heroImages as $index => $_): ?>
+                <button class="hero-dot<?= $index === 0 ? ' active' : '' ?>" data-index="<?= h($index) ?>" aria-label="الشريحة <?= h($index + 1) ?>"></button>
+                <?php endforeach; ?>
+            </div>
+            <?php endif; ?>
+        </div>
+        <?php else: ?>
+        <div class="hero-bg" id="heroBg" style="background-image: url('https://i.postimg.cc/GmxYZW1w/Generated-Image-October-01-2025-8-41-PM.png');"></div>
+        <?php endif; ?>
+        <div class="hero-lines"></div>
+        <div class="container hero-content">
+            <div class="hero-eyebrow">
+                <div class="eyebrow-line"></div>
+                <span>الدمام · المملكة العربية السعودية</span>
+                <div class="eyebrow-line"></div>
+            </div>
+            <h1>رواد صناعة<br><em>الإعلان والواجهات</em></h1>
+            <p class="hero-sub">حلول دعائية مبتكرة تجعل علامتك التجارية تتألق. من الواجهات المعمارية إلى اللوحات الإعلانية — نصنع الانطباع الأول.</p>
+            <div class="hero-actions">
+                <a href="#services" class="btn-primary">
+                    <i class="fas fa-th-large"></i>
+                    استعرض خدماتنا
+                </a>
+                <a href="#contact" class="btn-outline">
+                    <i class="fas fa-phone-alt"></i>
+                    اتصل بنا الآن
+                </a>
+            </div>
+        </div>
+
+        <div class="hero-stats container">
+            <div class="stat-item">
+                <span class="stat-num">+5000</span>
+                <span class="stat-label">مشروع منجز</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-num">+4000</span>
+                <span class="stat-label">شريك استراتيجي</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+                <span class="stat-num">100%</span>
+                <span class="stat-label">رضا العملاء</span>
+            </div>
+        </div>
+
+        <div class="scroll-hint">
+            <span>اكتشف المزيد</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <!-- ══════════ ABOUT ══════════ -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div class="about-visual reveal">
+                    <?php if (count($aboutImages) > 0): ?>
+                    <img src="<?= h($aboutImages[0]['url'] ?? '') ?>" alt="نسق الهوية" class="about-img-main">
+                    <?php else: ?>
+                    <img src="https://i.postimg.cc/9fdpRtks/Whats-App-Image-2026-07-14-at-3-49-21-PM.jpg" alt="" class="about-img-main">
+                    <?php endif; ?>
+                    <div class="about-img-frame"></div>
+                    <div class="about-badge">
+                        <span class="num">+15</span>
+                        <span class="lbl">سنوات خبرة</span>
+                    </div>
+                </div>
+                <div class="about-text reveal">
+                    <div class="section-eyebrow" style="margin-bottom:1rem">
+                        <div class="eyebrow-dot"></div>
+                        <span>من نحن</span>
+                        <div class="eyebrow-dot"></div>
+                    </div>
+                    <h2>نحول أفكارك<br>إلى <em>واجهات لا تُنسى</em></h2>
+                    <p>وكالة نسق الهوية رائدة في تقديم حلول دعائية وإعلانية مبتكرة منذ تأسيسها. نضع نصب أعيننا رؤية عملائنا ونحولها إلى واقع ملموس بأعلى معايير الجودة والدقة والإبداع.</p>
+                    <div class="features-list">
+                        <div class="feature-item">
+                            <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                            <span>سرعة ودقة في التنفيذ</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon"><i class="fas fa-gem"></i></div>
+                            <span>أعلى معايير الجودة</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon"><i class="fas fa-tag"></i></div>
+                            <span>أسعار تنافسية</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
+                            <span>التزام بمواعيد التسليم</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                            <span>أطول فترة ضمان</span>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon"><i class="fas fa-users"></i></div>
+                            <span>فريق محترف متخصص</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════ SERVICES ══════════ -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-eyebrow">
+                    <div class="eyebrow-dot"></div>
+                    <span>ما نقدمه</span>
+                    <div class="eyebrow-dot"></div>
+                </div>
+                <h2>خدماتنا المتكاملة</h2>
+                <p>من الفكرة إلى التنفيذ — نقدم حلولاً إعلانية شاملة تناسب كل احتياجاتك</p>
+            </div>
+            <div class="services-grid">
+                <?php foreach ($services as $service): ?>
+                <a href="<?= h($service['link'] ?? '') ?>" class="service-card reveal">
+                    <div class="service-card-inner">
+                        <div class="service-num"><?= h($service['num'] ?? '') ?></div>
+                        <div class="service-img-wrap">
+                            <?php if (!empty($service['first_image'])): ?>
+                            <img src="<?= h($service['first_image'] ?? '') ?>" alt="<?= h($service['title'] ?? '') ?>">
+                            <?php else: ?>
+                            <div style="width:100%;height:100%;background:linear-gradient(135deg,var(--navy),var(--navy-light));display:flex;align-items:center;justify-content:center;color:var(--gold);">
+                                <i class="fas fa-image" style="font-size:2rem;opacity:0.3;"></i>
+                            </div>
+                            <?php endif; ?>
+                        </div>                        <h3><?= h($service['title'] ?? '') ?></h3>
+                        <p><?= h($service['desc'] ?? '') ?></p>
+                        <div class="service-arrow"><i class="fas fa-arrow-left"></i> تفاصيل أكثر</div>
+                    </div>
+                </a>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════ PARTNERS ══════════ -->
+    <section class="partners" id="partners">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-eyebrow">
+                    <div class="eyebrow-dot"></div>
+                    <span>ثقة متبادلة</span>
+                    <div class="eyebrow-dot"></div>
+                </div>
+                <h2>شركاء النجاح</h2>
+                <p>نفخر بشراكتنا مع أبرز الشركات والمؤسسات الرائدة في المجال</p>
+            </div>
+            <div class="partners-strip">
+                <?php if (count($partnerImages) > 0): ?>
+                <div class="partners-track">
+                    <?php foreach ($partnerImages as $img): ?>
+                    <div class="partner-slide">
+                        <img src="<?= h($img['url'] ?? '') ?>" alt="<?= h(pathinfo((string)($img['filename'] ?? ''), PATHINFO_FILENAME)) ?>" loading="lazy">
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <?php else: ?>
+                <div class="partners-empty">
+                    <p>لا يوجد شركاء مسجلين بعد</p>
+                </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════ REVIEWS ══════════ -->
+    <section class="reviews" id="reviews">
+        <div class="container">
+            <div class="section-header reveal">
+                <div class="section-eyebrow">
+                    <div class="eyebrow-dot"></div>
+                    <span>آراء عملاؤنا</span>
+                    <div class="eyebrow-dot"></div>
+                </div>
+                <h2>ماذا يقول عملاؤنا</h2>
+                <p>آراء حقيقية من عملاء تعاملوا معنا، ونسعد بمشاركتك تجربتك أيضًا</p>
+            </div>
+
+            <div class="reviews-grid" id="reviewsGrid">
+                <?php if (count($reviews) === 0): ?>
+                <div class="reviews-empty">
+                    <p>لا توجد آراء بعد. كن أول من يشاركنا رأيه!</p>
+                </div>
+                <?php endif; ?>
+                <?php foreach ($reviews as $r): ?>
+                <div class="review-card reveal">
+                    <div class="review-card-head">
+                        <div class="review-avatar"><?= h(first_unicode_char((string)($r['name'] ?? ''))) ?></div>
+                        <div>
+                            <div class="review-card-name"><?= h($r['name'] ?? '') ?></div>
+                            <div class="review-card-date"><?= h(format_date_ar($r['createdAt'] ?? 0)) ?></div>
+                        </div>
+                    </div>
+                    <p class="review-card-message"><?= h($r['message'] ?? '') ?></p>
+                    <?php if (!empty($r['images'])): ?>
+                    <div class="review-card-images">
+                        <?php foreach (($r['images'] ?? []) as $img): ?>
+                        <img src="<?= h($img['url'] ?? '') ?>" alt="صورة من العميل" loading="lazy" class="review-gallery-image">
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
+                </div>
+                <?php endforeach; ?>
+            </div>
+
+            <div class="reviews-top">
+                <button class="btn-primary" id="openReviewModalBtn" type="button">
+                    <i class="fas fa-pen"></i> شاركنا رأيك
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════ CONTACT ══════════ -->
+    <section class="contact" id="contact">
+        <div class="container">
+            <div class="contact-grid">
+                <div class="reveal">
+                    <div class="section-header">
+                        <div class="section-eyebrow">
+                            <div class="eyebrow-dot" style="background:var(--gold)"></div>
+                            <span>تواصل معنا</span>
+                            <div class="eyebrow-dot" style="background:var(--gold)"></div>
+                        </div>
+                        <h2>نحن هنا<br>لخدمتك</h2>
+                    </div>
+                    <div class="contact-info-block">
+                        <div class="contact-info-item">
+                            <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
+                            <div class="contact-info-text">
+                                <small>الهاتف</small>
+                                <strong>+966 54 264 6055</strong>
+                            </div>
+                        </div>
+                        <div class="contact-info-item">
+                            <div class="contact-icon"><i class="fab fa-whatsapp"></i></div>
+                            <div class="contact-info-text">
+                                <small>واتساب</small>
+                                <strong>+966 54 264 6055</strong>
+                            </div>
+                        </div>
+                        <div class="contact-info-item">
+                            <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <div class="contact-info-text">
+                                <small>العنوان</small>
+                                <strong>الدمام – طريق الملك فهد – خلف الاستاد</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="social-row">
+                        <a href="https://www.facebook.com/profile.php?id=61578140592691" target="_blank" class="social-btn">
+                            <i class="fab fa-facebook-f"></i> فيسبوك
+                        </a>
+                        <a href="https://www.instagram.com/moderneraa/" target="_blank" class="social-btn">
+                            <i class="fab fa-instagram"></i> إنستغرام
+                        </a>
+						<a href="https://wa.me/966542646055" target="_blank" class="social-btn">
+                            <i class="fab fa-whatsapp"></i> واتساب
+                        </a>
+                    </div>
+                </div>
+                <div class="map-container reveal">
+                    <iframe
+                        src="https://maps.google.com/maps?q=26.420592,50.105369&z=16&output=embed"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                    <a href="https://maps.app.goo.gl/nLbHnyw9UsXRqeKQ9" target="_blank" class="map-open-btn">
+                        <i class="fas fa-map-marker-alt"></i> افتح في خرائط Google
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ══════════ FOOTER ══════════ -->
+    <footer>
+        <div class="container footer-inner">
+            <p class="footer-copy">
+                جميع الحقوق محفوظة &copy; <?= h($year) ?>
+                <strong>نسق الهوية للدعاية والإعلان والديكورات</strong>
+            </p>
+            <div class="footer-links">
+                <a href="#home">الرئيسية</a>
+                <a href="#about">من نحن</a>
+                <a href="#services">خدماتنا</a>
+                <a href="#reviews">آراء عملائنا</a>
+                <a href="#contact">اتصل بنا</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ══════════ REVIEW SUBMISSION MODAL ══════════ -->
+    <div class="review-modal-overlay" id="reviewModalOverlay">
+        <div class="review-modal">
+            <button class="review-modal-close" id="reviewModalClose" aria-label="إغلاق"><i class="fas fa-times"></i></button>
+
+            <div id="reviewFormWrap">
+                <h3>شاركنا رأيك</h3>
+                <p class="hint">رأيك يهمنا فشاركنا به، وإن أحببت إرفق صورًا له.</p>
+
+                <div class="review-form-error" id="reviewFormError"></div>
+
+                <form class="review-form" id="reviewForm">
+                    <div class="form-group">
+                        <label for="reviewName">الاسم</label>
+                        <input type="text" id="reviewName" name="name" placeholder="اسمك و اسم مشروعك" maxlength="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reviewPhone">رقم هاتفك (لن يظهر للناس)</label>
+                        <input type="tel" id="reviewPhone" name="phone" placeholder="05xxxxxxxx" maxlength="12" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reviewMessage">رأيك في عملنا</label>
+                        <textarea id="reviewMessage" name="message" placeholder="اكتب رأيك هنا..." maxlength="1000" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>صور العمل (اختياري - حد أقصى 6 صور)</label>
+                        <div class="review-photo-zone" id="reviewPhotoZone">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>اسحب الصور هنا أو انقر للاختيار</p>
+                        </div>
+                        <input type="file" id="reviewPhotoInput" name="images[]" accept="image/*" multiple hidden>
+                        <div class="review-photo-toolbar">
+                            <span class="review-photo-count" id="reviewPhotoCount"></span>
+                            <button type="button" class="review-clear-all-btn" id="reviewClearAllBtn">
+                                <i class="fas fa-trash-alt"></i> حذف كل الصور
+                            </button>
+                        </div>
+                        <div class="review-photo-previews" id="reviewPhotoPreviews"></div>
+                    </div>
+
+                    <button type="submit" class="btn-primary review-submit-btn" id="reviewSubmitBtn">
+                        <i class="fas fa-paper-plane"></i> إرسال رأيك
+                    </button>
+                </form>
+            </div>
+
+            <div class="review-form-success" id="reviewFormSuccess">
+                <i class="fas fa-check-circle"></i>
+                <h3>شكرًا لك!</h3>
+                <p class="hint">تم نشر رأيك بنجاح على الصفحة الرئيسية.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/gallery.js?v=20260714-review-gallery"></script>
+    <script>
+        window.reviewConfig = {
+            submitUrl: '/api/reviews',
+            maxFileSize: <?= json_encode(10 * 1024 * 1024) ?>,
+            maxFiles: 6,
+            allowedTypes: ['image/jpeg', 'image/png', 'image/gif', 'image/webp'],
+        };
+    </script>
+    <script src="/js/reviews.js?v=20260714-multi-images"></script>
+    <script src="/js/premium.js?v=20260715"></script>
+</body>
+</html>

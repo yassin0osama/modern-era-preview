@@ -1,0 +1,38 @@
+.site-not-found {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 20% 25%, rgba(246,116,31,.22), transparent 28%),
+      radial-gradient(circle at 82% 75%, rgba(73,53,160,.24), transparent 30%),
+      linear-gradient(135deg, #120a32, #251867 65%, #4935a0);
+}
+.site-not-found::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1px);
+    background-size: 30px 30px;
+    opacity: .16;
+}
+.site-not-found > div {
+    position: relative;
+    z-index: 2;
+    width: min(620px, 100%);
+    padding: 52px 30px;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 30px;
+    background: rgba(255,255,255,.055);
+    box-shadow: 0 35px 100px rgba(0,0,0,.3);
+    backdrop-filter: blur(20px);
+}
+.site-not-found h1 {
+    font-size: clamp(6rem, 18vw, 11rem);
+    line-height: .8;
+    color: transparent;
+    background: linear-gradient(135deg,#f6741f,#ffb06b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow: 0 25px 60px rgba(246,116,31,.15);
+}
+.site-not-found p { font-size: 1.05rem; }
+.site-not-found a { border-radius: 14px; color: #fff; padding: 14px 34px; box-shadow: 0 15px 34px rgba(246,116,31,.28); }

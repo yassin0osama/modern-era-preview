@@ -1,0 +1,46 @@
+.site-admin {
+    --admin-dark: #160d45;
+    --admin-surface: #ffffff;
+    --admin-bg: #f5f3f8;
+    background: radial-gradient(circle at 90% 0%, rgba(246,116,31,.055), transparent 28%), var(--admin-bg);
+}
+.site-admin .sidebar {
+    background: linear-gradient(180deg, #120a32 0%, #211252 62%, #2d1b75 100%);
+    border-left: 1px solid rgba(255,255,255,.06);
+    box-shadow: -20px 0 60px rgba(22,13,69,.12);
+}
+.site-admin .sidebar-brand { min-height: 86px; border-bottom-color: rgba(255,255,255,.08); }
+.site-admin .brand-icon { border-radius: 14px; box-shadow: 0 12px 26px rgba(246,116,31,.2); }
+.site-admin .nav-link { border-radius: 12px; margin-inline: 8px; }
+.site-admin .nav-item.active .nav-link,
+.site-admin .nav-link:hover { background: rgba(255,255,255,.09); }
+.site-admin .main-content { background: transparent; }
+.site-admin .topbar {
+    margin: 14px 18px 0;
+    border: 1px solid rgba(37,24,103,.08);
+    border-radius: 18px;
+    background: rgba(255,255,255,.84);
+    box-shadow: 0 16px 40px rgba(22,13,69,.06);
+    backdrop-filter: blur(16px);
+}
+.site-admin .stats-grid { gap: 16px; }
+.site-admin .stat-card,
+.site-admin .category-header,
+.site-admin .upload-area,
+.site-admin .gallery-card,
+.site-admin .service-card-admin,
+.site-admin .settings-row,
+.site-admin .review-row {
+    border-radius: 18px;
+    border-color: rgba(37,24,103,.075);
+    box-shadow: 0 12px 35px rgba(22,13,69,.055);
+}
+.site-admin .stat-card:hover,
+.site-admin .settings-row:hover,
+.site-admin .review-row:hover { transform: translateY(-3px); box-shadow: 0 18px 45px rgba(22,13,69,.085); }
+.site-admin .btn { border-radius: 11px; }
+.site-admin .btn-primary { color: #fff; box-shadow: 0 10px 24px rgba(246,116,31,.18); }
+.site-admin .modal-content { border-radius: 22px; box-shadow: 0 35px 100px rgba(22,13,69,.25); }
+.site-admin .form-input { border-radius: 11px; }
+@media (max-width: 768px) { .site-admin .topbar { margin: 8px; border-radius: 14px; } }
+\n.site-admin .brand-logo-icon{background:rgba(255,255,255,.07);padding:5px;overflow:hidden}\n.site-admin .brand-logo-icon img{width:100%;height:100%;object-fit:contain;display:block}\n

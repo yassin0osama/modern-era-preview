@@ -1,0 +1,44 @@
+.site-login {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 18% 18%, rgba(246,116,31,.22), transparent 28%),
+        radial-gradient(circle at 82% 82%, rgba(73,53,160,.25), transparent 31%),
+        linear-gradient(135deg, #120a32 0%, #211252 54%, #342482 100%);
+}
+.site-login::before,
+.site-login::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.075);
+    pointer-events: none;
+}
+.site-login::before { width: 540px; height: 540px; right: -190px; top: -210px; box-shadow: 0 0 0 70px rgba(255,255,255,.018),0 0 0 140px rgba(255,255,255,.012); }
+.site-login::after { width: 420px; height: 420px; left: -170px; bottom: -190px; box-shadow: 0 0 0 65px rgba(246,116,31,.025); }
+.site-login .login-wrapper { max-width: 460px; position: relative; z-index: 2; }
+.site-login .login-brand { margin-bottom: 2rem; }
+.site-login .login-brand .logo-icon {
+    width: 82px;
+    height: 82px;
+    border-radius: 25px;
+    color: #fff;
+    transform: rotate(-4deg);
+    box-shadow: 0 25px 55px rgba(246,116,31,.32);
+}
+.site-login .login-brand h1 { font-size: 1.75rem; }
+.site-login .login-brand p { color: rgba(255,255,255,.48); }
+.site-login .login-card {
+    padding: 2.6rem;
+    border-radius: 26px;
+    background: rgba(255,255,255,.075);
+    border-color: rgba(255,255,255,.14);
+    box-shadow: 0 35px 90px rgba(0,0,0,.32);
+    backdrop-filter: blur(24px) saturate(130%);
+}
+.site-login .form-input { min-height: 54px; border-radius: 13px; background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); }
+.site-login .form-input:focus { background: rgba(255,255,255,.1); }
+.site-login .btn-login { min-height: 54px; border-radius: 14px; color: #fff; box-shadow: 0 16px 32px rgba(246,116,31,.24); }
+.site-login .back-link { color: rgba(255,255,255,.5); }
+@media (max-width: 480px) { .site-login { padding: 20px; } .site-login .login-card { padding: 1.6rem; border-radius: 20px; } }
+\n.site-login .brand-login-logo{background:rgba(255,255,255,.08);padding:10px;overflow:hidden}\n.site-login .brand-login-logo img{width:100%;height:100%;object-fit:contain;display:block}\n

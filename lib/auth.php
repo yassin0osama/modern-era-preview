@@ -1,0 +1,81 @@
+<?php
+declare(strict_types=1);
+
+function auth_start_session(): void
+{
+    global $config;
+    if (session_status() === PHP_SESSION_ACTIVE) return;
+    session_name($config['SESSION_NAME']);
+    ini_set('session.gc_maxlifetime', (string)$config['SESSION_LIFETIME']);
+    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    session_set_cookie_params([
+        'lifetime'=>$config['SESSION_LIFETIME'],
+        'path'=>'/',
+        'secure'=>$secure,
+        'httponly'=>true,
+        'samesite'=>'Strict',
+    ]);
+    session_start();
+}
+
+function auth_is_authenticated(): bool
+{
+    return ($_SESSION['authenticated'] ?? false) === true;
+}
+
+function auth_require(bool $api = false): void
+{
+    if (auth_is_authenticated()) return;
+    if ($api || str_starts_with(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/', '/api/')) {
+        json_response(['success'=>false,'error'=>'غير مصرح.','redirect'=>'/admin/login'],401);
+    }
+    redirect_to('/admin/login');
+}
+
+function auth_login(string $username, string $password): array
+{
+    $attempts = (int)($_SESSION['login_attempts'] ?? 0);
+    if ($attempts >= 5) {
+        $last = (int)($_SESSION['last_attempt'] ?? 0);
+        $elapsed = time() - $last;
+        if ($elapsed < 300) {
+            $remaining = (int)ceil((300-$elapsed)/60);
+            return ['success'=>false,'error'=>"محاولات تسجيل دخول كثيرة. يرجى الانتظار {$remaining} دقيقة."];
+        }
+        $_SESSION['login_attempts'] = 0;
+    }
+    if (admins_verify_password($username,$password)) {
+        session_regenerate_id(true);
+        $_SESSION['authenticated'] = true;
+        $_SESSION['username'] = $username;
+        $_SESSION['login_time'] = (int)floor(microtime(true)*1000);
+        $_SESSION['ip_address'] = client_ip();
+        $_SESSION['user_agent'] = $_SERVER['HTTP_USER_AGENT'] ?? '';
+        unset($_SESSION['login_attempts'],$_SESSION['last_attempt']);
+        return ['success'=>true,'message'=>'تم تسجيل الدخول بنجاح.'];
+    }
+    $_SESSION['login_attempts'] = ((int)($_SESSION['login_attempts'] ?? 0))+1;
+    $_SESSION['last_attempt'] = time();
+    return ['success'=>false,'error'=>'اسم المستخدم أو كلمة المرور غير صحيحة.','remaining_attempts'=>max(0,5-(int)$_SESSION['login_attempts'])];
+}
+
+function auth_logout(): void
+{
+    global $config;
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $p = session_get_cookie_params();
+        setcookie($config['SESSION_NAME'],'',time()-42000,$p['path'],$p['domain'] ?? '',(bool)$p['secure'],(bool)$p['httponly']);
+    }
+    session_destroy();
+}
+
+function auth_current_user(): ?array
+{
+    if (!auth_is_authenticated()) return null;
+    return [
+        'username'=>$_SESSION['username'] ?? 'admin',
+        'login_time'=>$_SESSION['login_time'] ?? (int)floor(microtime(true)*1000),
+        'ip_address'=>$_SESSION['ip_address'] ?? '',
+    ];
+}

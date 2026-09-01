@@ -1,18 +1,20 @@
 services:
   - type: web
     name: nasaq-al-huwiyah
-    runtime: node
+    runtime: docker
     region: frankfurt
     plan: starter
-    buildCommand: npm install
-    startCommand: npm start
+    dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     autoDeployTrigger: commit
+    renderSubdomainPolicy: enabled
+    domains:
+      - nasaqid.com
     envVars:
-      - key: NODE_ENV
-        value: production
       - key: PERSIST_ROOT
-        value: /var/data
+        value: /var/data/modern-era
+      - key: ADMIN_USERNAME
+        value: admin
       - key: ADMIN_PASSWORD
         sync: false
       - key: SESSION_SECRET
