@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: nasaq-al-huwiyah
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PERSIST_ROOT
+        value: /var/data
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+    disk:
+      name: nasaq-storage
+      mountPath: /var/data
+      sizeGB: 1

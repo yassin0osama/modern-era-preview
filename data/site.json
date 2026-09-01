@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "brandName": "نسق الهوية",
+    "primary": "#251867",
+    "accent": "#f6741f",
+    "heroEyebrow": "هوية بصرية · طباعة · تغليف · إعلان",
+    "heroTitle1": "نصنع حضورًا",
+    "heroTitle2": "يُرى ويُتذكّر.",
+    "heroSubtitle": "من الفكرة إلى التنفيذ، نصنع حلولًا بصرية تجمع بين الإبداع والدقة وتمنح علامتك حضورًا يليق بها.",
+    "aboutTitle": "حيث تلتقي الفكرة بالهوية.",
+    "aboutText": "نحن فريق متخصص في بناء التجارب البصرية؛ من الهوية والتصميم إلى الطباعة والتغليف والتنفيذ الإعلاني، بمنهج يهتم بالتفاصيل قبل أي شيء.",
+    "whatsapp": "966567970975",
+    "instagram": "https://www.instagram.com/identity.layout",
+    "email": "mohamed.ahmed06109@gmail.com",
+    "phone": "0567970975",
+    "address": "prince sultan bin abdulaziz",
+    "logo": "/assets/logo-nasaq.png"
+  },
+  "projects": [
+    {
+      "id": "75cac273-1626-4c0c-b3f9-8e6f4450fc0e",
+      "title": "مشروع تجريبي",
+      "category": "هوية بصرية",
+      "year": "2026",
+      "order": 1,
+      "description": "تصميم هوية بصرية كاملة",
+      "featured": false,
+      "cover": "/uploads/1788193918682-bd39e529d6.jpg",
+      "gallery": [],
+      "createdAt": 1788193918715
+    }
+  ]
+}
