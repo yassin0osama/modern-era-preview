@@ -1141,3 +1141,69 @@ body.site-service::before {
     .site-home .stat-num { font-size:1.25rem !important; }
     .site-home .stat-label { font-size:.62rem !important; }
 }
+
+
+/* ══════════ HERO LAYOUT + HEADER LOGO VISIBILITY — 2026-09-02 ══════════ */
+/* Desktop: copy on the right, 3D artwork on the left. In RTL grid the first named area is the right column. */
+@media (min-width: 901px) {
+    .site-home .hero-content {
+        grid-template-areas: "copy art" !important;
+        grid-template-columns: minmax(0,1.08fr) minmax(330px,.92fr) !important;
+    }
+    .site-home .hero-copy {
+        text-align: right;
+        justify-self: stretch;
+    }
+    .site-home .hero-art {
+        justify-self: start;
+        width: 100%;
+    }
+}
+
+/* The two hero title lines are separate blocks so their gap can be changed from the admin panel. */
+.site-home .hero .hero-title-stack {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--hero-title-gap, 8px) !important;
+    line-height: .94 !important;
+}
+.site-home .hero .hero-title-stack .hero-title-line {
+    display: block;
+    line-height: .94;
+}
+.site-home .hero .hero-title-stack em {
+    font-style: normal !important;
+}
+.site-home .hero .hero-font-ibm { font-family: 'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif !important; }
+.site-home .hero .hero-font-cairo { font-family: 'Cairo','IBM Plex Sans Arabic',sans-serif !important; }
+.site-home .hero .hero-font-tajawal { font-family: 'Tajawal','IBM Plex Sans Arabic',sans-serif !important; }
+
+/* Keep the brand mark readable on the deep-purple header without putting it inside a visible frame. */
+#header .logo-img,
+#header.scrolled .logo-img,
+.site-service #header .logo-img {
+    width: 76px !important;
+    height: 54px !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    filter: brightness(1.85) saturate(1.18) contrast(1.08) drop-shadow(0 4px 10px rgba(238,238,239,.12)) !important;
+    opacity: 1 !important;
+}
+#header .logo { gap: 10px !important; }
+
+@media (max-width: 900px) {
+    .site-home .hero .hero-title-stack { align-items: flex-start; }
+}
+@media (max-width: 620px) {
+    #header .logo-img,
+    #header.scrolled .logo-img,
+    .site-service #header .logo-img {
+        width: 62px !important;
+        height: 44px !important;
+    }
+}

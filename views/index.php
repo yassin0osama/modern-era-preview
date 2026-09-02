@@ -5,6 +5,12 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
+
+$heroFontKey = content_value($content, 'hero_title_font');
+$allowedHeroFonts = ['ibm','cairo','tajawal'];
+if (!in_array($heroFontKey, $allowedHeroFonts, true)) $heroFontKey = 'ibm';
+$heroGapRaw = content_value($content, 'hero_title_gap');
+$heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -14,7 +20,7 @@ if (!function_exists('h')) {
     <title>نسق الهوية للدعاية والإعلان</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -1317,7 +1323,7 @@ if (!function_exists('h')) {
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260902-final">
+    <link rel="stylesheet" href="/css/premium.css?v=20260902-hero-layout-2">
 </head>
 <body class="site-home">
 
@@ -1368,7 +1374,10 @@ if (!function_exists('h')) {
                 <span><?= h(content_value($content, 'hero_eyebrow')) ?></span>
                 <div class="eyebrow-line"></div>
             </div>
-            <h1><?= h(content_value($content, 'hero_title_top')) ?><br><em><?= h(content_value($content, 'hero_title_accent')) ?></em></h1>
+            <h1 class="hero-title-stack hero-font-<?= h($heroFontKey) ?>" style="--hero-title-gap:<?= h((string)$heroTitleGap) ?>px">
+                <span class="hero-title-line"><?= h(content_value($content, 'hero_title_top')) ?></span>
+                <em class="hero-title-line"><?= h(content_value($content, 'hero_title_accent')) ?></em>
+            </h1>
             <p class="hero-sub"><?= h(content_value($content, 'hero_subtitle')) ?></p>
             <div class="hero-actions">
                 <a href="#services" class="btn-primary">

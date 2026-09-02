@@ -396,6 +396,12 @@ if (!function_exists('h')) {
                     ['hero_eyebrow','السطر الصغير أعلى العنوان','text'],
                     ['hero_title_top','العنوان الكبير - السطر الأول','text'],
                     ['hero_title_accent','العنوان البرتقالي - السطر الثاني','text'],
+                    ['hero_title_font','نوع خط العنوان الرئيسي','select',[
+                        'ibm'=>'IBM Plex Sans Arabic — عادي',
+                        'cairo'=>'Cairo',
+                        'tajawal'=>'Tajawal',
+                    ]],
+                    ['hero_title_gap','المسافة بين سطري العنوان (بكسل)','number'],
                     ['hero_subtitle','الوصف أسفل العنوان','textarea'],
                     ['hero_primary_cta','زر الخدمات','text'], ['hero_secondary_cta','زر التواصل','text'],
                     ['hero_stat_1_value','رقم الإحصائية 1','text'], ['hero_stat_1_label','اسم الإحصائية 1','text'],
@@ -439,13 +445,22 @@ if (!function_exists('h')) {
                         <h4><?= h($groupTitle) ?></h4>
                     </div>
                     <div class="content-fields-grid">
-                        <?php foreach ($fields as [$key,$label,$type]): ?>
+                        <?php foreach ($fields as $field):
+                            [$key,$label,$type] = $field;
+                            $options = $field[3] ?? [];
+                        ?>
                         <div class="form-group content-field<?= $type === 'textarea' ? ' content-field-wide' : '' ?>">
                             <label for="content_<?= h($key) ?>"><?= h($label) ?></label>
                             <?php if ($type === 'textarea'): ?>
                             <textarea id="content_<?= h($key) ?>" class="form-input content-textarea" data-content-key="<?= h($key) ?>" rows="4"><?= h(content_value($content,$key)) ?></textarea>
+                            <?php elseif ($type === 'select'): ?>
+                            <select id="content_<?= h($key) ?>" class="form-input" data-content-key="<?= h($key) ?>">
+                                <?php $currentValue = content_value($content,$key); foreach ($options as $optionValue => $optionLabel): ?>
+                                <option value="<?= h((string)$optionValue) ?>"<?= $currentValue === (string)$optionValue ? ' selected' : '' ?>><?= h((string)$optionLabel) ?></option>
+                                <?php endforeach; ?>
+                            </select>
                             <?php else: ?>
-                            <input id="content_<?= h($key) ?>" type="<?= h($type) ?>" class="form-input" data-content-key="<?= h($key) ?>" value="<?= h(content_value($content,$key)) ?>">
+                            <input id="content_<?= h($key) ?>" type="<?= h($type) ?>" class="form-input" data-content-key="<?= h($key) ?>" value="<?= h(content_value($content,$key)) ?>"<?= $key === 'hero_title_gap' ? ' min="0" max="40" step="1"' : '' ?>>
                             <?php endif; ?>
                         </div>
                         <?php endforeach; ?>

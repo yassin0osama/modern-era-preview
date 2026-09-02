@@ -455,7 +455,7 @@ if (!function_exists('h')) {
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260902-final">
+    <link rel="stylesheet" href="/css/premium.css?v=20260902-hero-layout-2">
 </head>
 <body class="site-service">
 

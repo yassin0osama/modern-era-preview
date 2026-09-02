@@ -15,6 +15,8 @@ function content_defaults(): array
         'hero_eyebrow' => 'الدمام · المملكة العربية السعودية',
         'hero_title_top' => 'رواد صناعة',
         'hero_title_accent' => 'الإعلان والواجهات',
+        'hero_title_font' => 'ibm',
+        'hero_title_gap' => '8',
         'hero_subtitle' => 'حلول دعائية مبتكرة تجعل علامتك التجارية تتألق. من الواجهات المعمارية إلى اللوحات الإعلانية — نصنع الانطباع الأول.',
         'hero_primary_cta' => 'استعرض خدماتنا',
         'hero_secondary_cta' => 'اتصل بنا الآن',
