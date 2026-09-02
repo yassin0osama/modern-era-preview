@@ -4,7 +4,7 @@
     background:
       radial-gradient(circle at 20% 25%, rgba(246,116,31,.22), transparent 28%),
       radial-gradient(circle at 82% 75%, rgba(73,53,160,.24), transparent 30%),
-      linear-gradient(135deg, #120a32, #251867 65%, #4935a0);
+      linear-gradient(135deg, #1e1249, #251867 65%, #83709f);
 }
 .site-not-found::before {
     content: '';
@@ -29,7 +29,7 @@
     font-size: clamp(6rem, 18vw, 11rem);
     line-height: .8;
     color: transparent;
-    background: linear-gradient(135deg,#f6741f,#ffb06b);
+    background: linear-gradient(135deg,#f6741f,#f5a06e);
     -webkit-background-clip: text;
     background-clip: text;
     text-shadow: 0 25px 60px rgba(246,116,31,.15);

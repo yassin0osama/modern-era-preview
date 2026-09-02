@@ -14,11 +14,11 @@ if (!function_exists('h')) {
     <title>الخدمة غير موجودة - نسق الهوية</title>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        :root { --gold: #f6741f; --navy: #251867; --cream: #f5f3f8; }
+        :root { --gold: #f6741f; --navy: #251867; --cream: #d8cbe7; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background: var(--navy);
-            color: #f7f2ff;
+            color: #efebf8;
             font-family: 'IBM Plex Sans Arabic', sans-serif;
             min-height: 100vh;
             display: flex;
@@ -31,7 +31,7 @@ if (!function_exists('h')) {
         p { color: rgba(240,248,249,0.7); margin-bottom: 2rem; }
         a {
             display: inline-block;
-            background: linear-gradient(135deg, #c94d00, var(--gold));
+            background: linear-gradient(135deg, #d95a18, var(--gold));
             color: var(--navy);
             text-decoration: none;
             font-weight: 700;

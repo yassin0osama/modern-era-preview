@@ -4,16 +4,16 @@
 
 :root {
     --gold: #f6741f;
-    --gold-light: #ff8b35;
-    --gold-dark: #c94d00;
+    --gold-light: #f58a45;
+    --gold-dark: #d95a18;
     --gold-10: rgba(246, 116, 31, 0.1);
     --gold-20: rgba(246, 116, 31, 0.2);
     --gold-30: rgba(246, 116, 31, 0.3);
     --navy: #251867;
-    --navy-mid: #342482;
-    --navy-light: #4935a0;
-    --white: #f7f2ff;
-    --cream: #f5f3f8;
+    --navy-mid: #3F3279;
+    --navy-light: #83709f;
+    --white: #efebf8;
+    --cream: #d8cbe7;
     --text: #2c2142;
     --text-muted: #777282;
     --text-light: #a49daf;
@@ -520,7 +520,7 @@ body {
 .image-preview {
     aspect-ratio: 4/3;
     overflow: hidden;
-    background: #f0f0f0;
+    background: #d8cbe7;
 }
 
 .image-preview img {
@@ -737,7 +737,7 @@ body {
 
 .preview-info {
     padding: 1rem 1.5rem;
-    background: #f8f9fa;
+    background: #efebf8;
     font-size: 0.85rem;
     color: var(--text-muted);
     display: flex;

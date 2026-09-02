@@ -19,13 +19,13 @@ if (!function_exists('h')) {
     <style>
         :root {
             --gold: #f6741f;
-            --gold-light: #ff8b35;
-            --gold-dark: #c94d00;
+            --gold-light: #f58a45;
+            --gold-dark: #d95a18;
             --navy: #251867;
-            --navy-mid: #342482;
-            --navy-light: #4935a0;
-            --white: #f7f2ff;
-            --cream: #f5f3f8;
+            --navy-mid: #3F3279;
+            --navy-light: #83709f;
+            --white: #efebf8;
+            --cream: #d8cbe7;
             --text-muted: #777282;
             --border: rgba(246, 116, 31, 0.2);
         }
@@ -396,7 +396,7 @@ if (!function_exists('h')) {
 
         /* Footer */
         footer {
-            background: #120a32;
+            background: #1e1249;
             padding: 2.5rem 0;
             border-top: 1px solid rgba(246, 116, 31, 0.1);
         }
@@ -455,7 +455,7 @@ if (!function_exists('h')) {
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260715">
+    <link rel="stylesheet" href="/css/premium.css?v=20260902-instagram">
 </head>
 <body class="site-service">
 
@@ -463,7 +463,7 @@ if (!function_exists('h')) {
     <header id="header">
         <div class="header-inner">
             <a href="/" class="logo">
-                <img src="/assets/logo-nasaq-light.png" alt="شعار نسق الهوية" class="logo-img">
+                <img src="/assets/logo-nasaq.png" alt="شعار نسق الهوية" class="logo-img">
                 <div class="logo-text">
                     <span class="brand">نسق الهوية</span>
                     <span class="tagline">للدعاية والإعلان</span>
@@ -574,7 +574,7 @@ if (!function_exists('h')) {
     </footer>
 
     <script src="/js/gallery.js"></script>
-    <script src="/js/premium.js?v=20260715"></script>
+    <script src="/js/premium.js?v=20260902-instagram"></script>
     <script>
         // Header scroll effect
         const header = document.getElementById('header');

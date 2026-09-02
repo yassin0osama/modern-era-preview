@@ -3,12 +3,12 @@
 
 :root {
     --premium-orange: #f6741f;
-    --premium-orange-2: #ff8b35;
-    --premium-orange-deep: #c94d00;
-    --premium-ink: #160d45;
+    --premium-orange-2: #f58a45;
+    --premium-orange-deep: #d95a18;
+    --premium-ink: #1e1249;
     --premium-ink-2: #251867;
-    --premium-ink-3: #4935a0;
-    --premium-paper: #f5f3f8;
+    --premium-ink-3: #83709f;
+    --premium-paper: #d8cbe7;
     --premium-white: #ffffff;
     --premium-line: rgba(37, 24, 103, 0.11);
     --premium-line-dark: rgba(255, 255, 255, 0.12);
@@ -77,7 +77,7 @@ img { max-width: 100%; }
     box-shadow: 0 0 0 5px rgba(246, 116, 31, 0.11), 0 10px 24px rgba(0, 0, 0, 0.2);
 }
 #header .logo-text .brand { font-size: 1.12rem; font-weight: 800; }
-#header .logo-text .tagline { color: #ff9b52; letter-spacing: .035em; }
+#header .logo-text .tagline { color: #f59a62; letter-spacing: .035em; }
 #header nav { gap: 5px; padding: 5px; border-radius: 14px; }
 #header nav a {
     padding: 10px 14px;
@@ -194,7 +194,7 @@ img { max-width: 100%; }
 }
 .site-home .hero h1 em {
     color: transparent;
-    background: linear-gradient(100deg, #f6741f 0%, #ffad70 48%, #f6741f 100%);
+    background: linear-gradient(100deg, #f6741f 0%, #f5a06e 48%, #f6741f 100%);
     -webkit-background-clip: text;
     background-clip: text;
 }
@@ -257,7 +257,7 @@ img { max-width: 100%; }
     padding: 14px 24px;
     align-items: flex-start;
 }
-.site-home .stat-num { font-size: 2.25rem; color: #ff8b35; }
+.site-home .stat-num { font-size: 2.25rem; color: #f58a45; }
 .site-home .stat-label { color: rgba(255,255,255,.57); }
 .site-home .stat-divider { background: rgba(255,255,255,.12); margin-block: 8px; }
 .site-home .scroll-hint { left: 34px; transform: none; bottom: 46px; }
@@ -325,7 +325,7 @@ img { max-width: 100%; }
     left: -18px;
     bottom: -22px;
     border-radius: 30px;
-    background: linear-gradient(145deg, #fff, #edf5f5);
+    background: linear-gradient(145deg, #fff, #d8cbe7);
     border: 1px solid rgba(37,24,103,.08);
     box-shadow: 0 22px 50px rgba(22,13,69,.2);
 }
@@ -438,7 +438,7 @@ img { max-width: 100%; }
     pointer-events: none;
 }
 .site-home .partners::before { background: var(--premium-orange); top: 15%; right: -80px; }
-.site-home .partners::after { background: #008796; bottom: 0; left: -80px; }
+.site-home .partners::after { background: #83709F; bottom: 0; left: -80px; }
 .site-home .partners-strip {
     margin-top: 0;
     padding: 22px 0;
@@ -449,7 +449,7 @@ img { max-width: 100%; }
 .site-home .partner-slide img { height: 72px; max-width: 158px; filter: none !important; opacity: 1; }
 
 /* Reviews */
-.site-home .reviews { padding: 10rem 0; background: #eef5f5; }
+.site-home .reviews { padding: 10rem 0; background: #cdc0de; }
 .site-home .reviews::before {
     content: '“';
     position: absolute;
@@ -494,7 +494,7 @@ img { max-width: 100%; }
     padding: 10rem 0;
     background:
       radial-gradient(circle at 15% 20%, rgba(246,116,31,.18), transparent 28%),
-      linear-gradient(135deg, var(--premium-ink), #342482 72%, #004b54);
+      linear-gradient(135deg, var(--premium-ink), #3F3279 72%, #004b54);
 }
 .site-home .contact-grid {
     grid-template-columns: .82fr 1.18fr;
@@ -521,7 +521,7 @@ img { max-width: 100%; }
 
 /* Footer */
 .site-home footer,
-.site-service footer { background: #0d0528; padding: 32px 0; }
+.site-service footer { background: #1e1249; padding: 32px 0; }
 .site-home .footer-inner,
 .site-service .footer-inner { min-height: 50px; }
 .site-home .footer-copy,
@@ -529,7 +529,7 @@ img { max-width: 100%; }
 .site-home .footer-links a,
 .site-service .footer-links a { color: rgba(255,255,255,.42); }
 .site-home .footer-links a:hover,
-.site-service .footer-links a:hover { color: #ff8b35; }
+.site-service .footer-links a:hover { color: #f58a45; }
 
 /* Review modal */
 .site-home .review-modal-overlay { background: rgba(12,5,40,.82); }
@@ -700,3 +700,196 @@ img { max-width: 100%; }
 @media (max-width: 620px) {
     #header .logo-img { width: 56px; height: 40px; }
 }
+
+
+/* ══════════════════════════════════════════════════════════════
+   NASAQ INSTAGRAM IDENTITY PALETTE — 2026-09-02
+   Palette taken from the user's Nasaq identity / Instagram reference:
+   deep plum #20135A, dark plum #1E1249, brand indigo #251867,
+   secondary indigo #3F3279, lavender #CDC0DE / #D8CBE7,
+   soft white-lilac #EFEBF8, orange #F6741F.
+   ══════════════════════════════════════════════════════════════ */
+:root {
+    --nasaq-deep: #20135a;
+    --nasaq-deeper: #1e1249;
+    --nasaq-indigo: #251867;
+    --nasaq-indigo-soft: #3f3279;
+    --nasaq-muted-purple: #83709f;
+    --nasaq-lavender: #cdc0de;
+    --nasaq-lavender-light: #d8cbe7;
+    --nasaq-milk: #efebf8;
+    --nasaq-orange: #f6741f;
+    --nasaq-orange-soft: #f58a45;
+
+    --premium-orange: var(--nasaq-orange);
+    --premium-orange-2: var(--nasaq-orange-soft);
+    --premium-orange-deep: #d95a18;
+    --premium-ink: var(--nasaq-deeper);
+    --premium-ink-2: var(--nasaq-indigo);
+    --premium-ink-3: var(--nasaq-indigo-soft);
+    --premium-paper: var(--nasaq-lavender-light);
+    --premium-white: var(--nasaq-milk);
+    --premium-line: rgba(37,24,103,.16);
+    --premium-shadow: 0 30px 80px rgba(30,18,73,.15);
+    --premium-shadow-soft: 0 18px 45px rgba(30,18,73,.10);
+}
+
+body.site-home,
+body.site-service {
+    background:
+      radial-gradient(circle at 12% 10%, rgba(246,116,31,.08), transparent 23%),
+      radial-gradient(circle at 88% 45%, rgba(63,50,121,.12), transparent 27%),
+      var(--nasaq-lavender-light);
+    color: var(--nasaq-indigo);
+}
+
+/* Dark identity sections use the exact deep Instagram purple family. */
+.site-home .hero,
+.site-home .services,
+.site-home .contact,
+.site-service .service-hero,
+.site-service footer {
+    background-color: var(--nasaq-deeper) !important;
+}
+.site-home .hero-slideshow::after,
+.site-home .hero-bg::after {
+    background:
+      linear-gradient(90deg, rgba(30,18,73,.97) 0%, rgba(32,19,90,.88) 39%, rgba(37,24,103,.36) 72%, rgba(30,18,73,.68) 100%),
+      linear-gradient(180deg, rgba(32,19,90,.10), rgba(30,18,73,.78));
+}
+.site-service .service-hero::after {
+    background: linear-gradient(135deg, rgba(30,18,73,.94), rgba(32,19,90,.76), rgba(37,24,103,.70)) !important;
+}
+
+/* Lavender Instagram surfaces instead of generic white/grey. */
+.site-home .about,
+.site-home .partners,
+.site-home .reviews,
+.site-service .gallery-section {
+    background: var(--nasaq-lavender-light) !important;
+}
+.site-home .reviews { background: var(--nasaq-lavender) !important; }
+.site-home .partners-track,
+.site-home .review-card,
+.site-home .about-image-frame,
+.site-service .gallery-item,
+.gallery-empty {
+    background: var(--nasaq-milk) !important;
+    border-color: rgba(37,24,103,.13) !important;
+}
+.site-home .about-image-frame {
+    background: linear-gradient(145deg, var(--nasaq-milk), var(--nasaq-lavender)) !important;
+}
+.site-home .partners-track::before,
+.site-home .partners-track::after {
+    background: linear-gradient(90deg, var(--nasaq-lavender-light), rgba(239,235,248,.92), var(--nasaq-lavender-light)) !important;
+}
+
+/* Typography on light identity sections. */
+.site-home .about h2,
+.site-home .partners h2,
+.site-home .reviews h2,
+.site-home .section-header h2,
+.site-service .gallery-section h2,
+.site-home .review-card-name,
+.site-home .review-card-message {
+    color: var(--nasaq-indigo) !important;
+}
+.site-home .about p,
+.site-home .partners p,
+.site-home .reviews p,
+.site-home .section-header p,
+.site-service .gallery-section p {
+    color: rgba(37,24,103,.68) !important;
+}
+.site-home .section-eyebrow,
+.site-home .about-kicker,
+.site-service .section-eyebrow { color: var(--nasaq-orange) !important; }
+
+/* Header glass: lavender on top, deep purple after scroll. */
+.site-home:not(.is-scrolled) #header .header-inner {
+    background: rgba(216,203,231,.90);
+    border-color: rgba(37,24,103,.10);
+    box-shadow: 0 14px 45px rgba(30,18,73,.10);
+    backdrop-filter: blur(22px) saturate(135%);
+}
+.site-home:not(.is-scrolled) #header nav a,
+.site-home:not(.is-scrolled) #header .logo-text .brand { color: var(--nasaq-indigo); }
+.site-home:not(.is-scrolled) #header .logo-text .tagline { color: var(--nasaq-indigo-soft); }
+#header.scrolled .header-inner,
+.site-service #header .header-inner {
+    background: rgba(30,18,73,.91);
+    border-color: rgba(216,203,231,.16);
+}
+
+/* Brand controls / buttons. */
+.btn-primary,
+#header nav .nav-cta,
+.site-home .map-open-btn {
+    background: linear-gradient(135deg, #d95a18, var(--nasaq-orange)) !important;
+    color: #fff !important;
+}
+.btn-outline { border-color: rgba(216,203,231,.34); color: var(--nasaq-milk); }
+.site-home .service-card {
+    background: rgba(63,50,121,.32) !important;
+    border-color: rgba(216,203,231,.12) !important;
+}
+.site-home .service-card:hover { background: rgba(63,50,121,.52) !important; }
+.site-home .service-img-wrap > div {
+    background: linear-gradient(135deg, var(--nasaq-indigo), var(--nasaq-indigo-soft)) !important;
+    color: var(--nasaq-orange) !important;
+}
+.site-home .hero-stats {
+    background: rgba(32,19,90,.70) !important;
+    border-color: rgba(216,203,231,.20) !important;
+}
+
+/* Gallery / lightbox stays within the identity palette. */
+.gallery-item { background: var(--nasaq-lavender) !important; }
+.gallery-overlay { background: rgba(32,19,90,.68) !important; }
+.lightbox-backdrop { background: rgba(30,18,73,.96) !important; }
+.gallery-view-btn { border-color: rgba(239,235,248,.80); color: var(--nasaq-milk); }
+
+/* Mobile navigation: no generic black/white panel. */
+@media (max-width: 768px) {
+    #header .header-inner { background: rgba(216,203,231,.94); border-color: rgba(37,24,103,.12); }
+    #header .logo-text .brand { color: var(--nasaq-indigo); }
+    #header .logo-text .tagline { color: var(--nasaq-indigo-soft); }
+    .mobile-menu-toggle { color: var(--nasaq-indigo); background: rgba(37,24,103,.06); border-color: rgba(37,24,103,.12); }
+    #header nav {
+        background: rgba(30,18,73,.98) !important;
+        border: 1px solid rgba(216,203,231,.14);
+        box-shadow: 0 26px 70px rgba(30,18,73,.30);
+    }
+    #header nav a { color: rgba(239,235,248,.82) !important; }
+    #header nav a:hover, #header nav a.is-active { color: #fff !important; background: rgba(216,203,231,.10); }
+}
+
+
+/* Keep the Instagram lavender navigation surface consistent while scrolling. */
+#header.scrolled .header-inner,
+.site-service #header .header-inner {
+    background: rgba(216,203,231,.94) !important;
+    border-color: rgba(37,24,103,.12) !important;
+    box-shadow: 0 16px 50px rgba(30,18,73,.14) !important;
+}
+#header .logo-img {
+    background: rgba(239,235,248,.40);
+    border-color: rgba(37,24,103,.12) !important;
+    box-shadow: 0 0 0 5px rgba(37,24,103,.05), 0 10px 24px rgba(30,18,73,.10) !important;
+}
+#header.scrolled nav a,
+.site-service #header nav a,
+#header.scrolled .logo-text .brand,
+.site-service #header .logo-text .brand { color: var(--nasaq-indigo) !important; }
+#header.scrolled .logo-text .tagline,
+.site-service #header .logo-text .tagline { color: var(--nasaq-indigo-soft) !important; }
+#header.scrolled nav a:hover,
+#header.scrolled nav a.is-active,
+.site-service #header nav a:hover,
+.site-service #header nav a.is-active {
+    color: var(--nasaq-indigo) !important;
+    background: rgba(37,24,103,.07) !important;
+}
+#header.scrolled nav .nav-cta,
+.site-service #header nav .nav-cta { color:#fff !important; }

@@ -61,7 +61,7 @@ if (!function_exists('h')) {
             .review-row { flex-wrap: wrap; }
         }
     </style>
-    <link rel="stylesheet" href="/css/premium-admin.css?v=20260715">
+    <link rel="stylesheet" href="/css/premium-admin.css?v=20260902-instagram">
 </head>
 <body class="site-admin">
     <!-- ══════════ SIDEBAR ══════════ -->
