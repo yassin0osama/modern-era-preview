@@ -455,7 +455,7 @@ if (!function_exists('h')) {
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260902-instagram">
+    <link rel="stylesheet" href="/css/premium.css?v=20260902-final">
 </head>
 <body class="site-service">
 
@@ -465,16 +465,16 @@ if (!function_exists('h')) {
             <a href="/" class="logo">
                 <img src="/assets/logo-nasaq.png" alt="شعار نسق الهوية" class="logo-img">
                 <div class="logo-text">
-                    <span class="brand">نسق الهوية</span>
-                    <span class="tagline">للدعاية والإعلان</span>
+                    <span class="brand"><?= h(content_value($content, 'brand_title')) ?></span>
+                    <span class="tagline"><?= h(content_value($content, 'brand_tagline')) ?></span>
                 </div>
             </a>
             <nav>
-                <a href="/">الرئيسية</a>
-                <a href="/#about">من نحن</a>
-                <a href="/#services">خدماتنا</a>
-                <a href="/#partners">شركاؤنا</a>
-                <a href="/#contact" class="nav-cta">تواصل معنا</a>
+                <a href="/"><?= h(content_value($content, 'nav_home')) ?></a>
+                <a href="/#about"><?= h(content_value($content, 'nav_about')) ?></a>
+                <a href="/#services"><?= h(content_value($content, 'nav_services')) ?></a>
+                <a href="/#partners"><?= h(content_value($content, 'nav_partners')) ?></a>
+                <a href="/#contact" class="nav-cta"><?= h(content_value($content, 'nav_contact')) ?></a>
             </nav>
         </div>
     </header>
@@ -488,9 +488,9 @@ if (!function_exists('h')) {
         </div>
         <div class="hero-content">
             <div class="hero-breadcrumb">
-                <a href="/">الرئيسية</a>
+                <a href="/"><?= h(content_value($content, 'nav_home')) ?></a>
                 <i class="fas fa-chevron-left" style="font-size:0.65rem;"></i>
-                <a href="/#services">خدماتنا</a>
+                <a href="/#services"><?= h(content_value($content, 'nav_services')) ?></a>
                 <i class="fas fa-chevron-left" style="font-size:0.65rem;"></i>
                 <span><?= h($service['title'] ?? '') ?></span>
             </div>
@@ -562,19 +562,19 @@ if (!function_exists('h')) {
         <div class="container footer-inner">
             <p class="footer-copy">
                 جميع الحقوق محفوظة &copy; <?= h($year) ?>
-                <strong>نسق الهوية للدعاية والإعلان</strong>
+                <strong><?= h(content_value($content, 'footer_company')) ?></strong>
             </p>
             <div class="footer-links">
-                <a href="/">الرئيسية</a>
-                <a href="/#about">من نحن</a>
-                <a href="/#services">خدماتنا</a>
-                <a href="/#contact">اتصل بنا</a>
+                <a href="/"><?= h(content_value($content, 'nav_home')) ?></a>
+                <a href="/#about"><?= h(content_value($content, 'nav_about')) ?></a>
+                <a href="/#services"><?= h(content_value($content, 'nav_services')) ?></a>
+                <a href="/#contact"><?= h(content_value($content, 'nav_contact')) ?></a>
             </div>
         </div>
     </footer>
 
     <script src="/js/gallery.js"></script>
-    <script src="/js/premium.js?v=20260902-instagram"></script>
+    <script src="/js/premium.js?v=20260902-final"></script>
     <script>
         // Header scroll effect
         const header = document.getElementById('header');

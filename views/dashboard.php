@@ -61,7 +61,7 @@ if (!function_exists('h')) {
             .review-row { flex-wrap: wrap; }
         }
     </style>
-    <link rel="stylesheet" href="/css/premium-admin.css?v=20260902-instagram">
+    <link rel="stylesheet" href="/css/premium-admin.css?v=20260902-final">
 </head>
 <body class="site-admin">
     <!-- ══════════ SIDEBAR ══════════ -->
@@ -103,6 +103,12 @@ if (!function_exists('h')) {
                         <a href="#" class="nav-link" onclick="showView('services'); return false;">
                             <i class="fas fa-concierge-bell"></i>
                             <span>إدارة الخدمات</span>
+                        </a>
+                    </li>
+                    <li class="nav-item" id="navContent">
+                        <a href="#" class="nav-link" onclick="showView('content'); return false;">
+                            <i class="fas fa-pen-ruler"></i>
+                            <span>إدارة النصوص والمحتوى</span>
                         </a>
                     </li>
                     <li class="nav-item" id="navAdmins">
@@ -359,6 +365,100 @@ if (!function_exists('h')) {
             </div>
         </div>
 
+
+        <!-- ══════════ CONTENT VIEW ══════════ -->
+        <div id="contentView" style="display:none;">
+            <div class="category-header content-admin-header">
+                <div class="category-title">
+                    <i class="fas fa-pen-ruler"></i>
+                    <div>
+                        <h3>إدارة النصوص والمحتوى</h3>
+                        <p class="content-admin-hint">غيّر كلام الموقع من هنا واضغط حفظ. التعديلات تظهر على الموقع مباشرة بدون تعديل كود.</p>
+                    </div>
+                </div>
+                <div class="category-actions">
+                    <button class="btn btn-primary" id="saveContentBtn" type="button">
+                        <i class="fas fa-save"></i>
+                        حفظ كل النصوص
+                    </button>
+                </div>
+            </div>
+
+            <?php
+            $contentGroups = [
+                'الهوية والقائمة' => [
+                    ['brand_title','اسم العلامة','text'], ['brand_tagline','الوصف تحت اللوجو','text'],
+                    ['nav_home','القائمة: الرئيسية','text'], ['nav_about','القائمة: من نحن','text'],
+                    ['nav_services','القائمة: خدماتنا','text'], ['nav_partners','القائمة: شركاؤنا','text'],
+                    ['nav_reviews','القائمة: آراء العملاء','text'], ['nav_contact','القائمة: تواصل معنا','text'],
+                ],
+                'الرئيسية' => [
+                    ['hero_eyebrow','السطر الصغير أعلى العنوان','text'],
+                    ['hero_title_top','العنوان الكبير - السطر الأول','text'],
+                    ['hero_title_accent','العنوان البرتقالي - السطر الثاني','text'],
+                    ['hero_subtitle','الوصف أسفل العنوان','textarea'],
+                    ['hero_primary_cta','زر الخدمات','text'], ['hero_secondary_cta','زر التواصل','text'],
+                    ['hero_stat_1_value','رقم الإحصائية 1','text'], ['hero_stat_1_label','اسم الإحصائية 1','text'],
+                    ['hero_stat_2_value','رقم الإحصائية 2','text'], ['hero_stat_2_label','اسم الإحصائية 2','text'],
+                    ['hero_stat_3_value','رقم الإحصائية 3','text'], ['hero_stat_3_label','اسم الإحصائية 3','text'],
+                    ['scroll_hint','نص اكتشف المزيد','text'],
+                ],
+                'من نحن' => [
+                    ['about_eyebrow','العنوان الصغير','text'], ['about_title_top','العنوان - السطر الأول','text'],
+                    ['about_title_accent','العنوان المميز - السطر الثاني','text'], ['about_text','وصف من نحن','textarea'],
+                    ['about_badge_value','رقم الخبرة','text'], ['about_badge_label','وصف الخبرة','text'],
+                    ['feature_1','ميزة 1','text'], ['feature_2','ميزة 2','text'], ['feature_3','ميزة 3','text'],
+                    ['feature_4','ميزة 4','text'], ['feature_5','ميزة 5','text'], ['feature_6','ميزة 6','text'],
+                ],
+                'الخدمات والشركاء' => [
+                    ['services_eyebrow','الخدمات: العنوان الصغير','text'], ['services_title','الخدمات: العنوان الرئيسي','text'],
+                    ['services_subtitle','الخدمات: الوصف','textarea'], ['service_details_label','نص زر تفاصيل الخدمة','text'],
+                    ['partners_eyebrow','الشركاء: العنوان الصغير','text'], ['partners_title','الشركاء: العنوان الرئيسي','text'],
+                    ['partners_subtitle','الشركاء: الوصف','textarea'], ['partners_empty','رسالة عدم وجود شركاء','text'],
+                ],
+                'آراء العملاء' => [
+                    ['reviews_eyebrow','العنوان الصغير','text'], ['reviews_title','العنوان الرئيسي','text'],
+                    ['reviews_subtitle','الوصف','textarea'], ['reviews_empty','رسالة عدم وجود آراء','text'],
+                    ['reviews_cta','زر مشاركة الرأي','text'],
+                ],
+                'التواصل والفوتر' => [
+                    ['contact_eyebrow','العنوان الصغير','text'], ['contact_title_top','عنوان التواصل - السطر الأول','text'],
+                    ['contact_title_bottom','عنوان التواصل - السطر الثاني','text'], ['phone','رقم الهاتف','text'],
+                    ['whatsapp','رقم واتساب المعروض','text'], ['address','العنوان','textarea'],
+                    ['facebook_url','رابط فيسبوك','url'], ['instagram_url','رابط إنستغرام','url'],
+                    ['whatsapp_url','رابط واتساب','url'], ['map_embed_url','رابط الخريطة المضمنة','url'],
+                    ['map_open_url','رابط فتح الخريطة','url'], ['map_button_label','نص زر الخريطة','text'],
+                    ['footer_company','اسم الشركة في الفوتر','text'],
+                ],
+            ];
+            ?>
+            <div class="content-groups">
+                <?php foreach ($contentGroups as $groupTitle => $fields): ?>
+                <section class="content-section-card">
+                    <div class="content-section-head">
+                        <h4><?= h($groupTitle) ?></h4>
+                    </div>
+                    <div class="content-fields-grid">
+                        <?php foreach ($fields as [$key,$label,$type]): ?>
+                        <div class="form-group content-field<?= $type === 'textarea' ? ' content-field-wide' : '' ?>">
+                            <label for="content_<?= h($key) ?>"><?= h($label) ?></label>
+                            <?php if ($type === 'textarea'): ?>
+                            <textarea id="content_<?= h($key) ?>" class="form-input content-textarea" data-content-key="<?= h($key) ?>" rows="4"><?= h(content_value($content,$key)) ?></textarea>
+                            <?php else: ?>
+                            <input id="content_<?= h($key) ?>" type="<?= h($type) ?>" class="form-input" data-content-key="<?= h($key) ?>" value="<?= h(content_value($content,$key)) ?>">
+                            <?php endif; ?>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                </section>
+                <?php endforeach; ?>
+            </div>
+            <div class="content-save-bar">
+                <span><i class="fas fa-circle-info"></i> احفظ ثم افتح الموقع لمشاهدة التعديل.</span>
+                <button class="btn btn-primary" id="saveContentBtnBottom" type="button"><i class="fas fa-save"></i> حفظ كل النصوص</button>
+            </div>
+        </div>
+
         <!-- ══════════ ADMINS VIEW ══════════ -->
         <div id="adminsView" style="display:none;">
             <div class="category-header">
@@ -605,17 +705,19 @@ if (!function_exists('h')) {
         function showView(view) {
             document.getElementById('galleryView').style.display = view === 'gallery' ? '' : 'none';
             document.getElementById('servicesView').style.display = view === 'services' ? '' : 'none';
+            document.getElementById('contentView').style.display = view === 'content' ? '' : 'none';
             document.getElementById('adminsView').style.display = view === 'admins' ? '' : 'none';
             document.getElementById('reviewsView').style.display = view === 'reviews' ? '' : 'none';
 
             document.getElementById('navServices').classList.toggle('active', view === 'services');
+            document.getElementById('navContent').classList.toggle('active', view === 'content');
             document.getElementById('navAdmins').classList.toggle('active', view === 'admins');
             document.getElementById('navReviews').classList.toggle('active', view === 'reviews');
             document.querySelectorAll('#categoryList .nav-item').forEach((li) => {
                 if (view !== 'gallery') li.classList.remove('active');
             });
 
-            const titles = { gallery: 'إدارة الصور', services: 'إدارة الخدمات', admins: 'إدارة المشرفين', reviews: 'آراء العملاء' };
+            const titles = { gallery: 'إدارة الصور', services: 'إدارة الخدمات', content: 'إدارة النصوص والمحتوى', admins: 'إدارة المشرفين', reviews: 'آراء العملاء' };
             document.querySelector('.page-title').textContent = titles[view];
         }
 
@@ -714,6 +816,34 @@ if (!function_exists('h')) {
             btn.addEventListener('click', () => {
                 window.location.href = '/admin/dashboard?category=' + encodeURIComponent(btn.dataset.category);
             });
+        });
+
+        // ─── Website content: edit / save ───
+        async function saveWebsiteContent(button) {
+            const payload = {};
+            document.querySelectorAll('[data-content-key]').forEach((field) => {
+                payload[field.dataset.contentKey] = field.value;
+            });
+            const original = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+            try {
+                const result = await apiCall('/api/content', payload);
+                if (result.success) {
+                    showToast('تم حفظ نصوص الموقع بنجاح.', 'success');
+                } else {
+                    showToast(result.error || 'فشل حفظ النصوص', 'error');
+                }
+            } catch (e) {
+                showToast('تعذر الاتصال بالخادم أثناء الحفظ.', 'error');
+            } finally {
+                button.disabled = false;
+                button.innerHTML = original;
+            }
+        }
+        ['saveContentBtn','saveContentBtnBottom'].forEach((id) => {
+            const btn = document.getElementById(id);
+            if (btn) btn.addEventListener('click', () => saveWebsiteContent(btn));
         });
 
         // ─── Admins: create / delete ───

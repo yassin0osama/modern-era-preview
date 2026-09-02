@@ -1317,7 +1317,7 @@ if (!function_exists('h')) {
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260902-instagram">
+    <link rel="stylesheet" href="/css/premium.css?v=20260902-final">
 </head>
 <body class="site-home">
 
@@ -1327,17 +1327,17 @@ if (!function_exists('h')) {
             <a href="#home" class="logo">
                 <img src="/assets/logo-nasaq.png" alt="شعار نسق الهوية" class="logo-img">
                 <div class="logo-text">
-                    <span class="brand">نسق الهوية</span>
-                    <span class="tagline">للدعاية والإعلان والديكورات</span>
+                    <span class="brand"><?= h(content_value($content, 'brand_title')) ?></span>
+                    <span class="tagline"><?= h(content_value($content, 'brand_tagline')) ?></span>
                 </div>
             </a>
             <nav>
-                <a href="#home">الرئيسية</a>
-                <a href="#about">من نحن</a>
-                <a href="#services">خدماتنا</a>
-                <a href="#partners">شركاؤنا</a>
-                <a href="#reviews">آراء عملائنا</a>
-                <a href="#contact" class="nav-cta">تواصل معنا</a>
+                <a href="#home"><?= h(content_value($content, 'nav_home')) ?></a>
+                <a href="#about"><?= h(content_value($content, 'nav_about')) ?></a>
+                <a href="#services"><?= h(content_value($content, 'nav_services')) ?></a>
+                <a href="#partners"><?= h(content_value($content, 'nav_partners')) ?></a>
+                <a href="#reviews"><?= h(content_value($content, 'nav_reviews')) ?></a>
+                <a href="#contact" class="nav-cta"><?= h(content_value($content, 'nav_contact')) ?></a>
             </nav>
         </div>
     </header>
@@ -1362,44 +1362,49 @@ if (!function_exists('h')) {
         <?php endif; ?>
         <div class="hero-lines"></div>
         <div class="container hero-content">
+            <div class="hero-copy">
             <div class="hero-eyebrow">
                 <div class="eyebrow-line"></div>
-                <span>الدمام · المملكة العربية السعودية</span>
+                <span><?= h(content_value($content, 'hero_eyebrow')) ?></span>
                 <div class="eyebrow-line"></div>
             </div>
-            <h1>رواد صناعة<br><em>الإعلان والواجهات</em></h1>
-            <p class="hero-sub">حلول دعائية مبتكرة تجعل علامتك التجارية تتألق. من الواجهات المعمارية إلى اللوحات الإعلانية — نصنع الانطباع الأول.</p>
+            <h1><?= h(content_value($content, 'hero_title_top')) ?><br><em><?= h(content_value($content, 'hero_title_accent')) ?></em></h1>
+            <p class="hero-sub"><?= h(content_value($content, 'hero_subtitle')) ?></p>
             <div class="hero-actions">
                 <a href="#services" class="btn-primary">
                     <i class="fas fa-th-large"></i>
-                    استعرض خدماتنا
+                    <?= h(content_value($content, 'hero_primary_cta')) ?>
                 </a>
                 <a href="#contact" class="btn-outline">
                     <i class="fas fa-phone-alt"></i>
-                    اتصل بنا الآن
+                    <?= h(content_value($content, 'hero_secondary_cta')) ?>
                 </a>
+            </div>
+                    </div>
+            <div class="hero-art" aria-hidden="true">
+                <img src="/assets/nasaq-hero-3d.webp" alt="">
             </div>
         </div>
 
         <div class="hero-stats container">
             <div class="stat-item">
-                <span class="stat-num">+5000</span>
-                <span class="stat-label">مشروع منجز</span>
+                <span class="stat-num"><?= h(content_value($content, 'hero_stat_1_value')) ?></span>
+                <span class="stat-label"><?= h(content_value($content, 'hero_stat_1_label')) ?></span>
             </div>
             <div class="stat-divider"></div>
             <div class="stat-item">
-                <span class="stat-num">+4000</span>
-                <span class="stat-label">شريك استراتيجي</span>
+                <span class="stat-num"><?= h(content_value($content, 'hero_stat_2_value')) ?></span>
+                <span class="stat-label"><?= h(content_value($content, 'hero_stat_2_label')) ?></span>
             </div>
             <div class="stat-divider"></div>
             <div class="stat-item">
-                <span class="stat-num">100%</span>
-                <span class="stat-label">رضا العملاء</span>
+                <span class="stat-num"><?= h(content_value($content, 'hero_stat_3_value')) ?></span>
+                <span class="stat-label"><?= h(content_value($content, 'hero_stat_3_label')) ?></span>
             </div>
         </div>
 
         <div class="scroll-hint">
-            <span>اكتشف المزيد</span>
+            <span><?= h(content_value($content, 'scroll_hint')) ?></span>
             <div class="scroll-line"></div>
         </div>
     </section>
@@ -1416,42 +1421,42 @@ if (!function_exists('h')) {
                     <?php endif; ?>
                     <div class="about-img-frame"></div>
                     <div class="about-badge">
-                        <span class="num">+15</span>
-                        <span class="lbl">سنوات خبرة</span>
+                        <span class="num"><?= h(content_value($content, 'about_badge_value')) ?></span>
+                        <span class="lbl"><?= h(content_value($content, 'about_badge_label')) ?></span>
                     </div>
                 </div>
                 <div class="about-text reveal">
                     <div class="section-eyebrow" style="margin-bottom:1rem">
                         <div class="eyebrow-dot"></div>
-                        <span>من نحن</span>
+                        <span><?= h(content_value($content, 'about_eyebrow')) ?></span>
                         <div class="eyebrow-dot"></div>
                     </div>
-                    <h2>نحول أفكارك<br>إلى <em>واجهات لا تُنسى</em></h2>
-                    <p>وكالة نسق الهوية رائدة في تقديم حلول دعائية وإعلانية مبتكرة منذ تأسيسها. نضع نصب أعيننا رؤية عملائنا ونحولها إلى واقع ملموس بأعلى معايير الجودة والدقة والإبداع.</p>
+                    <h2><?= h(content_value($content, 'about_title_top')) ?><br><em><?= h(content_value($content, 'about_title_accent')) ?></em></h2>
+                    <p><?= h(content_value($content, 'about_text')) ?></p>
                     <div class="features-list">
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                            <span>سرعة ودقة في التنفيذ</span>
+                            <span><?= h(content_value($content, 'feature_1')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-gem"></i></div>
-                            <span>أعلى معايير الجودة</span>
+                            <span><?= h(content_value($content, 'feature_2')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-tag"></i></div>
-                            <span>أسعار تنافسية</span>
+                            <span><?= h(content_value($content, 'feature_3')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
-                            <span>التزام بمواعيد التسليم</span>
+                            <span><?= h(content_value($content, 'feature_4')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
-                            <span>أطول فترة ضمان</span>
+                            <span><?= h(content_value($content, 'feature_5')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-users"></i></div>
-                            <span>فريق محترف متخصص</span>
+                            <span><?= h(content_value($content, 'feature_6')) ?></span>
                         </div>
                     </div>
                 </div>
@@ -1465,11 +1470,11 @@ if (!function_exists('h')) {
             <div class="section-header reveal">
                 <div class="section-eyebrow">
                     <div class="eyebrow-dot"></div>
-                    <span>ما نقدمه</span>
+                    <span><?= h(content_value($content, 'services_eyebrow')) ?></span>
                     <div class="eyebrow-dot"></div>
                 </div>
-                <h2>خدماتنا المتكاملة</h2>
-                <p>من الفكرة إلى التنفيذ — نقدم حلولاً إعلانية شاملة تناسب كل احتياجاتك</p>
+                <h2><?= h(content_value($content, 'services_title')) ?></h2>
+                <p><?= h(content_value($content, 'services_subtitle')) ?></p>
             </div>
             <div class="services-grid">
                 <?php foreach ($services as $service): ?>
@@ -1486,7 +1491,7 @@ if (!function_exists('h')) {
                             <?php endif; ?>
                         </div>                        <h3><?= h($service['title'] ?? '') ?></h3>
                         <p><?= h($service['desc'] ?? '') ?></p>
-                        <div class="service-arrow"><i class="fas fa-arrow-left"></i> تفاصيل أكثر</div>
+                        <div class="service-arrow"><i class="fas fa-arrow-left"></i> <?= h(content_value($content, 'service_details_label')) ?></div>
                     </div>
                 </a>
                 <?php endforeach; ?>
@@ -1500,11 +1505,11 @@ if (!function_exists('h')) {
             <div class="section-header reveal">
                 <div class="section-eyebrow">
                     <div class="eyebrow-dot"></div>
-                    <span>ثقة متبادلة</span>
+                    <span><?= h(content_value($content, 'partners_eyebrow')) ?></span>
                     <div class="eyebrow-dot"></div>
                 </div>
-                <h2>شركاء النجاح</h2>
-                <p>نفخر بشراكتنا مع أبرز الشركات والمؤسسات الرائدة في المجال</p>
+                <h2><?= h(content_value($content, 'partners_title')) ?></h2>
+                <p><?= h(content_value($content, 'partners_subtitle')) ?></p>
             </div>
             <div class="partners-strip">
                 <?php if (count($partnerImages) > 0): ?>
@@ -1517,7 +1522,7 @@ if (!function_exists('h')) {
                 </div>
                 <?php else: ?>
                 <div class="partners-empty">
-                    <p>لا يوجد شركاء مسجلين بعد</p>
+                    <p><?= h(content_value($content, 'partners_empty')) ?></p>
                 </div>
                 <?php endif; ?>
             </div>
@@ -1530,17 +1535,17 @@ if (!function_exists('h')) {
             <div class="section-header reveal">
                 <div class="section-eyebrow">
                     <div class="eyebrow-dot"></div>
-                    <span>آراء عملاؤنا</span>
+                    <span><?= h(content_value($content, 'reviews_eyebrow')) ?></span>
                     <div class="eyebrow-dot"></div>
                 </div>
-                <h2>ماذا يقول عملاؤنا</h2>
-                <p>آراء حقيقية من عملاء تعاملوا معنا، ونسعد بمشاركتك تجربتك أيضًا</p>
+                <h2><?= h(content_value($content, 'reviews_title')) ?></h2>
+                <p><?= h(content_value($content, 'reviews_subtitle')) ?></p>
             </div>
 
             <div class="reviews-grid" id="reviewsGrid">
                 <?php if (count($reviews) === 0): ?>
                 <div class="reviews-empty">
-                    <p>لا توجد آراء بعد. كن أول من يشاركنا رأيه!</p>
+                    <p><?= h(content_value($content, 'reviews_empty')) ?></p>
                 </div>
                 <?php endif; ?>
                 <?php foreach ($reviews as $r): ?>
@@ -1566,7 +1571,7 @@ if (!function_exists('h')) {
 
             <div class="reviews-top">
                 <button class="btn-primary" id="openReviewModalBtn" type="button">
-                    <i class="fas fa-pen"></i> شاركنا رأيك
+                    <i class="fas fa-pen"></i> <?= h(content_value($content, 'reviews_cta')) ?>
                 </button>
             </div>
         </div>
@@ -1580,55 +1585,55 @@ if (!function_exists('h')) {
                     <div class="section-header">
                         <div class="section-eyebrow">
                             <div class="eyebrow-dot" style="background:var(--gold)"></div>
-                            <span>تواصل معنا</span>
+                            <span><?= h(content_value($content, 'contact_eyebrow')) ?></span>
                             <div class="eyebrow-dot" style="background:var(--gold)"></div>
                         </div>
-                        <h2>نحن هنا<br>لخدمتك</h2>
+                        <h2><?= h(content_value($content, 'contact_title_top')) ?><br><?= h(content_value($content, 'contact_title_bottom')) ?></h2>
                     </div>
                     <div class="contact-info-block">
                         <div class="contact-info-item">
                             <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
                             <div class="contact-info-text">
                                 <small>الهاتف</small>
-                                <strong>+966 54 264 6055</strong>
+                                <strong><?= h(content_value($content, 'phone')) ?></strong>
                             </div>
                         </div>
                         <div class="contact-info-item">
                             <div class="contact-icon"><i class="fab fa-whatsapp"></i></div>
                             <div class="contact-info-text">
                                 <small>واتساب</small>
-                                <strong>+966 54 264 6055</strong>
+                                <strong><?= h(content_value($content, 'whatsapp')) ?></strong>
                             </div>
                         </div>
                         <div class="contact-info-item">
                             <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
                             <div class="contact-info-text">
                                 <small>العنوان</small>
-                                <strong>الدمام – طريق الملك فهد – خلف الاستاد</strong>
+                                <strong><?= h(content_value($content, 'address')) ?></strong>
                             </div>
                         </div>
                     </div>
                     <div class="social-row">
-                        <a href="https://www.facebook.com/profile.php?id=61578140592691" target="_blank" class="social-btn">
+                        <a href="<?= h(content_value($content, 'facebook_url')) ?>" target="_blank" class="social-btn">
                             <i class="fab fa-facebook-f"></i> فيسبوك
                         </a>
-                        <a href="https://www.instagram.com/moderneraa/" target="_blank" class="social-btn">
+                        <a href="<?= h(content_value($content, 'instagram_url')) ?>" target="_blank" class="social-btn">
                             <i class="fab fa-instagram"></i> إنستغرام
                         </a>
-						<a href="https://wa.me/966542646055" target="_blank" class="social-btn">
+						<a href="<?= h(content_value($content, 'whatsapp_url')) ?>" target="_blank" class="social-btn">
                             <i class="fab fa-whatsapp"></i> واتساب
                         </a>
                     </div>
                 </div>
                 <div class="map-container reveal">
                     <iframe
-                        src="https://maps.google.com/maps?q=26.420592,50.105369&z=16&output=embed"
+                        src="<?= h(content_value($content, 'map_embed_url')) ?>"
                         allowfullscreen=""
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade">
                     </iframe>
-                    <a href="https://maps.app.goo.gl/nLbHnyw9UsXRqeKQ9" target="_blank" class="map-open-btn">
-                        <i class="fas fa-map-marker-alt"></i> افتح في خرائط Google
+                    <a href="<?= h(content_value($content, 'map_open_url')) ?>" target="_blank" class="map-open-btn">
+                        <i class="fas fa-map-marker-alt"></i> <?= h(content_value($content, 'map_button_label')) ?>
                     </a>
                 </div>
             </div>
@@ -1640,14 +1645,14 @@ if (!function_exists('h')) {
         <div class="container footer-inner">
             <p class="footer-copy">
                 جميع الحقوق محفوظة &copy; <?= h($year) ?>
-                <strong>نسق الهوية للدعاية والإعلان والديكورات</strong>
+                <strong><?= h(content_value($content, 'footer_company')) ?></strong>
             </p>
             <div class="footer-links">
-                <a href="#home">الرئيسية</a>
-                <a href="#about">من نحن</a>
-                <a href="#services">خدماتنا</a>
-                <a href="#reviews">آراء عملائنا</a>
-                <a href="#contact">اتصل بنا</a>
+                <a href="#home"><?= h(content_value($content, 'nav_home')) ?></a>
+                <a href="#about"><?= h(content_value($content, 'nav_about')) ?></a>
+                <a href="#services"><?= h(content_value($content, 'nav_services')) ?></a>
+                <a href="#reviews"><?= h(content_value($content, 'nav_reviews')) ?></a>
+                <a href="#contact"><?= h(content_value($content, 'nav_contact')) ?></a>
             </div>
         </div>
     </footer>
@@ -1716,6 +1721,6 @@ if (!function_exists('h')) {
         };
     </script>
     <script src="/js/reviews.js?v=20260714-multi-images"></script>
-    <script src="/js/premium.js?v=20260902-instagram"></script>
+    <script src="/js/premium.js?v=20260902-final"></script>
 </body>
 </html>

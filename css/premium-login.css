@@ -127,3 +127,43 @@
     .site-login .form-input { min-height:50px; }
     .site-login .btn-login { min-height:50px; }
 }
+
+/* NASAQ LOGIN FINAL — approved palette and strong contrast */
+.site-login {
+    --nasaq-black-purple:#170c35;
+    --nasaq-main:#1e1558;
+    --nasaq-royal:#392283;
+    --nasaq-violet:#462e8b;
+    --nasaq-orange:#ec6c25;
+    --nasaq-orange-soft:#f08a45;
+    --nasaq-text:#eeeeef;
+    --nasaq-text-soft:#b4afc9;
+    background:
+       radial-gradient(circle at 14% 16%,rgba(70,46,139,.38),transparent 28%),
+       radial-gradient(circle at 86% 82%,rgba(236,108,37,.10),transparent 26%),
+       linear-gradient(145deg,#170c35 0%,#1e1558 56%,#392283 100%) !important;
+    color:var(--nasaq-text) !important;
+}
+.site-login .login-brand .logo-icon,.site-login .brand-login-logo {
+    background:rgba(37,27,104,.82) !important;
+    border:1px solid rgba(238,238,239,.12) !important;
+    box-shadow:0 24px 60px rgba(8,5,26,.34) !important;
+}
+.site-login .login-brand h1 { color:var(--nasaq-text) !important; }
+.site-login .login-brand p { color:var(--nasaq-text-soft) !important; }
+.site-login .login-card {
+    background:rgba(37,27,104,.84) !important;
+    border:1px solid rgba(238,238,239,.12) !important;
+    box-shadow:0 34px 90px rgba(8,5,26,.38) !important;
+}
+.site-login .form-group label { color:var(--nasaq-text) !important; }
+.site-login .form-input {
+    color:var(--nasaq-text) !important;
+    background:rgba(23,12,53,.74) !important;
+    border-color:rgba(238,238,239,.12) !important;
+}
+.site-login .form-input::placeholder { color:rgba(180,175,201,.55) !important; }
+.site-login .form-input-wrapper i,.site-login .password-toggle { color:var(--nasaq-text-soft) !important; }
+.site-login .form-input:focus { background:#170c35 !important; border-color:var(--nasaq-orange) !important; box-shadow:0 0 0 3px rgba(236,108,37,.12) !important; }
+.site-login .btn-login { background:linear-gradient(135deg,#c95618,var(--nasaq-orange)) !important; color:#fff !important; }
+.site-login .back-link { color:var(--nasaq-text-soft) !important; }

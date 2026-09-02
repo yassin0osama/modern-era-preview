@@ -6,6 +6,7 @@ require __DIR__ . '/lib/common.php';
 require __DIR__ . '/lib/gallery.php';
 require __DIR__ . '/lib/admins.php';
 require __DIR__ . '/lib/services.php';
+require __DIR__ . '/lib/content.php';
 require __DIR__ . '/lib/reviews.php';
 require __DIR__ . '/lib/auth.php';
 
@@ -68,6 +69,7 @@ if ($method === 'GET' && route_is('/')) {
         'partnerImages'=>$partnerImages,
         'services'=>$serviceCards,
         'reviews'=>reviews_get_all(),
+        'content'=>content_get_all(),
         'year'=>(int)date('Y'),
     ]);
     exit;
@@ -83,6 +85,7 @@ if ($method === 'GET' && preg_match('#^/service/([^/]+)$#u', $path, $matches)) {
     render_view('service', [
         'service'=>$service,
         'galleryImages'=>gallery_get_ordered_images((string)$service['category']),
+        'content'=>content_get_all(),
         'year'=>(int)date('Y'),
     ]);
     exit;
@@ -155,6 +158,7 @@ if ($method === 'GET' && route_is('/admin/dashboard')) {
         'servicesList'=>services_get_all(),
         'adminsList'=>admins_list(),
         'reviewsList'=>reviews_get_all(),
+        'content'=>content_get_all(),
         'config'=>$config,
     ]);
     exit;
@@ -256,6 +260,18 @@ if (str_starts_with($path, '/api/')) {
         $related=null;foreach(services_get_all() as $s)if(($s['category']??'')===$category){$related=$s;break;}
         $result=$related?services_remove($related['slug']):gallery_delete_category($category);
         if($result['success']??false)json_response(['success'=>true,'message'=>$related?'تم حذف الخدمة والمجلد بنجاح.':($result['message']??'تم الحذف.')]);api_error($result['error']??'فشل في حذف المجلد.');
+    }
+
+    if ($method === 'GET' && route_is('/api/content')) {
+        auth_require(true);
+        json_response(['success'=>true,'content'=>content_get_all()]);
+    }
+    if ($method === 'POST' && route_is('/api/content')) {
+        auth_require(true);
+        $data=request_data();
+        $result=content_update($data);
+        if($result['success']??false)json_response(['success'=>true,'content'=>$result['content']]);
+        api_error($result['error']??'فشل في حفظ النصوص.');
     }
 
     if ($method === 'GET' && route_is('/api/services')) {

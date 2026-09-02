@@ -183,3 +183,173 @@
     .site-admin .images-grid { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
     .site-admin .btn { min-height: 42px; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   NASAQ ADMIN FINAL — high contrast approved palette
+   ══════════════════════════════════════════════════════════════ */
+.site-admin {
+    --nasaq-black-purple:#170c35;
+    --nasaq-main:#1e1558;
+    --nasaq-royal:#392283;
+    --nasaq-violet:#462e8b;
+    --nasaq-orange:#ec6c25;
+    --nasaq-orange-soft:#f08a45;
+    --nasaq-text:#eeeeef;
+    --nasaq-text-soft:#b4afc9;
+    --nasaq-card:#251b68;
+    --nasaq-card-2:#2d2178;
+    --white:var(--nasaq-card);
+    --cream:var(--nasaq-main);
+    --navy:var(--nasaq-black-purple);
+    --navy-mid:var(--nasaq-main);
+    --navy-light:var(--nasaq-royal);
+    --text:var(--nasaq-text);
+    --text-muted:var(--nasaq-text-soft);
+    --text-light:#8f89aa;
+    --border:rgba(238,238,239,.11);
+    --gold:var(--nasaq-orange);
+    --gold-light:var(--nasaq-orange-soft);
+    --gold-dark:#c95618;
+    background:
+      radial-gradient(circle at 14% 8%,rgba(70,46,139,.32),transparent 26%),
+      linear-gradient(180deg,#1e1558,#191047) !important;
+    color:var(--nasaq-text) !important;
+}
+.site-admin .sidebar {
+    background:linear-gradient(180deg,#170c35 0%,#1b1047 100%) !important;
+    border-left:1px solid rgba(238,238,239,.07) !important;
+    box-shadow:-18px 0 55px rgba(8,5,26,.26) !important;
+}
+.site-admin .sidebar-brand,.site-admin .sidebar-footer { border-color:rgba(238,238,239,.08) !important; }
+.site-admin .brand-title,.site-admin .user-name,.site-admin .nav-link { color:rgba(238,238,239,.88) !important; }
+.site-admin .brand-sub,.site-admin .user-role,.site-admin .nav-label { color:rgba(180,175,201,.72) !important; }
+.site-admin .nav-item.active .nav-link {
+    color:#fff !important;
+    background:linear-gradient(90deg,rgba(236,108,37,.18),rgba(70,46,139,.30)) !important;
+    box-shadow:inset -3px 0 0 var(--nasaq-orange);
+}
+.site-admin .nav-item.active .nav-link i,.site-admin .nav-link:hover i { color:var(--nasaq-orange-soft) !important; }
+.site-admin .nav-link:hover { color:#fff !important; background:rgba(70,46,139,.22) !important; }
+.site-admin .nav-badge { background:rgba(236,108,37,.16) !important; color:var(--nasaq-orange-soft) !important; }
+.site-admin .main-content { background:transparent !important; }
+.site-admin .topbar,
+.site-admin .stat-card,
+.site-admin .category-header,
+.site-admin .upload-area,
+.site-admin .upload-zone,
+.site-admin .gallery-card,
+.site-admin .image-card,
+.site-admin .service-card-admin,
+.site-admin .settings-row,
+.site-admin .review-row,
+.site-admin .content-section-card,
+.site-admin .content-save-bar {
+    background:rgba(37,27,104,.90) !important;
+    border:1px solid rgba(238,238,239,.10) !important;
+    box-shadow:0 15px 42px rgba(8,5,26,.15) !important;
+}
+.site-admin .topbar { backdrop-filter:blur(18px); }
+.site-admin .page-title,
+.site-admin .stat-number,
+.site-admin .category-title,
+.site-admin .category-title h3,
+.site-admin .settings-row-info strong,
+.site-admin .review-row-head strong,
+.site-admin .modal-header h4,
+.site-admin h1,.site-admin h2,.site-admin h3,.site-admin h4,
+.site-admin label { color:var(--nasaq-text) !important; }
+.site-admin .stat-label,
+.site-admin .category-path,
+.site-admin .settings-row-info span,
+.site-admin .review-row-phone,
+.site-admin .review-row-date,
+.site-admin .review-row-message,
+.site-admin .image-meta,
+.site-admin .image-name,
+.site-admin .empty-state p,
+.site-admin .form-hint,
+.site-admin .content-admin-hint,
+.site-admin .content-save-bar span { color:var(--nasaq-text-soft) !important; }
+.site-admin .settings-row-path a,
+.site-admin a:not(.btn):not(.nav-link):not(.logout-btn) { color:var(--nasaq-orange-soft) !important; }
+.site-admin .stat-icon,.site-admin .settings-row-icon {
+    background:rgba(236,108,37,.12) !important;
+    color:var(--nasaq-orange) !important;
+}
+.site-admin .form-input,
+.site-admin textarea.form-input,
+.site-admin select.form-input {
+    color:var(--nasaq-text) !important;
+    background:#1b124b !important;
+    border:1px solid rgba(238,238,239,.12) !important;
+    box-shadow:none !important;
+}
+.site-admin .form-input::placeholder,.site-admin textarea.form-input::placeholder { color:rgba(180,175,201,.52) !important; }
+.site-admin .form-input:focus,.site-admin textarea.form-input:focus {
+    border-color:var(--nasaq-orange) !important;
+    box-shadow:0 0 0 3px rgba(236,108,37,.12) !important;
+}
+.site-admin .upload-area,.site-admin .upload-zone { border-style:dashed !important; }
+.site-admin .upload-area:hover,.site-admin .upload-zone:hover { border-color:var(--nasaq-orange) !important; background:rgba(45,33,120,.92) !important; }
+.site-admin .upload-area i,.site-admin .upload-zone i { color:var(--nasaq-orange) !important; }
+.site-admin .btn-outline {
+    color:var(--nasaq-text) !important;
+    background:rgba(238,238,239,.035) !important;
+    border-color:rgba(238,238,239,.15) !important;
+}
+.site-admin .btn-outline:hover { border-color:var(--nasaq-orange) !important; color:var(--nasaq-orange-soft) !important; }
+.site-admin .btn-primary {
+    background:linear-gradient(135deg,#c95618,var(--nasaq-orange)) !important;
+    color:#fff !important;
+    border-color:transparent !important;
+}
+.site-admin .btn-danger { color:#fff !important; }
+.site-admin .modal-content,.site-admin .modal-small {
+    background:#21175c !important;
+    color:var(--nasaq-text) !important;
+    border:1px solid rgba(238,238,239,.12) !important;
+}
+.site-admin .modal-header,.site-admin .modal-footer { background:#1b124b !important; border-color:rgba(238,238,239,.09) !important; }
+.site-admin .modal-close { color:var(--nasaq-text-soft) !important; }
+.site-admin .modal-close:hover { color:#fff !important; background:rgba(236,108,37,.12) !important; }
+.site-admin .image-preview { background:#170c35 !important; }
+.site-admin .image-overlay { background:linear-gradient(180deg,transparent 48%,rgba(23,12,53,.88)) !important; }
+.site-admin .img-action-btn { background:rgba(238,238,239,.94) !important; color:#1e1558 !important; }
+.site-admin .logout-btn { background:rgba(236,108,37,.10) !important; color:var(--nasaq-orange-soft) !important; border-color:rgba(236,108,37,.16) !important; }
+.site-admin .logout-btn:hover { background:var(--nasaq-orange) !important; color:#fff !important; }
+.site-admin .badge-you { background:rgba(236,108,37,.13) !important; color:var(--nasaq-orange-soft) !important; }
+
+/* Content editor */
+.site-admin .content-admin-header .category-title { align-items:flex-start; }
+.site-admin .content-admin-hint { margin-top:5px; font-size:.82rem; line-height:1.65; font-weight:400; }
+.site-admin .content-groups { display:grid; grid-template-columns:1fr; gap:14px; margin-top:14px; }
+.site-admin .content-section-card { border-radius:18px; overflow:hidden; }
+.site-admin .content-section-head { padding:15px 18px; background:rgba(23,12,53,.48); border-bottom:1px solid rgba(238,238,239,.08); }
+.site-admin .content-section-head h4 { margin:0; font-size:1rem; }
+.site-admin .content-fields-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; padding:18px; }
+.site-admin .content-field { margin:0 !important; min-width:0; }
+.site-admin .content-field-wide { grid-column:1 / -1; }
+.site-admin .content-textarea { resize:vertical; min-height:104px; line-height:1.7; }
+.site-admin .content-save-bar {
+    position:sticky;
+    bottom:12px;
+    z-index:25;
+    margin-top:16px;
+    border-radius:16px;
+    padding:12px 14px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    backdrop-filter:blur(18px);
+}
+
+@media (max-width:768px) {
+    .site-admin .main-content { padding:8px !important; }
+    .site-admin .topbar { background:rgba(37,27,104,.96) !important; }
+    .site-admin .content-fields-grid { grid-template-columns:1fr; padding:13px; gap:12px; }
+    .site-admin .content-field-wide { grid-column:auto; }
+    .site-admin .content-save-bar { bottom:8px; flex-direction:column; align-items:stretch; }
+    .site-admin .content-save-bar .btn { width:100%; }
+    .site-admin .modal-footer { background:#1b124b !important; }
+}
