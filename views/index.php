@@ -1331,7 +1331,7 @@ $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
     <header id="header">
         <div class="header-inner">
             <a href="#home" class="logo">
-                <img src="/assets/logo-nasaq.png" alt="شعار نسق الهوية" class="logo-img">
+                <img src="/assets/logo-nasaq-light.png" alt="شعار نسق الهوية" class="logo-img">
                 <div class="logo-text">
                     <span class="brand"><?= h(content_value($content, 'brand_title')) ?></span>
                     <span class="tagline"><?= h(content_value($content, 'brand_tagline')) ?></span>
