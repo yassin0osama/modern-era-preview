@@ -17,6 +17,7 @@ function content_defaults(): array
         'hero_title_accent' => 'الإعلان والواجهات',
         'hero_title_font' => 'ibm',
         'hero_title_gap' => '8',
+        'hero_background_opacity' => '22',
         'hero_subtitle' => 'حلول دعائية مبتكرة تجعل علامتك التجارية تتألق. من الواجهات المعمارية إلى اللوحات الإعلانية — نصنع الانطباع الأول.',
         'hero_primary_cta' => 'استعرض خدماتنا',
         'hero_secondary_cta' => 'اتصل بنا الآن',
@@ -99,6 +100,12 @@ function content_update(array $incoming): array
         // Keep the admin flexible while preventing accidental huge payloads.
         if (u_strlen($value) > 1500) {
             return ['success'=>false, 'error'=>'أحد الحقول أطول من الحد المسموح.'];
+        }
+        if ($key === 'hero_background_opacity') {
+            if (!is_numeric($value)) {
+                return ['success'=>false, 'error'=>'قيمة وضوح خلفية الـ Hero غير صالحة.'];
+            }
+            $value = (string)max(0, min(100, (int)$value));
         }
         $result[$key] = $value;
     }

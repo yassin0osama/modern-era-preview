@@ -64,7 +64,7 @@ if (!function_exists('h')) {
             .review-row { flex-wrap: wrap; }
         }
     </style>
-    <link rel="stylesheet" href="/css/premium-admin.css?v=20260902-refined-owner">
+    <link rel="stylesheet" href="/css/premium-admin.css?v=20260905-hero-opacity">
 </head>
 <body class="site-admin">
     <!-- ══════════ SIDEBAR ══════════ -->
@@ -405,6 +405,7 @@ if (!function_exists('h')) {
                         'tajawal'=>'Tajawal',
                     ]],
                     ['hero_title_gap','المسافة بين سطري العنوان (بكسل)','number'],
+                    ['hero_background_opacity','وضوح خلفية الـ Hero','range'],
                     ['hero_subtitle','الوصف أسفل العنوان','textarea'],
                     ['hero_primary_cta','زر الخدمات','text'], ['hero_secondary_cta','زر التواصل','text'],
                     ['hero_stat_1_value','رقم الإحصائية 1','text'], ['hero_stat_1_label','اسم الإحصائية 1','text'],
@@ -452,10 +453,17 @@ if (!function_exists('h')) {
                             [$key,$label,$type] = $field;
                             $options = $field[3] ?? [];
                         ?>
-                        <div class="form-group content-field<?= $type === 'textarea' ? ' content-field-wide' : '' ?>">
+                        <div class="form-group content-field<?= in_array($type, ['textarea','range'], true) ? ' content-field-wide' : '' ?>">
                             <label for="content_<?= h($key) ?>"><?= h($label) ?></label>
                             <?php if ($type === 'textarea'): ?>
                             <textarea id="content_<?= h($key) ?>" class="form-input content-textarea" data-content-key="<?= h($key) ?>" rows="4"><?= h(content_value($content,$key)) ?></textarea>
+                            <?php elseif ($type === 'range'): ?>
+                            <?php $rangeValue = is_numeric(content_value($content,$key)) ? max(0, min(100, (int)content_value($content,$key))) : 22; ?>
+                            <div class="content-range-control">
+                                <input id="content_<?= h($key) ?>" type="range" class="content-range-input" data-content-key="<?= h($key) ?>" min="0" max="100" step="1" value="<?= h((string)$rangeValue) ?>">
+                                <output class="content-range-value" for="content_<?= h($key) ?>"><?= h((string)$rangeValue) ?>%</output>
+                            </div>
+                            <small class="content-field-help">0% لإخفاء الخلفية، و100% لإظهار الصورة بأقصى وضوح.</small>
                             <?php elseif ($type === 'select'): ?>
                             <select id="content_<?= h($key) ?>" class="form-input" data-content-key="<?= h($key) ?>">
                                 <?php $currentValue = content_value($content,$key); foreach ($options as $optionValue => $optionLabel): ?>
@@ -837,6 +845,13 @@ if (!function_exists('h')) {
         });
 
         // ─── Website content: edit / save ───
+        document.querySelectorAll('.content-range-input').forEach((range) => {
+            const output = range.closest('.content-range-control')?.querySelector('.content-range-value');
+            const syncRangeValue = () => { if (output) output.textContent = range.value + '%'; };
+            range.addEventListener('input', syncRangeValue);
+            syncRangeValue();
+        });
+
         async function saveWebsiteContent(button) {
             const payload = {};
             document.querySelectorAll('[data-content-key]').forEach((field) => {

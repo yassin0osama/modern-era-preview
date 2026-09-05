@@ -330,6 +330,37 @@
 .site-admin .content-field { margin:0 !important; min-width:0; }
 .site-admin .content-field-wide { grid-column:1 / -1; }
 .site-admin .content-textarea { resize:vertical; min-height:104px; line-height:1.7; }
+.site-admin .content-range-control {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 72px;
+    align-items:center;
+    gap:14px;
+    min-height:48px;
+}
+.site-admin .content-range-input {
+    width:100%;
+    accent-color:var(--nasaq-orange);
+    cursor:pointer;
+}
+.site-admin .content-range-value {
+    display:grid;
+    place-items:center;
+    min-height:42px;
+    padding:6px 10px;
+    border:1px solid rgba(238,238,239,.10);
+    border-radius:12px;
+    background:rgba(23,12,53,.58);
+    color:var(--nasaq-orange-soft);
+    font-weight:800;
+    direction:ltr;
+}
+.site-admin .content-field-help {
+    display:block;
+    margin-top:7px;
+    color:var(--nasaq-text-soft);
+    font-size:.78rem;
+    line-height:1.6;
+}
 .site-admin .content-save-bar {
     position:sticky;
     bottom:12px;

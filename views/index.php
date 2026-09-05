@@ -11,6 +11,11 @@ $allowedHeroFonts = ['ibm','cairo','tajawal'];
 if (!in_array($heroFontKey, $allowedHeroFonts, true)) $heroFontKey = 'ibm';
 $heroGapRaw = content_value($content, 'hero_title_gap');
 $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
+$heroBackgroundOpacityRaw = content_value($content, 'hero_background_opacity');
+$heroBackgroundOpacity = is_numeric($heroBackgroundOpacityRaw)
+    ? max(0, min(100, (float)$heroBackgroundOpacityRaw))
+    : 22;
+$heroBackgroundOpacityCss = rtrim(rtrim(number_format($heroBackgroundOpacity / 100, 2, '.', ''), '0'), '.');
 
 // Contact cards are rendered only when their destination is usable. This keeps
 // empty platforms from leaving dead cards behind when cleared in the dashboard.
@@ -1346,7 +1351,7 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260903-mobile-hero-v2">
+    <link rel="stylesheet" href="/css/premium.css?v=20260905-hero-opacity">
 </head>
 <body class="site-home">
 
@@ -1372,7 +1377,7 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
     </header>
 
     <!-- ══════════ HERO ══════════ -->
-    <section class="hero" id="home">
+    <section class="hero" id="home" style="--hero-background-opacity:<?= h($heroBackgroundOpacityCss) ?>">
         <?php if (count($heroImages) > 0): ?>
         <div class="hero-slideshow" id="heroSlideshow">
             <?php foreach ($heroImages as $index => $img): ?>

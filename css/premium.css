@@ -1174,7 +1174,7 @@ body.site-service::before {
       linear-gradient(110deg,#170c35 0%,#1e1558 58%,#21165f 100%) !important;
 }
 .site-home .hero-slideshow,
-.site-home .hero-bg { opacity:.22; filter:saturate(.78) brightness(.55); }
+.site-home .hero-bg { opacity:var(--hero-background-opacity,.22); filter:saturate(.78) brightness(.55); }
 .site-home .hero-slideshow::after,
 .site-home .hero-bg::after {
     background:linear-gradient(90deg,rgba(23,12,53,.92),rgba(30,21,88,.75),rgba(30,21,88,.48)) !important;
