@@ -1,8 +1,8 @@
 const $=s=>document.querySelector(s);let DATA={settings:{},projects:[]},editing=null;
 async function api(url,opt={}){const r=await fetch(url,opt);let j={};try{j=await r.json()}catch{}if(!r.ok)throw new Error(j.error||'request-failed');return j}
-function showDash(status){$('#loginCard').hidden=true;$('#dashboard').hidden=false;$('#passwordWarning').hidden=!status.usingDefaultPassword;loadAll()}
+function showDash(){ $('#loginCard').hidden=true;$('#dashboard').hidden=false;loadAll() }
 async function check(){const s=await api('/api/admin/status');if(s.authenticated)showDash(s)}
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginMsg').textContent='جاري الدخول...';try{const s=await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:$('#password').value})});$('#loginMsg').textContent='';showDash(s)}catch{$('#loginMsg').textContent='كلمة المرور غير صحيحة.'}})
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();$('#loginMsg').textContent='جاري الدخول...';try{const s=await api('/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:$('#username').value,password:$('#password').value})});$('#loginMsg').textContent='';showDash(s)}catch{$('#loginMsg').textContent='اسم المستخدم أو كلمة المرور غير صحيحة.'}})
 $('#logoutBtn').addEventListener('click',async()=>{await api('/api/admin/logout',{method:'POST'});location.reload()})
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('#tab-'+b.dataset.tab).classList.add('active')}))
 async function loadAll(){DATA=await api('/api/site');fillSettings();renderList()}

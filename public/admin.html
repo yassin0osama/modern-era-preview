@@ -4,13 +4,12 @@
 <body>
   <div class="admin-shell">
     <section class="login-card" id="loginCard">
-      <div class="mini-brand">SITE / ADMIN</div><h1>لوحة الإدارة</h1><p>ادخل كلمة المرور لإدارة المشاريع ومحتوى الصفحة الرئيسية.</p>
-      <form id="loginForm"><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">دخول</button><p class="msg" id="loginMsg"></p></form>
+      <div class="mini-brand">SITE / ADMIN</div><h1>لوحة الإدارة</h1><p>أدخل بيانات الدخول لإدارة المشاريع ومحتوى الصفحة الرئيسية.</p>
+      <form id="loginForm"><label>اسم المستخدم<input id="username" type="text" autocomplete="username" required></label><label>كلمة المرور<input id="password" type="password" autocomplete="current-password" required></label><button type="submit">دخول</button><p class="msg" id="loginMsg"></p></form>
     </section>
 
     <main id="dashboard" hidden>
       <header class="admin-header"><div><span class="mini-brand">CONTENT MANAGEMENT</span><h1>إدارة الموقع</h1></div><div class="header-buttons"><a href="/" target="_blank">فتح الموقع ↗</a><button class="ghost" id="logoutBtn">خروج</button></div></header>
-      <div class="warning" id="passwordWarning" hidden>مهم: كلمة المرور الافتراضية ما زالت مستخدمة. قبل رفع الموقع غيّر متغير <code>ADMIN_PASSWORD</code>.</div>
       <nav class="tabs"><button class="active" data-tab="projects">المشاريع</button><button data-tab="settings">إعدادات الموقع</button></nav>
 
       <section class="tab active" id="tab-projects">

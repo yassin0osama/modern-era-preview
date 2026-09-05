@@ -12,6 +12,9 @@ if (!function_exists('h')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
+    <link rel="shortcut icon" href="/assets/favicon.ico">
+    <link rel="apple-touch-icon" href="/assets/favicon.png">
     <title>لوحة التحكم - معرض الصور</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -61,7 +64,7 @@ if (!function_exists('h')) {
             .review-row { flex-wrap: wrap; }
         }
     </style>
-    <link rel="stylesheet" href="/css/premium-admin.css?v=20260902-final">
+    <link rel="stylesheet" href="/css/premium-admin.css?v=20260902-refined-owner">
 </head>
 <body class="site-admin">
     <!-- ══════════ SIDEBAR ══════════ -->

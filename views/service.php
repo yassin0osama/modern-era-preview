@@ -11,6 +11,9 @@ if (!function_exists('h')) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
+    <link rel="shortcut icon" href="/assets/favicon.ico">
+    <link rel="apple-touch-icon" href="/assets/favicon.png">
     <title><?= h($service['title'] ?? '') ?> - نسق الهوية</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -455,7 +458,7 @@ if (!function_exists('h')) {
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260902-hero-layout-2">
+    <link rel="stylesheet" href="/css/premium.css?v=20260902-mobile-polish">
 </head>
 <body class="site-service">
 
@@ -574,7 +577,7 @@ if (!function_exists('h')) {
     </footer>
 
     <script src="/js/gallery.js"></script>
-    <script src="/js/premium.js?v=20260902-final"></script>
+    <script src="/js/premium.js?v=20260902-refined-owner"></script>
     <script>
         // Header scroll effect
         const header = document.getElementById('header');

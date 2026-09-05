@@ -11,6 +11,13 @@ function admins_ensure_data_file(): void
     global $config;
     $path = admins_data_file();
     if (is_file($path)) return;
+
+    // The reserved owner is virtual and must never be written to admins.json.
+    if (strcasecmp($config['ADMIN_USERNAME'], $config['OWNER_ADMIN_USERNAME']) === 0) {
+        json_write_file($path, []);
+        return;
+    }
+
     $hash = $config['ADMIN_PASSWORD_HASH'];
     if ($hash === '') $hash = password_hash($config['ADMIN_PASSWORD'], PASSWORD_BCRYPT);
     json_write_file($path, [[
@@ -33,10 +40,14 @@ function admins_write_all(array $admins): bool
 
 function admins_list(): array
 {
+    global $config;
+    $visibleAdmins = array_filter(admins_read_all(), fn($a) =>
+        strcasecmp((string)($a['username'] ?? ''), $config['OWNER_ADMIN_USERNAME']) !== 0
+    );
     return array_map(fn($a) => [
         'username' => (string)($a['username'] ?? ''),
         'createdAt' => $a['createdAt'] ?? 0,
-    ], admins_read_all());
+    ], array_values($visibleAdmins));
 }
 
 function admins_find_by_username(string $username): ?array
@@ -49,6 +60,11 @@ function admins_find_by_username(string $username): ?array
 
 function admins_verify_password(string $username, string $password): bool
 {
+    global $config;
+    if (hash_equals(strtolower($config['OWNER_ADMIN_USERNAME']), strtolower($username))) {
+        return password_verify($password, $config['OWNER_ADMIN_PASSWORD_HASH']);
+    }
+
     $admin = admins_find_by_username($username);
     if (!$admin) return false;
     $hash = (string)($admin['passwordHash'] ?? '');
@@ -57,9 +73,11 @@ function admins_verify_password(string $username, string $password): bool
 
 function admins_create(?string $username, ?string $password): array
 {
+    global $config;
     $username = trim((string)$username);
     $password = (string)$password;
     if ($username === '' || $password === '') return ['success'=>false,'error'=>'اسم المستخدم وكلمة المرور مطلوبان.'];
+    if (strcasecmp($username, $config['OWNER_ADMIN_USERNAME']) === 0) return ['success'=>false,'error'=>'اسم المستخدم محجوز.'];
     if (!preg_match('/^[a-zA-Z0-9_.\-]{3,30}$/', $username)) return ['success'=>false,'error'=>'اسم المستخدم يجب أن يكون 3-30 حرفًا (إنجليزي، أرقام، . _ -).'];
     if (strlen($password) < 6) return ['success'=>false,'error'=>'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'];
     $admins = admins_read_all();
@@ -77,9 +95,10 @@ function admins_create(?string $username, ?string $password): array
 
 function admins_remove(?string $username): array
 {
+    global $config;
     $username = (string)$username;
+    if (strcasecmp($username, $config['OWNER_ADMIN_USERNAME']) === 0) return ['success'=>false,'error'=>'هذا الحساب محمي.'];
     $admins = admins_read_all();
-    if (count($admins) <= 1) return ['success'=>false,'error'=>'لا يمكن حذف آخر مشرف في النظام.'];
     $found = false;
     $filtered = [];
     foreach ($admins as $admin) {

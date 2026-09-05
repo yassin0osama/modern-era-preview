@@ -43,7 +43,7 @@
 @media (max-width: 480px) { .site-login { padding: 20px; } .site-login .login-card { padding: 1.6rem; border-radius: 20px; } }
 
 .site-login .brand-login-logo{background:rgba(255,255,255,.08);padding:10px;overflow:hidden}
-.site-login .brand-login-logo img{width:100%;height:100%;object-fit:contain;display:block}\n
+.site-login .brand-login-logo img{width:100%;height:100%;object-fit:contain;display:block}
 
 /* ══════════════════════════════════════════════════════════════
    NASAQ INSTAGRAM LOGIN — palette + mobile logo containment fix
@@ -167,3 +167,21 @@
 .site-login .form-input:focus { background:#170c35 !important; border-color:var(--nasaq-orange) !important; box-shadow:0 0 0 3px rgba(236,108,37,.12) !important; }
 .site-login .btn-login { background:linear-gradient(135deg,#c95618,var(--nasaq-orange)) !important; color:#fff !important; }
 .site-login .back-link { color:var(--nasaq-text-soft) !important; }
+
+/* Refined owner entrance */
+.site-login::before {
+    border-radius:38% 62% 58% 42%;
+    animation:login-orbit 16s ease-in-out infinite alternate;
+}
+.site-login::after { border-radius:58% 42% 36% 64%; }
+.site-login .login-wrapper { max-width:430px; }
+.site-login .login-brand .logo-icon,.site-login .brand-login-logo {
+    border-radius:29px !important;
+    box-shadow:0 26px 68px rgba(8,5,26,.38),0 0 0 8px rgba(238,238,239,.035) !important;
+}
+.site-login .login-card { border-radius:30px !important; box-shadow:0 38px 100px rgba(8,5,26,.44) !important; }
+.site-login .form-input { border-radius:15px !important; }
+.site-login .btn-login { border-radius:15px !important; transition:transform .22s ease,box-shadow .22s ease; }
+.site-login .btn-login:hover { transform:translateY(-2px); box-shadow:0 20px 42px rgba(236,108,37,.30); }
+@keyframes login-orbit { to { transform:translate(28px,22px) rotate(14deg); } }
+@media (prefers-reduced-motion:reduce) { .site-login::before { animation:none; } }

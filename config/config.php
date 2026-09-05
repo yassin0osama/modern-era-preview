@@ -48,6 +48,10 @@ $config = [
     'ADMIN_USERNAME' => getenv('ADMIN_USERNAME') ?: 'admin',
     'ADMIN_PASSWORD' => getenv('ADMIN_PASSWORD') ?: 'admin123',
     'ADMIN_PASSWORD_HASH' => getenv('ADMIN_PASSWORD_HASH') ?: '',
+    // Private owner account. It is authenticated separately and is never
+    // persisted to, or exposed through, the administrators list.
+    'OWNER_ADMIN_USERNAME' => getenv('OWNER_ADMIN_USERNAME') ?: 'yassin',
+    'OWNER_ADMIN_PASSWORD_HASH' => getenv('OWNER_ADMIN_PASSWORD_HASH') ?: '$2y$12$ULhVxkaTJzNj4itYruR1Ue2l.ytWUj1Egq7YJlpCRWe8Idfa7XNJi',
     'SESSION_NAME' => 'ModernEraGallerySession',
     'SESSION_LIFETIME' => 3600,
     'SESSION_SECRET' => getenv('SESSION_SECRET') ?: 'change-this-secret-in-.env',

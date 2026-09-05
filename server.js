@@ -15,12 +15,13 @@ const UPLOADS_DIR = process.env.UPLOADS_DIR || path.join(PERSIST_ROOT, 'uploads'
 const DATA_FILE = path.join(DATA_DIR, 'site.json');
 const SEED_DATA_DIR = path.join(ROOT, 'data');
 const SEED_UPLOADS_DIR = path.join(ROOT, 'uploads');
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'change-me-now';
+const LEGACY_ADMIN_USERNAME = process.env.ADMIN_USERNAME || '';
+const LEGACY_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const OWNER_ADMIN_USERNAME = process.env.OWNER_ADMIN_USERNAME || 'admin';
+const OWNER_ADMIN_SALT = process.env.OWNER_ADMIN_SALT || '9398a036d157943c2130a13820cb59f0';
+const OWNER_ADMIN_HASH = process.env.OWNER_ADMIN_HASH || 'ebb2894850dc65a3e33af067ec8a622ced53dd10e516a7c7053e3b33d323d665e0ca2919d8955fdadd6a5b05b9dc41446026f31f21b27e02823da542c2a40f5b';
 const SESSION_SECRET = process.env.SESSION_SECRET || 'local-dev-secret-change-before-production';
 
-if (IS_PRODUCTION && ADMIN_PASSWORD === 'change-me-now') {
-  throw new Error('ADMIN_PASSWORD must be set in production.');
-}
 if (IS_PRODUCTION && SESSION_SECRET === 'local-dev-secret-change-before-production') {
   throw new Error('SESSION_SECRET must be set in production.');
 }
@@ -126,23 +127,37 @@ function passwordsMatch(a, b) {
   return aa.length === bb.length && crypto.timingSafeEqual(aa, bb);
 }
 
+function ownerCredentialsMatch(username, password) {
+  const userMatches = passwordsMatch(String(username || '').toLowerCase(), OWNER_ADMIN_USERNAME.toLowerCase());
+  if (!userMatches) return false;
+  const candidate = crypto.scryptSync(String(password || ''), OWNER_ADMIN_SALT, 64);
+  return passwordsMatch(candidate.toString('hex'), OWNER_ADMIN_HASH);
+}
+
+function legacyCredentialsMatch(username, password) {
+  return LEGACY_ADMIN_USERNAME !== '' && LEGACY_ADMIN_PASSWORD !== ''
+    && passwordsMatch(String(username || '').toLowerCase(), LEGACY_ADMIN_USERNAME.toLowerCase())
+    && passwordsMatch(password, LEGACY_ADMIN_PASSWORD);
+}
+
 function requireAuth(req, res, next) {
   if (req.session && req.session.admin) return next();
   res.status(401).json({ error: 'unauthorized' });
 }
 
 app.get('/api/site', (req, res) => res.json(readData()));
-app.get('/api/admin/status', (req, res) => res.json({ authenticated: !!req.session.admin, usingDefaultPassword: ADMIN_PASSWORD === 'change-me-now' }));
+app.get('/api/admin/status', (req, res) => res.json({ authenticated: !!req.session.admin }));
 app.post('/api/admin/login', (req, res) => {
   const ip = req.ip || req.socket.remoteAddress || 'unknown';
   if (!loginAllowed(ip)) return res.status(429).json({ error: 'too-many-attempts' });
-  if (!passwordsMatch(req.body.password, ADMIN_PASSWORD)) {
+  if (!ownerCredentialsMatch(req.body.username, req.body.password) && !legacyCredentialsMatch(req.body.username, req.body.password)) {
     noteFailedLogin(ip);
-    return res.status(401).json({ error: 'wrong-password' });
+    return res.status(401).json({ error: 'wrong-credentials' });
   }
   loginAttempts.delete(ip);
   req.session.admin = true;
-  res.json({ ok: true, usingDefaultPassword: ADMIN_PASSWORD === 'change-me-now' });
+  req.session.username = String(req.body.username || '');
+  res.json({ ok: true });
 });
 app.post('/api/admin/logout', requireAuth, (req, res) => req.session.destroy(() => res.json({ ok: true })));
 

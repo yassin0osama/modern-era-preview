@@ -11,12 +11,35 @@ $allowedHeroFonts = ['ibm','cairo','tajawal'];
 if (!in_array($heroFontKey, $allowedHeroFonts, true)) $heroFontKey = 'ibm';
 $heroGapRaw = content_value($content, 'hero_title_gap');
 $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
+
+// Contact cards are rendered only when their destination is usable. This keeps
+// empty platforms from leaving dead cards behind when cleared in the dashboard.
+$validExternalUrl = static function (string $value): string {
+    $value = trim($value);
+    if ($value === '') return '';
+    $scheme = strtolower((string)(parse_url($value, PHP_URL_SCHEME) ?? ''));
+    return in_array($scheme, ['http', 'https'], true) ? $value : '';
+};
+$contactPhone = trim(content_value($content, 'phone'));
+$contactPhoneHref = $contactPhone !== ''
+    ? 'tel:' . (string)preg_replace('/[^0-9+]/', '', $contactPhone)
+    : '';
+$contactWhatsapp = trim(content_value($content, 'whatsapp'));
+$contactAddress = trim(content_value($content, 'address'));
+$facebookUrl = $validExternalUrl(content_value($content, 'facebook_url'));
+$instagramUrl = $validExternalUrl(content_value($content, 'instagram_url'));
+$whatsappUrl = $validExternalUrl(content_value($content, 'whatsapp_url'));
+$mapEmbedUrl = $validExternalUrl(content_value($content, 'map_embed_url'));
+$mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
+    <link rel="shortcut icon" href="/assets/favicon.ico">
+    <link rel="apple-touch-icon" href="/assets/favicon.png">
     <title>نسق الهوية للدعاية والإعلان</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1323,7 +1346,7 @@ $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260902-hero-layout-2">
+    <link rel="stylesheet" href="/css/premium.css?v=20260903-mobile-hero-v2">
 </head>
 <body class="site-home">
 
@@ -1331,7 +1354,7 @@ $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
     <header id="header">
         <div class="header-inner">
             <a href="#home" class="logo">
-                <img src="/assets/logo-nasaq-light.png" alt="شعار نسق الهوية" class="logo-img">
+                <img src="/assets/logo-nasaq.png" alt="شعار نسق الهوية" class="logo-img">
                 <div class="logo-text">
                     <span class="brand"><?= h(content_value($content, 'brand_title')) ?></span>
                     <span class="tagline"><?= h(content_value($content, 'brand_tagline')) ?></span>
@@ -1389,13 +1412,27 @@ $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
                     <?= h(content_value($content, 'hero_secondary_cta')) ?>
                 </a>
             </div>
+            <div class="hero-stats hero-stats-mobile" aria-label="إحصائيات نسق الهوية">
+                <div class="stat-item">
+                    <span class="stat-num"><?= h(content_value($content, 'hero_stat_1_value')) ?></span>
+                    <span class="stat-label"><?= h(content_value($content, 'hero_stat_1_label')) ?></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-num"><?= h(content_value($content, 'hero_stat_2_value')) ?></span>
+                    <span class="stat-label"><?= h(content_value($content, 'hero_stat_2_label')) ?></span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-num"><?= h(content_value($content, 'hero_stat_3_value')) ?></span>
+                    <span class="stat-label"><?= h(content_value($content, 'hero_stat_3_label')) ?></span>
+                </div>
+            </div>
                     </div>
             <div class="hero-art" aria-hidden="true">
                 <img src="/assets/nasaq-hero-3d.webp" alt="">
             </div>
         </div>
 
-        <div class="hero-stats container">
+        <div class="hero-stats hero-stats-desktop container">
             <div class="stat-item">
                 <span class="stat-num"><?= h(content_value($content, 'hero_stat_1_value')) ?></span>
                 <span class="stat-label"><?= h(content_value($content, 'hero_stat_1_label')) ?></span>
@@ -1600,50 +1637,77 @@ $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
                         <h2><?= h(content_value($content, 'contact_title_top')) ?><br><?= h(content_value($content, 'contact_title_bottom')) ?></h2>
                     </div>
                     <div class="contact-info-block">
-                        <div class="contact-info-item">
+                        <?php if ($contactPhoneHref !== ''): ?>
+                        <a class="contact-info-item contact-info-link contact-phone" href="<?= h($contactPhoneHref) ?>">
                             <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
                             <div class="contact-info-text">
                                 <small>الهاتف</small>
-                                <strong><?= h(content_value($content, 'phone')) ?></strong>
+                                <strong><?= h($contactPhone) ?></strong>
                             </div>
-                        </div>
-                        <div class="contact-info-item">
+                            <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
+                        </a>
+                        <?php endif; ?>
+
+                        <?php if ($whatsappUrl !== ''): ?>
+                        <a class="contact-info-item contact-info-link contact-whatsapp" href="<?= h($whatsappUrl) ?>" target="_blank" rel="noopener noreferrer">
                             <div class="contact-icon"><i class="fab fa-whatsapp"></i></div>
                             <div class="contact-info-text">
                                 <small>واتساب</small>
-                                <strong><?= h(content_value($content, 'whatsapp')) ?></strong>
+                                <strong><?= h($contactWhatsapp !== '' ? $contactWhatsapp : 'تواصل معنا عبر واتساب') ?></strong>
                             </div>
-                        </div>
-                        <div class="contact-info-item">
+                            <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
+                        </a>
+                        <?php endif; ?>
+
+                        <?php if ($mapOpenUrl !== '' && $contactAddress !== ''): ?>
+                        <a class="contact-info-item contact-info-link contact-address" href="<?= h($mapOpenUrl) ?>" target="_blank" rel="noopener noreferrer">
                             <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
                             <div class="contact-info-text">
                                 <small>العنوان</small>
-                                <strong><?= h(content_value($content, 'address')) ?></strong>
+                                <strong><?= h($contactAddress) ?></strong>
                             </div>
-                        </div>
-                    </div>
-                    <div class="social-row">
-                        <a href="<?= h(content_value($content, 'facebook_url')) ?>" target="_blank" class="social-btn">
-                            <i class="fab fa-facebook-f"></i> فيسبوك
+                            <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
                         </a>
-                        <a href="<?= h(content_value($content, 'instagram_url')) ?>" target="_blank" class="social-btn">
-                            <i class="fab fa-instagram"></i> إنستغرام
+                        <?php endif; ?>
+
+                        <?php if ($facebookUrl !== ''): ?>
+                        <a class="contact-info-item contact-info-link contact-facebook" href="<?= h($facebookUrl) ?>" target="_blank" rel="noopener noreferrer">
+                            <div class="contact-icon"><i class="fab fa-facebook-f"></i></div>
+                            <div class="contact-info-text">
+                                <small>فيسبوك</small>
+                                <strong>افتح صفحتنا على فيسبوك</strong>
+                            </div>
+                            <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
                         </a>
-						<a href="<?= h(content_value($content, 'whatsapp_url')) ?>" target="_blank" class="social-btn">
-                            <i class="fab fa-whatsapp"></i> واتساب
+                        <?php endif; ?>
+
+                        <?php if ($instagramUrl !== ''): ?>
+                        <a class="contact-info-item contact-info-link contact-instagram" href="<?= h($instagramUrl) ?>" target="_blank" rel="noopener noreferrer">
+                            <div class="contact-icon"><i class="fab fa-instagram"></i></div>
+                            <div class="contact-info-text">
+                                <small>إنستغرام</small>
+                                <strong>افتح حسابنا على إنستغرام</strong>
+                            </div>
+                            <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
                         </a>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <div class="map-container reveal">
+                    <?php if ($mapEmbedUrl !== ''): ?>
                     <iframe
-                        src="<?= h(content_value($content, 'map_embed_url')) ?>"
+                        src="<?= h($mapEmbedUrl) ?>"
+                        title="موقع نسق الهوية على الخريطة"
                         allowfullscreen=""
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade">
                     </iframe>
-                    <a href="<?= h(content_value($content, 'map_open_url')) ?>" target="_blank" class="map-open-btn">
+                    <?php endif; ?>
+                    <?php if ($mapOpenUrl !== ''): ?>
+                    <a href="<?= h($mapOpenUrl) ?>" target="_blank" rel="noopener noreferrer" class="map-open-btn">
                         <i class="fas fa-map-marker-alt"></i> <?= h(content_value($content, 'map_button_label')) ?>
                     </a>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -1730,6 +1794,6 @@ $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
         };
     </script>
     <script src="/js/reviews.js?v=20260714-multi-images"></script>
-    <script src="/js/premium.js?v=20260902-final"></script>
+    <script src="/js/premium.js?v=20260902-refined-owner"></script>
 </body>
 </html>
