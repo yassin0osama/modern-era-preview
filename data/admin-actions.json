@@ -1,0 +1,20 @@
+[
+    {
+        "id": "89df3d1190fea62b",
+        "timestamp": 1788688275,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "37.242.68.20"
+    },
+    {
+        "id": "6d959d314c7c98f5",
+        "timestamp": 1788688409,
+        "username": "yassin",
+        "action": "تعديل المحتوى",
+        "target": "/content",
+        "details": "تم حفظ نصوص ومحتوى الموقع.",
+        "ip": "37.242.68.20"
+    }
+]

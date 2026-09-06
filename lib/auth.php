@@ -79,3 +79,70 @@ function auth_current_user(): ?array
         'ip_address'=>$_SESSION['ip_address'] ?? '',
     ];
 }
+
+
+function fmana_is_authenticated(): bool
+{
+    return ($_SESSION['fmana_authenticated'] ?? false) === true;
+}
+
+function fmana_login(string $username, string $password): array
+{
+    global $config;
+    $attempts = (int)($_SESSION['fmana_login_attempts'] ?? 0);
+    if ($attempts >= 5) {
+        $last = (int)($_SESSION['fmana_last_attempt'] ?? 0);
+        $elapsed = time() - $last;
+        if ($elapsed < 300) {
+            $remaining = (int)ceil((300 - $elapsed) / 60);
+            return ['success'=>false,'error'=>"محاولات كثيرة. حاول بعد {$remaining} دقيقة."];
+        }
+        $_SESSION['fmana_login_attempts'] = 0;
+    }
+
+    $expectedUser = (string)($config['OWNER_ADMIN_USERNAME'] ?? 'yassin');
+    $hash = (string)($config['OWNER_ADMIN_PASSWORD_HASH'] ?? '');
+    if (hash_equals($expectedUser, trim($username)) && $hash !== '' && password_verify($password, $hash)) {
+        session_regenerate_id(true);
+        $_SESSION['fmana_authenticated'] = true;
+        $_SESSION['fmana_username'] = $expectedUser;
+        $_SESSION['fmana_login_time'] = time();
+        unset($_SESSION['fmana_login_attempts'], $_SESSION['fmana_last_attempt']);
+        return ['success'=>true];
+    }
+
+    $_SESSION['fmana_login_attempts'] = $attempts + 1;
+    $_SESSION['fmana_last_attempt'] = time();
+    return ['success'=>false,'error'=>'اسم المستخدم أو كلمة المرور غير صحيحة.'];
+}
+
+function fmana_require(): void
+{
+    if (fmana_is_authenticated()) return;
+    redirect_to('/fmana');
+}
+
+function fmana_logout(): void
+{
+    unset(
+        $_SESSION['fmana_authenticated'],
+        $_SESSION['fmana_username'],
+        $_SESSION['fmana_login_time'],
+        $_SESSION['fmana_login_attempts'],
+        $_SESSION['fmana_last_attempt'],
+        $_SESSION['fmana_csrf']
+    );
+}
+
+function fmana_csrf_token(): string
+{
+    if (empty($_SESSION['fmana_csrf'])) {
+        $_SESSION['fmana_csrf'] = bin2hex(random_bytes(32));
+    }
+    return (string)$_SESSION['fmana_csrf'];
+}
+
+function fmana_check_csrf(string $token): bool
+{
+    return $token !== '' && !empty($_SESSION['fmana_csrf']) && hash_equals((string)$_SESSION['fmana_csrf'], $token);
+}

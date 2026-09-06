@@ -5,6 +5,8 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
+$siteLogoUrl = content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png');
+$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -12,9 +14,9 @@ if (!function_exists('h')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
-    <link rel="shortcut icon" href="/assets/favicon.ico">
-    <link rel="apple-touch-icon" href="/assets/favicon.png">
+    <link rel="icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="shortcut icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="apple-touch-icon" href="<?= h($siteFaviconUrl) ?>">
     <title>تسجيل الدخول - لوحة التحكم</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -239,7 +241,7 @@ if (!function_exists('h')) {
     <div class="login-wrapper">
         <div class="login-brand">
             <div class="logo-icon brand-login-logo">
-                <img src="/assets/logo-nasaq.png" alt="شعار نسق الهوية">
+                <img src="<?= h($siteLogoUrl) ?>" alt="شعار نسق الهوية">
             </div>
             <h1>لوحة التحكم</h1>
             <p>نسق الهوية للدعاية والإعلان</p>

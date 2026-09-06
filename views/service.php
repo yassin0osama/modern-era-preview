@@ -5,16 +5,23 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
+$siteLogoUrl = content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png');
+$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
+$language = content_current_language();
+$isEnglish = $language === 'en';
+$languageSwitchUrl = content_language_url($isEnglish ? 'ar' : 'en');
+$languageSwitchLabel = $isEnglish ? 'العربية' : 'English';
+$serviceTitle = service_text($service, 'title', $language);
 ?>
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="<?= h($language) ?>" dir="<?= $isEnglish ? 'ltr' : 'rtl' ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
-    <link rel="shortcut icon" href="/assets/favicon.ico">
-    <link rel="apple-touch-icon" href="/assets/favicon.png">
-    <title><?= h($service['title'] ?? '') ?> - نسق الهوية</title>
+    <link rel="icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="shortcut icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="apple-touch-icon" href="<?= h($siteFaviconUrl) ?>">
+    <title><?= h($serviceTitle) ?> - <?= h(content_text($content, 'brand_title')) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -458,26 +465,29 @@ if (!function_exists('h')) {
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260902-mobile-polish">
+    <link rel="stylesheet" href="/css/premium.css?v=20260905-bilingual">
 </head>
-<body class="site-service">
+<body class="site-service lang-<?= h($language) ?>">
 
     <!-- ══════════ HEADER ══════════ -->
     <header id="header">
         <div class="header-inner">
             <a href="/" class="logo">
-                <img src="/assets/logo-nasaq.png" alt="شعار نسق الهوية" class="logo-img">
+                <img src="<?= h($siteLogoUrl) ?>" alt="شعار نسق الهوية" class="logo-img">
                 <div class="logo-text">
-                    <span class="brand"><?= h(content_value($content, 'brand_title')) ?></span>
-                    <span class="tagline"><?= h(content_value($content, 'brand_tagline')) ?></span>
+                    <span class="brand"><?= h(content_text($content, 'brand_title')) ?></span>
+                    <span class="tagline"><?= h(content_text($content, 'brand_tagline')) ?></span>
                 </div>
             </a>
             <nav>
-                <a href="/"><?= h(content_value($content, 'nav_home')) ?></a>
-                <a href="/#about"><?= h(content_value($content, 'nav_about')) ?></a>
-                <a href="/#services"><?= h(content_value($content, 'nav_services')) ?></a>
-                <a href="/#partners"><?= h(content_value($content, 'nav_partners')) ?></a>
-                <a href="/#contact" class="nav-cta"><?= h(content_value($content, 'nav_contact')) ?></a>
+                <a href="<?= h($languageSwitchUrl) ?>" class="language-switch" data-language-switch aria-label="<?= $isEnglish ? 'عرض الموقع بالعربية' : 'View site in English' ?>">
+                    <i class="fas fa-globe"></i><span><?= h($languageSwitchLabel) ?></span>
+                </a>
+                <a href="/"><?= h(content_text($content, 'nav_home')) ?></a>
+                <a href="/#about"><?= h(content_text($content, 'nav_about')) ?></a>
+                <a href="/#services"><?= h(content_text($content, 'nav_services')) ?></a>
+                <a href="/#partners"><?= h(content_text($content, 'nav_partners')) ?></a>
+                <a href="/#contact" class="nav-cta"><?= h(content_text($content, 'nav_contact')) ?></a>
             </nav>
         </div>
     </header>
@@ -491,13 +501,13 @@ if (!function_exists('h')) {
         </div>
         <div class="hero-content">
             <div class="hero-breadcrumb">
-                <a href="/"><?= h(content_value($content, 'nav_home')) ?></a>
+                <a href="/"><?= h(content_text($content, 'nav_home')) ?></a>
                 <i class="fas fa-chevron-left" style="font-size:0.65rem;"></i>
-                <a href="/#services"><?= h(content_value($content, 'nav_services')) ?></a>
+                <a href="/#services"><?= h(content_text($content, 'nav_services')) ?></a>
                 <i class="fas fa-chevron-left" style="font-size:0.65rem;"></i>
-                <span><?= h($service['title'] ?? '') ?></span>
+                <span><?= h($serviceTitle) ?></span>
             </div>
-            <h1><?= h($service['title'] ?? '') ?></h1>
+            <h1><?= h($serviceTitle) ?></h1>
         </div>
     </section>
 
@@ -507,11 +517,11 @@ if (!function_exists('h')) {
             <div class="section-header reveal">
                 <div class="section-eyebrow">
                     <div class="eyebrow-dot"></div>
-                    <span>أعمالنا</span>
+                    <span><?= h(content_text($content, 'service_gallery_eyebrow')) ?></span>
                     <div class="eyebrow-dot"></div>
                 </div>
-                <h2>معرض أعمالنا</h2>
-                <p>نماذج من مشاريعنا المنفذة في هذا المجال</p>
+                <h2><?= h(content_text($content, 'service_gallery_title')) ?></h2>
+                <p><?= h(content_text($content, 'service_gallery_subtitle')) ?></p>
             </div>
 
             <?php if (count($galleryImages) > 0): ?>
@@ -535,7 +545,7 @@ if (!function_exists('h')) {
             <div class="gallery-empty">
                 <div class="gallery-empty-inner">
                     <i class="fas fa-images"></i>
-                    <p>لا توجد صور في هذا المعرض بعد. سيتم عرض الصور هنا بمجرد رفعها من لوحة التحكم.</p>
+                    <p><?= h(content_text($content, 'service_gallery_empty')) ?></p>
                 </div>
             </div>
             <?php endif; ?>
@@ -545,16 +555,16 @@ if (!function_exists('h')) {
     <!-- ══════════ CTA ══════════ -->
     <section class="cta-section">
         <div class="container">
-            <h2 class="reveal">هل لديك مشروع مماثل؟</h2>
-            <p class="reveal">تواصل معنا الآن واحصل على استشارة مجانية وعرض سعر مخصص</p>
+            <h2 class="reveal"><?= h(content_text($content, 'service_cta_title')) ?></h2>
+            <p class="reveal"><?= h(content_text($content, 'service_cta_subtitle')) ?></p>
             <div class="reveal">
                 <a href="/#contact" class="btn-primary">
                     <i class="fas fa-phone-alt"></i>
-                    تواصل معنا
+                    <?= h(content_text($content, 'service_cta_contact')) ?>
                 </a>
                 <a href="/#services" class="btn-outline">
                     <i class="fas fa-th-large"></i>
-                    جميع الخدمات
+                    <?= h(content_text($content, 'service_all_services')) ?>
                 </a>
             </div>
         </div>
@@ -564,14 +574,14 @@ if (!function_exists('h')) {
     <footer>
         <div class="container footer-inner">
             <p class="footer-copy">
-                جميع الحقوق محفوظة &copy; <?= h($year) ?>
-                <strong><?= h(content_value($content, 'footer_company')) ?></strong>
+                <?= h(content_text($content, 'rights_reserved')) ?> &copy; <?= h($year) ?>
+                <strong><?= h(content_text($content, 'footer_company')) ?></strong>
             </p>
             <div class="footer-links">
-                <a href="/"><?= h(content_value($content, 'nav_home')) ?></a>
-                <a href="/#about"><?= h(content_value($content, 'nav_about')) ?></a>
-                <a href="/#services"><?= h(content_value($content, 'nav_services')) ?></a>
-                <a href="/#contact"><?= h(content_value($content, 'nav_contact')) ?></a>
+                <a href="/"><?= h(content_text($content, 'nav_home')) ?></a>
+                <a href="/#about"><?= h(content_text($content, 'nav_about')) ?></a>
+                <a href="/#services"><?= h(content_text($content, 'nav_services')) ?></a>
+                <a href="/#contact"><?= h(content_text($content, 'nav_contact')) ?></a>
             </div>
         </div>
     </footer>
@@ -579,6 +589,15 @@ if (!function_exists('h')) {
     <script src="/js/gallery.js"></script>
     <script src="/js/premium.js?v=20260902-refined-owner"></script>
     <script>
+        document.querySelectorAll('[data-language-switch]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                const target = new URL(link.href, window.location.href);
+                target.hash = window.location.hash;
+                window.location.href = target.toString();
+            });
+        });
+
         // Header scroll effect
         const header = document.getElementById('header');
         window.addEventListener('scroll', () => {

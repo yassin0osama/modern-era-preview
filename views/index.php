@@ -6,16 +6,23 @@ if (!function_exists('h')) {
     exit;
 }
 
-$heroFontKey = content_value($content, 'hero_title_font');
+$language = content_current_language();
+$isEnglish = $language === 'en';
+$languageSwitchUrl = content_language_url($isEnglish ? 'ar' : 'en');
+$languageSwitchLabel = $isEnglish ? 'العربية' : 'English';
+$heroFontKey = content_text($content, 'hero_title_font');
 $allowedHeroFonts = ['ibm','cairo','tajawal'];
 if (!in_array($heroFontKey, $allowedHeroFonts, true)) $heroFontKey = 'ibm';
-$heroGapRaw = content_value($content, 'hero_title_gap');
+$heroGapRaw = content_text($content, 'hero_title_gap');
 $heroTitleGap = is_numeric($heroGapRaw) ? max(0, min(40, (int)$heroGapRaw)) : 8;
-$heroBackgroundOpacityRaw = content_value($content, 'hero_background_opacity');
+$heroBackgroundOpacityRaw = content_text($content, 'hero_background_opacity');
 $heroBackgroundOpacity = is_numeric($heroBackgroundOpacityRaw)
     ? max(0, min(100, (float)$heroBackgroundOpacityRaw))
     : 22;
 $heroBackgroundOpacityCss = rtrim(rtrim(number_format($heroBackgroundOpacity / 100, 2, '.', ''), '0'), '.');
+$siteLogoUrl = content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png');
+$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
+$heroArtUrl = content_media_url($content, 'hero_art_url', '/assets/nasaq-hero-3d.webp');
 
 // Contact cards are rendered only when their destination is usable. This keeps
 // empty platforms from leaving dead cards behind when cleared in the dashboard.
@@ -25,27 +32,27 @@ $validExternalUrl = static function (string $value): string {
     $scheme = strtolower((string)(parse_url($value, PHP_URL_SCHEME) ?? ''));
     return in_array($scheme, ['http', 'https'], true) ? $value : '';
 };
-$contactPhone = trim(content_value($content, 'phone'));
+$contactPhone = trim(content_text($content, 'phone'));
 $contactPhoneHref = $contactPhone !== ''
     ? 'tel:' . (string)preg_replace('/[^0-9+]/', '', $contactPhone)
     : '';
-$contactWhatsapp = trim(content_value($content, 'whatsapp'));
-$contactAddress = trim(content_value($content, 'address'));
-$facebookUrl = $validExternalUrl(content_value($content, 'facebook_url'));
-$instagramUrl = $validExternalUrl(content_value($content, 'instagram_url'));
-$whatsappUrl = $validExternalUrl(content_value($content, 'whatsapp_url'));
-$mapEmbedUrl = $validExternalUrl(content_value($content, 'map_embed_url'));
-$mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
+$contactWhatsapp = trim(content_text($content, 'whatsapp'));
+$contactAddress = trim(content_text($content, 'address'));
+$facebookUrl = $validExternalUrl(content_text($content, 'facebook_url'));
+$instagramUrl = $validExternalUrl(content_text($content, 'instagram_url'));
+$whatsappUrl = $validExternalUrl(content_text($content, 'whatsapp_url'));
+$mapEmbedUrl = $validExternalUrl(content_text($content, 'map_embed_url'));
+$mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
 ?>
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="<?= h($language) ?>" dir="<?= $isEnglish ? 'ltr' : 'rtl' ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
-    <link rel="shortcut icon" href="/assets/favicon.ico">
-    <link rel="apple-touch-icon" href="/assets/favicon.png">
-    <title>نسق الهوية للدعاية والإعلان</title>
+    <link rel="icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="shortcut icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="apple-touch-icon" href="<?= h($siteFaviconUrl) ?>">
+    <title><?= h(content_text($content, 'brand_title')) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -1351,27 +1358,30 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
         }
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
-    <link rel="stylesheet" href="/css/premium.css?v=20260905-hero-opacity">
+    <link rel="stylesheet" href="/css/premium.css?v=20260905-bilingual">
 </head>
-<body class="site-home">
+<body class="site-home lang-<?= h($language) ?>">
 
     <!-- ══════════ HEADER ══════════ -->
     <header id="header">
         <div class="header-inner">
             <a href="#home" class="logo">
-                <img src="/assets/logo-nasaq.png" alt="شعار نسق الهوية" class="logo-img">
+                <img src="<?= h($siteLogoUrl) ?>" alt="شعار نسق الهوية" class="logo-img">
                 <div class="logo-text">
-                    <span class="brand"><?= h(content_value($content, 'brand_title')) ?></span>
-                    <span class="tagline"><?= h(content_value($content, 'brand_tagline')) ?></span>
+                    <span class="brand"><?= h(content_text($content, 'brand_title')) ?></span>
+                    <span class="tagline"><?= h(content_text($content, 'brand_tagline')) ?></span>
                 </div>
             </a>
             <nav>
-                <a href="#home"><?= h(content_value($content, 'nav_home')) ?></a>
-                <a href="#about"><?= h(content_value($content, 'nav_about')) ?></a>
-                <a href="#services"><?= h(content_value($content, 'nav_services')) ?></a>
-                <a href="#partners"><?= h(content_value($content, 'nav_partners')) ?></a>
-                <a href="#reviews"><?= h(content_value($content, 'nav_reviews')) ?></a>
-                <a href="#contact" class="nav-cta"><?= h(content_value($content, 'nav_contact')) ?></a>
+                <a href="<?= h($languageSwitchUrl) ?>" class="language-switch" data-language-switch aria-label="<?= $isEnglish ? 'عرض الموقع بالعربية' : 'View site in English' ?>">
+                    <i class="fas fa-globe"></i><span><?= h($languageSwitchLabel) ?></span>
+                </a>
+                <a href="#home"><?= h(content_text($content, 'nav_home')) ?></a>
+                <a href="#about"><?= h(content_text($content, 'nav_about')) ?></a>
+                <a href="#services"><?= h(content_text($content, 'nav_services')) ?></a>
+                <a href="#partners"><?= h(content_text($content, 'nav_partners')) ?></a>
+                <a href="#reviews"><?= h(content_text($content, 'nav_reviews')) ?></a>
+                <a href="#contact" class="nav-cta"><?= h(content_text($content, 'nav_contact')) ?></a>
             </nav>
         </div>
     </header>
@@ -1399,63 +1409,63 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
             <div class="hero-copy">
             <div class="hero-eyebrow">
                 <div class="eyebrow-line"></div>
-                <span><?= h(content_value($content, 'hero_eyebrow')) ?></span>
+                <span><?= h(content_text($content, 'hero_eyebrow')) ?></span>
                 <div class="eyebrow-line"></div>
             </div>
             <h1 class="hero-title-stack hero-font-<?= h($heroFontKey) ?>" style="--hero-title-gap:<?= h((string)$heroTitleGap) ?>px">
-                <span class="hero-title-line"><?= h(content_value($content, 'hero_title_top')) ?></span>
-                <em class="hero-title-line"><?= h(content_value($content, 'hero_title_accent')) ?></em>
+                <span class="hero-title-line"><?= h(content_text($content, 'hero_title_top')) ?></span>
+                <em class="hero-title-line"><?= h(content_text($content, 'hero_title_accent')) ?></em>
             </h1>
-            <p class="hero-sub"><?= h(content_value($content, 'hero_subtitle')) ?></p>
+            <p class="hero-sub"><?= h(content_text($content, 'hero_subtitle')) ?></p>
             <div class="hero-actions">
                 <a href="#services" class="btn-primary">
                     <i class="fas fa-th-large"></i>
-                    <?= h(content_value($content, 'hero_primary_cta')) ?>
+                    <?= h(content_text($content, 'hero_primary_cta')) ?>
                 </a>
                 <a href="#contact" class="btn-outline">
                     <i class="fas fa-phone-alt"></i>
-                    <?= h(content_value($content, 'hero_secondary_cta')) ?>
+                    <?= h(content_text($content, 'hero_secondary_cta')) ?>
                 </a>
             </div>
             <div class="hero-stats hero-stats-mobile" aria-label="إحصائيات نسق الهوية">
                 <div class="stat-item">
-                    <span class="stat-num"><?= h(content_value($content, 'hero_stat_1_value')) ?></span>
-                    <span class="stat-label"><?= h(content_value($content, 'hero_stat_1_label')) ?></span>
+                    <span class="stat-num"><?= h(content_text($content, 'hero_stat_1_value')) ?></span>
+                    <span class="stat-label"><?= h(content_text($content, 'hero_stat_1_label')) ?></span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-num"><?= h(content_value($content, 'hero_stat_2_value')) ?></span>
-                    <span class="stat-label"><?= h(content_value($content, 'hero_stat_2_label')) ?></span>
+                    <span class="stat-num"><?= h(content_text($content, 'hero_stat_2_value')) ?></span>
+                    <span class="stat-label"><?= h(content_text($content, 'hero_stat_2_label')) ?></span>
                 </div>
                 <div class="stat-item">
-                    <span class="stat-num"><?= h(content_value($content, 'hero_stat_3_value')) ?></span>
-                    <span class="stat-label"><?= h(content_value($content, 'hero_stat_3_label')) ?></span>
+                    <span class="stat-num"><?= h(content_text($content, 'hero_stat_3_value')) ?></span>
+                    <span class="stat-label"><?= h(content_text($content, 'hero_stat_3_label')) ?></span>
                 </div>
             </div>
                     </div>
             <div class="hero-art" aria-hidden="true">
-                <img src="/assets/nasaq-hero-3d.webp" alt="">
+                <img src="<?= h($heroArtUrl) ?>" alt="">
             </div>
         </div>
 
         <div class="hero-stats hero-stats-desktop container">
             <div class="stat-item">
-                <span class="stat-num"><?= h(content_value($content, 'hero_stat_1_value')) ?></span>
-                <span class="stat-label"><?= h(content_value($content, 'hero_stat_1_label')) ?></span>
+                <span class="stat-num"><?= h(content_text($content, 'hero_stat_1_value')) ?></span>
+                <span class="stat-label"><?= h(content_text($content, 'hero_stat_1_label')) ?></span>
             </div>
             <div class="stat-divider"></div>
             <div class="stat-item">
-                <span class="stat-num"><?= h(content_value($content, 'hero_stat_2_value')) ?></span>
-                <span class="stat-label"><?= h(content_value($content, 'hero_stat_2_label')) ?></span>
+                <span class="stat-num"><?= h(content_text($content, 'hero_stat_2_value')) ?></span>
+                <span class="stat-label"><?= h(content_text($content, 'hero_stat_2_label')) ?></span>
             </div>
             <div class="stat-divider"></div>
             <div class="stat-item">
-                <span class="stat-num"><?= h(content_value($content, 'hero_stat_3_value')) ?></span>
-                <span class="stat-label"><?= h(content_value($content, 'hero_stat_3_label')) ?></span>
+                <span class="stat-num"><?= h(content_text($content, 'hero_stat_3_value')) ?></span>
+                <span class="stat-label"><?= h(content_text($content, 'hero_stat_3_label')) ?></span>
             </div>
         </div>
 
         <div class="scroll-hint">
-            <span><?= h(content_value($content, 'scroll_hint')) ?></span>
+            <span><?= h(content_text($content, 'scroll_hint')) ?></span>
             <div class="scroll-line"></div>
         </div>
     </section>
@@ -1472,42 +1482,42 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                     <?php endif; ?>
                     <div class="about-img-frame"></div>
                     <div class="about-badge">
-                        <span class="num"><?= h(content_value($content, 'about_badge_value')) ?></span>
-                        <span class="lbl"><?= h(content_value($content, 'about_badge_label')) ?></span>
+                        <span class="num"><?= h(content_text($content, 'about_badge_value')) ?></span>
+                        <span class="lbl"><?= h(content_text($content, 'about_badge_label')) ?></span>
                     </div>
                 </div>
                 <div class="about-text reveal">
                     <div class="section-eyebrow" style="margin-bottom:1rem">
                         <div class="eyebrow-dot"></div>
-                        <span><?= h(content_value($content, 'about_eyebrow')) ?></span>
+                        <span><?= h(content_text($content, 'about_eyebrow')) ?></span>
                         <div class="eyebrow-dot"></div>
                     </div>
-                    <h2><?= h(content_value($content, 'about_title_top')) ?><br><em><?= h(content_value($content, 'about_title_accent')) ?></em></h2>
-                    <p><?= h(content_value($content, 'about_text')) ?></p>
+                    <h2><?= h(content_text($content, 'about_title_top')) ?><br><em><?= h(content_text($content, 'about_title_accent')) ?></em></h2>
+                    <p><?= h(content_text($content, 'about_text')) ?></p>
                     <div class="features-list">
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-bolt"></i></div>
-                            <span><?= h(content_value($content, 'feature_1')) ?></span>
+                            <span><?= h(content_text($content, 'feature_1')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-gem"></i></div>
-                            <span><?= h(content_value($content, 'feature_2')) ?></span>
+                            <span><?= h(content_text($content, 'feature_2')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-tag"></i></div>
-                            <span><?= h(content_value($content, 'feature_3')) ?></span>
+                            <span><?= h(content_text($content, 'feature_3')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-calendar-check"></i></div>
-                            <span><?= h(content_value($content, 'feature_4')) ?></span>
+                            <span><?= h(content_text($content, 'feature_4')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
-                            <span><?= h(content_value($content, 'feature_5')) ?></span>
+                            <span><?= h(content_text($content, 'feature_5')) ?></span>
                         </div>
                         <div class="feature-item">
                             <div class="feature-icon"><i class="fas fa-users"></i></div>
-                            <span><?= h(content_value($content, 'feature_6')) ?></span>
+                            <span><?= h(content_text($content, 'feature_6')) ?></span>
                         </div>
                     </div>
                 </div>
@@ -1521,11 +1531,11 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
             <div class="section-header reveal">
                 <div class="section-eyebrow">
                     <div class="eyebrow-dot"></div>
-                    <span><?= h(content_value($content, 'services_eyebrow')) ?></span>
+                    <span><?= h(content_text($content, 'services_eyebrow')) ?></span>
                     <div class="eyebrow-dot"></div>
                 </div>
-                <h2><?= h(content_value($content, 'services_title')) ?></h2>
-                <p><?= h(content_value($content, 'services_subtitle')) ?></p>
+                <h2><?= h(content_text($content, 'services_title')) ?></h2>
+                <p><?= h(content_text($content, 'services_subtitle')) ?></p>
             </div>
             <div class="services-grid">
                 <?php foreach ($services as $service): ?>
@@ -1542,7 +1552,7 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                             <?php endif; ?>
                         </div>                        <h3><?= h($service['title'] ?? '') ?></h3>
                         <p><?= h($service['desc'] ?? '') ?></p>
-                        <div class="service-arrow"><i class="fas fa-arrow-left"></i> <?= h(content_value($content, 'service_details_label')) ?></div>
+                        <div class="service-arrow"><i class="fas fa-arrow-left"></i> <?= h(content_text($content, 'service_details_label')) ?></div>
                     </div>
                 </a>
                 <?php endforeach; ?>
@@ -1556,11 +1566,11 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
             <div class="section-header reveal">
                 <div class="section-eyebrow">
                     <div class="eyebrow-dot"></div>
-                    <span><?= h(content_value($content, 'partners_eyebrow')) ?></span>
+                    <span><?= h(content_text($content, 'partners_eyebrow')) ?></span>
                     <div class="eyebrow-dot"></div>
                 </div>
-                <h2><?= h(content_value($content, 'partners_title')) ?></h2>
-                <p><?= h(content_value($content, 'partners_subtitle')) ?></p>
+                <h2><?= h(content_text($content, 'partners_title')) ?></h2>
+                <p><?= h(content_text($content, 'partners_subtitle')) ?></p>
             </div>
             <div class="partners-strip">
                 <?php if (count($partnerImages) > 0): ?>
@@ -1573,7 +1583,7 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                 </div>
                 <?php else: ?>
                 <div class="partners-empty">
-                    <p><?= h(content_value($content, 'partners_empty')) ?></p>
+                    <p><?= h(content_text($content, 'partners_empty')) ?></p>
                 </div>
                 <?php endif; ?>
             </div>
@@ -1586,17 +1596,17 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
             <div class="section-header reveal">
                 <div class="section-eyebrow">
                     <div class="eyebrow-dot"></div>
-                    <span><?= h(content_value($content, 'reviews_eyebrow')) ?></span>
+                    <span><?= h(content_text($content, 'reviews_eyebrow')) ?></span>
                     <div class="eyebrow-dot"></div>
                 </div>
-                <h2><?= h(content_value($content, 'reviews_title')) ?></h2>
-                <p><?= h(content_value($content, 'reviews_subtitle')) ?></p>
+                <h2><?= h(content_text($content, 'reviews_title')) ?></h2>
+                <p><?= h(content_text($content, 'reviews_subtitle')) ?></p>
             </div>
 
             <div class="reviews-grid" id="reviewsGrid">
                 <?php if (count($reviews) === 0): ?>
                 <div class="reviews-empty">
-                    <p><?= h(content_value($content, 'reviews_empty')) ?></p>
+                    <p><?= h(content_text($content, 'reviews_empty')) ?></p>
                 </div>
                 <?php endif; ?>
                 <?php foreach ($reviews as $r): ?>
@@ -1622,7 +1632,7 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
 
             <div class="reviews-top">
                 <button class="btn-primary" id="openReviewModalBtn" type="button">
-                    <i class="fas fa-pen"></i> <?= h(content_value($content, 'reviews_cta')) ?>
+                    <i class="fas fa-pen"></i> <?= h(content_text($content, 'reviews_cta')) ?>
                 </button>
             </div>
         </div>
@@ -1636,17 +1646,17 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                     <div class="section-header">
                         <div class="section-eyebrow">
                             <div class="eyebrow-dot" style="background:var(--gold)"></div>
-                            <span><?= h(content_value($content, 'contact_eyebrow')) ?></span>
+                            <span><?= h(content_text($content, 'contact_eyebrow')) ?></span>
                             <div class="eyebrow-dot" style="background:var(--gold)"></div>
                         </div>
-                        <h2><?= h(content_value($content, 'contact_title_top')) ?><br><?= h(content_value($content, 'contact_title_bottom')) ?></h2>
+                        <h2><?= h(content_text($content, 'contact_title_top')) ?><br><?= h(content_text($content, 'contact_title_bottom')) ?></h2>
                     </div>
                     <div class="contact-info-block">
                         <?php if ($contactPhoneHref !== ''): ?>
                         <a class="contact-info-item contact-info-link contact-phone" href="<?= h($contactPhoneHref) ?>">
                             <div class="contact-icon"><i class="fas fa-phone-alt"></i></div>
                             <div class="contact-info-text">
-                                <small>الهاتف</small>
+                                <small><?= h(content_text($content, 'contact_phone_label')) ?></small>
                                 <strong><?= h($contactPhone) ?></strong>
                             </div>
                             <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
@@ -1657,8 +1667,8 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                         <a class="contact-info-item contact-info-link contact-whatsapp" href="<?= h($whatsappUrl) ?>" target="_blank" rel="noopener noreferrer">
                             <div class="contact-icon"><i class="fab fa-whatsapp"></i></div>
                             <div class="contact-info-text">
-                                <small>واتساب</small>
-                                <strong><?= h($contactWhatsapp !== '' ? $contactWhatsapp : 'تواصل معنا عبر واتساب') ?></strong>
+                                <small><?= h(content_text($content, 'contact_whatsapp_label')) ?></small>
+                                <strong><?= h($contactWhatsapp !== '' ? $contactWhatsapp : content_text($content, 'contact_whatsapp_action')) ?></strong>
                             </div>
                             <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
                         </a>
@@ -1668,7 +1678,7 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                         <a class="contact-info-item contact-info-link contact-address" href="<?= h($mapOpenUrl) ?>" target="_blank" rel="noopener noreferrer">
                             <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
                             <div class="contact-info-text">
-                                <small>العنوان</small>
+                                <small><?= h(content_text($content, 'contact_address_label')) ?></small>
                                 <strong><?= h($contactAddress) ?></strong>
                             </div>
                             <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
@@ -1679,8 +1689,8 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                         <a class="contact-info-item contact-info-link contact-facebook" href="<?= h($facebookUrl) ?>" target="_blank" rel="noopener noreferrer">
                             <div class="contact-icon"><i class="fab fa-facebook-f"></i></div>
                             <div class="contact-info-text">
-                                <small>فيسبوك</small>
-                                <strong>افتح صفحتنا على فيسبوك</strong>
+                                <small><?= h(content_text($content, 'contact_facebook_label')) ?></small>
+                                <strong><?= h(content_text($content, 'contact_facebook_action')) ?></strong>
                             </div>
                             <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
                         </a>
@@ -1690,8 +1700,8 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                         <a class="contact-info-item contact-info-link contact-instagram" href="<?= h($instagramUrl) ?>" target="_blank" rel="noopener noreferrer">
                             <div class="contact-icon"><i class="fab fa-instagram"></i></div>
                             <div class="contact-info-text">
-                                <small>إنستغرام</small>
-                                <strong>افتح حسابنا على إنستغرام</strong>
+                                <small><?= h(content_text($content, 'contact_instagram_label')) ?></small>
+                                <strong><?= h(content_text($content, 'contact_instagram_action')) ?></strong>
                             </div>
                             <i class="fas fa-arrow-up-left-from-square contact-link-arrow" aria-hidden="true"></i>
                         </a>
@@ -1710,7 +1720,7 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
                     <?php endif; ?>
                     <?php if ($mapOpenUrl !== ''): ?>
                     <a href="<?= h($mapOpenUrl) ?>" target="_blank" rel="noopener noreferrer" class="map-open-btn">
-                        <i class="fas fa-map-marker-alt"></i> <?= h(content_value($content, 'map_button_label')) ?>
+                        <i class="fas fa-map-marker-alt"></i> <?= h(content_text($content, 'map_button_label')) ?>
                     </a>
                     <?php endif; ?>
                 </div>
@@ -1722,15 +1732,15 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
     <footer>
         <div class="container footer-inner">
             <p class="footer-copy">
-                جميع الحقوق محفوظة &copy; <?= h($year) ?>
-                <strong><?= h(content_value($content, 'footer_company')) ?></strong>
+                <?= h(content_text($content, 'rights_reserved')) ?> &copy; <?= h($year) ?>
+                <strong><?= h(content_text($content, 'footer_company')) ?></strong>
             </p>
             <div class="footer-links">
-                <a href="#home"><?= h(content_value($content, 'nav_home')) ?></a>
-                <a href="#about"><?= h(content_value($content, 'nav_about')) ?></a>
-                <a href="#services"><?= h(content_value($content, 'nav_services')) ?></a>
-                <a href="#reviews"><?= h(content_value($content, 'nav_reviews')) ?></a>
-                <a href="#contact"><?= h(content_value($content, 'nav_contact')) ?></a>
+                <a href="#home"><?= h(content_text($content, 'nav_home')) ?></a>
+                <a href="#about"><?= h(content_text($content, 'nav_about')) ?></a>
+                <a href="#services"><?= h(content_text($content, 'nav_services')) ?></a>
+                <a href="#reviews"><?= h(content_text($content, 'nav_reviews')) ?></a>
+                <a href="#contact"><?= h(content_text($content, 'nav_contact')) ?></a>
             </div>
         </div>
     </footer>
@@ -1741,50 +1751,50 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
             <button class="review-modal-close" id="reviewModalClose" aria-label="إغلاق"><i class="fas fa-times"></i></button>
 
             <div id="reviewFormWrap">
-                <h3>شاركنا رأيك</h3>
-                <p class="hint">رأيك يهمنا فشاركنا به، وإن أحببت إرفق صورًا له.</p>
+                <h3><?= h(content_text($content, 'review_form_title')) ?></h3>
+                <p class="hint"><?= h(content_text($content, 'review_form_hint')) ?></p>
 
                 <div class="review-form-error" id="reviewFormError"></div>
 
                 <form class="review-form" id="reviewForm">
                     <div class="form-group">
-                        <label for="reviewName">الاسم</label>
-                        <input type="text" id="reviewName" name="name" placeholder="اسمك و اسم مشروعك" maxlength="50" required>
+                        <label for="reviewName"><?= h(content_text($content, 'review_name_label')) ?></label>
+                        <input type="text" id="reviewName" name="name" placeholder="<?= h(content_text($content, 'review_name_placeholder')) ?>" maxlength="50" required>
                     </div>
                     <div class="form-group">
-                        <label for="reviewPhone">رقم هاتفك (لن يظهر للناس)</label>
+                        <label for="reviewPhone"><?= h(content_text($content, 'review_phone_label')) ?></label>
                         <input type="tel" id="reviewPhone" name="phone" placeholder="05xxxxxxxx" maxlength="12" required>
                     </div>
                     <div class="form-group">
-                        <label for="reviewMessage">رأيك في عملنا</label>
-                        <textarea id="reviewMessage" name="message" placeholder="اكتب رأيك هنا..." maxlength="1000" required></textarea>
+                        <label for="reviewMessage"><?= h(content_text($content, 'review_message_label')) ?></label>
+                        <textarea id="reviewMessage" name="message" placeholder="<?= h(content_text($content, 'review_message_placeholder')) ?>" maxlength="1000" required></textarea>
                     </div>
                     <div class="form-group">
-                        <label>صور العمل (اختياري - حد أقصى 6 صور)</label>
+                        <label><?= h(content_text($content, 'review_images_label')) ?></label>
                         <div class="review-photo-zone" id="reviewPhotoZone">
                             <i class="fas fa-cloud-upload-alt"></i>
-                            <p>اسحب الصور هنا أو انقر للاختيار</p>
+                            <p><?= h(content_text($content, 'review_images_hint')) ?></p>
                         </div>
                         <input type="file" id="reviewPhotoInput" name="images[]" accept="image/*" multiple hidden>
                         <div class="review-photo-toolbar">
                             <span class="review-photo-count" id="reviewPhotoCount"></span>
                             <button type="button" class="review-clear-all-btn" id="reviewClearAllBtn">
-                                <i class="fas fa-trash-alt"></i> حذف كل الصور
+                                <i class="fas fa-trash-alt"></i> <?= h(content_text($content, 'review_clear_images')) ?>
                             </button>
                         </div>
                         <div class="review-photo-previews" id="reviewPhotoPreviews"></div>
                     </div>
 
                     <button type="submit" class="btn-primary review-submit-btn" id="reviewSubmitBtn">
-                        <i class="fas fa-paper-plane"></i> إرسال رأيك
+                        <i class="fas fa-paper-plane"></i> <?= h(content_text($content, 'review_submit_label')) ?>
                     </button>
                 </form>
             </div>
 
             <div class="review-form-success" id="reviewFormSuccess">
                 <i class="fas fa-check-circle"></i>
-                <h3>شكرًا لك!</h3>
-                <p class="hint">تم نشر رأيك بنجاح على الصفحة الرئيسية.</p>
+                <h3><?= h(content_text($content, 'review_success_title')) ?></h3>
+                <p class="hint"><?= h(content_text($content, 'review_success_message')) ?></p>
             </div>
         </div>
     </div>
@@ -1800,5 +1810,15 @@ $mapOpenUrl = $validExternalUrl(content_value($content, 'map_open_url'));
     </script>
     <script src="/js/reviews.js?v=20260714-multi-images"></script>
     <script src="/js/premium.js?v=20260902-refined-owner"></script>
+    <script>
+        document.querySelectorAll('[data-language-switch]').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                event.preventDefault();
+                const target = new URL(link.href, window.location.href);
+                target.hash = window.location.hash;
+                window.location.href = target.toString();
+            });
+        });
+    </script>
 </body>
 </html>

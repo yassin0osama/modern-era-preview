@@ -1174,10 +1174,10 @@ body.site-service::before {
       linear-gradient(110deg,#170c35 0%,#1e1558 58%,#21165f 100%) !important;
 }
 .site-home .hero-slideshow,
-.site-home .hero-bg { opacity:var(--hero-background-opacity,.22); filter:saturate(.78) brightness(.55); }
+.site-home .hero-bg { opacity:var(--hero-background-opacity,.22); filter:none !important; }
 .site-home .hero-slideshow::after,
 .site-home .hero-bg::after {
-    background:linear-gradient(90deg,rgba(23,12,53,.92),rgba(30,21,88,.75),rgba(30,21,88,.48)) !important;
+    background:transparent !important;
 }
 .site-home .hero-content {
     display:grid !important;
@@ -1400,7 +1400,7 @@ body.site-service::before {
     border-radius: 0 !important;
     padding: 0 !important;
     background: transparent !important;
-    filter: brightness(1.85) saturate(1.18) contrast(1.08) drop-shadow(0 4px 10px rgba(238,238,239,.12)) !important;
+    filter: drop-shadow(0 4px 10px rgba(238,238,239,.12)) !important;
     opacity: 1 !important;
 }
 #header .logo { gap: 10px !important; }
@@ -1895,4 +1895,45 @@ body.site-service::before {
     .site-home .hero-actions a {
         width: 100% !important;
     }
+}
+
+/* Manual Arabic / English switch */
+#header nav a.language-switch {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    min-width:92px;
+    border:1px solid rgba(246,116,31,.48);
+    color:#ff9b5b !important;
+    background:rgba(246,116,31,.08);
+    font-family:'IBM Plex Sans Arabic','IBM Plex Sans',sans-serif;
+    font-weight:800;
+}
+#header nav a.language-switch:hover,
+#header nav a.language-switch.is-active {
+    color:#fff !important;
+    background:rgba(246,116,31,.22) !important;
+    border-color:var(--premium-orange);
+}
+html[dir="ltr"] body { font-family:'IBM Plex Sans','IBM Plex Sans Arabic',sans-serif; }
+html[dir="ltr"] #header nav .nav-cta { margin-right:0; margin-left:8px; }
+html[dir="ltr"] .site-home .hero-copy,
+html[dir="ltr"] .site-home .about-text,
+html[dir="ltr"] .site-home .contact-info-text,
+html[dir="ltr"] .site-service .hero-content { text-align:left; }
+html[dir="ltr"] .site-home .hero-sub {
+    border-right:0;
+    border-left:3px solid var(--premium-orange);
+    padding-right:0;
+    padding-left:18px;
+}
+html[dir="ltr"] .site-home .service-num { right:auto; left:31px; }
+html[dir="ltr"] .site-home .service-arrow i,
+html[dir="ltr"] .site-home .contact-link-arrow { transform:scaleX(-1); }
+html[dir="ltr"] .site-home .review-card::after { left:auto; right:22px; }
+html[dir="ltr"] .site-home .review-form,
+html[dir="ltr"] .site-home .review-modal { text-align:left; }
+@media (max-width:860px) {
+    #header nav a.language-switch { flex:0 0 auto !important; min-width:88px !important; }
 }

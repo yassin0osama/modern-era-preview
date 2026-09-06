@@ -5,16 +5,19 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
+$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
+$language = content_current_language();
+$isEnglish = $language === 'en';
 ?>
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="<?= h($language) ?>" dir="<?= $isEnglish ? 'ltr' : 'rtl' ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
-    <link rel="shortcut icon" href="/assets/favicon.ico">
-    <link rel="apple-touch-icon" href="/assets/favicon.png">
-    <title>الخدمة غير موجودة - نسق الهوية</title>
+    <link rel="icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="shortcut icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="apple-touch-icon" href="<?= h($siteFaviconUrl) ?>">
+    <title><?= h(content_text($content, 'not_found_title')) ?> - <?= h(content_text($content, 'brand_title')) ?></title>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root { --gold: #f6741f; --navy: #251867; --cream: #d8cbe7; }
@@ -47,8 +50,8 @@ if (!function_exists('h')) {
 <body class="site-not-found">
     <div>
         <h1>404</h1>
-        <p>هذه الخدمة غير موجودة أو تم حذفها.</p>
-        <a href="/">العودة للرئيسية</a>
+        <p><?= h(content_text($content, 'not_found_message')) ?></p>
+        <a href="/"><?= h(content_text($content, 'not_found_back')) ?></a>
     </div>
 </body>
 </html>

@@ -26,6 +26,8 @@ function services_ensure_data_file(): void
     $seeded = [];
     foreach (services_defaults() as $s) {
         $s['category'] = 'services/' . $s['slug'];
+        $s['title_en'] = '';
+        $s['desc_en'] = '';
         $s['createdAt'] = $now;
         $seeded[] = $s;
         gallery_ensure_upload_dir($s['category']);
@@ -65,7 +67,17 @@ function services_get_by_slug(string $slug): ?array
     return null;
 }
 
-function services_create(?string $title, ?string $desc = ''): array
+function service_text(array $service, string $key, ?string $language = null): string
+{
+    $language = $language ?? (function_exists('content_current_language') ? content_current_language() : 'ar');
+    if ($language === 'en') {
+        $english = trim((string)($service[$key . '_en'] ?? ''));
+        if ($english !== '') return $english;
+    }
+    return trim((string)($service[$key] ?? ''));
+}
+
+function services_create(?string $title, ?string $desc = '', ?string $titleEn = '', ?string $descEn = ''): array
 {
     $title = trim((string)$title);
     if ($title === '') return ['success'=>false,'error'=>'اسم الخدمة مطلوب.'];
@@ -79,6 +91,8 @@ function services_create(?string $title, ?string $desc = ''): array
         'slug'=>$finalSlug,
         'title'=>$title,
         'desc'=>trim((string)$desc),
+        'title_en'=>trim((string)$titleEn),
+        'desc_en'=>trim((string)$descEn),
         'category'=>'services/'.$finalSlug,
         'createdAt'=>(int)floor(microtime(true)*1000),
     ];
@@ -88,7 +102,7 @@ function services_create(?string $title, ?string $desc = ''): array
     return ['success'=>true,'service'=>$service];
 }
 
-function services_rename(?string $slug, ?string $newTitle, mixed $newDesc = null): array
+function services_rename(?string $slug, ?string $newTitle, mixed $newDesc = null, mixed $newTitleEn = null, mixed $newDescEn = null): array
 {
     $services = services_read_all();
     $index = null;
@@ -98,6 +112,8 @@ function services_rename(?string $slug, ?string $newTitle, mixed $newDesc = null
     if ($newTitle === '') return ['success'=>false,'error'=>'اسم الخدمة مطلوب.'];
     $services[$index]['title'] = $newTitle;
     if ($newDesc !== null) $services[$index]['desc'] = trim((string)$newDesc);
+    if ($newTitleEn !== null) $services[$index]['title_en'] = trim((string)$newTitleEn);
+    if ($newDescEn !== null) $services[$index]['desc_en'] = trim((string)$newDescEn);
     if (!services_write_all($services)) return ['success'=>false,'error'=>'فشل في حفظ الخدمة.'];
     return ['success'=>true,'service'=>$services[$index]];
 }

@@ -5,6 +5,8 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
+$siteLogoUrl = content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png');
+$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -12,9 +14,9 @@ if (!function_exists('h')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <link rel="icon" type="image/png" sizes="64x64" href="/assets/favicon.png">
-    <link rel="shortcut icon" href="/assets/favicon.ico">
-    <link rel="apple-touch-icon" href="/assets/favicon.png">
+    <link rel="icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="shortcut icon" href="<?= h($siteFaviconUrl) ?>">
+    <link rel="apple-touch-icon" href="<?= h($siteFaviconUrl) ?>">
     <title>لوحة التحكم - معرض الصور</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -64,14 +66,14 @@ if (!function_exists('h')) {
             .review-row { flex-wrap: wrap; }
         }
     </style>
-    <link rel="stylesheet" href="/css/premium-admin.css?v=20260905-hero-opacity">
+    <link rel="stylesheet" href="/css/premium-admin.css?v=20260905-assets-preview-fix">
 </head>
 <body class="site-admin">
     <!-- ══════════ SIDEBAR ══════════ -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <div class="brand-icon brand-logo-icon">
-                <img src="/assets/logo-nasaq-light.png" alt="شعار نسق الهوية">
+                <img src="<?= h($siteLogoUrl) ?>" alt="شعار نسق الهوية">
             </div>
             <div class="brand-text">
                 <span class="brand-title">لوحة التحكم</span>
@@ -102,6 +104,13 @@ if (!function_exists('h')) {
             <div class="nav-section">
                 <span class="nav-label">الإدارة</span>
                 <ul class="nav-list">
+                    <li class="nav-item" id="navAssets">
+                        <a href="#assets" class="nav-link" onclick="showView('assets'); return false;">
+                            <i class="fas fa-photo-film"></i>
+                            <span>إدارة Assets</span>
+                            <span class="nav-badge"><?= h(count($assetsList)) ?></span>
+                        </a>
+                    </li>
                     <li class="nav-item" id="navServices">
                         <a href="#" class="nav-link" onclick="showView('services'); return false;">
                             <i class="fas fa-concierge-bell"></i>
@@ -321,6 +330,71 @@ if (!function_exists('h')) {
         </div>
         <!-- ══════════ END GALLERY VIEW ══════════ -->
 
+        <!-- ══════════ ASSETS VIEW ══════════ -->
+        <div id="assetsView" style="display:none;">
+            <div class="category-header assets-admin-header">
+                <div class="category-title">
+                    <i class="fas fa-photo-film"></i>
+                    <div>
+                        <h3>إدارة ملفات Assets</h3>
+                        <p class="content-admin-hint">ارفع عدة صور مرة واحدة، أو استبدل أي صورة حتى لو امتداد الصورة الجديدة مختلف.</p>
+                    </div>
+                </div>
+                <div class="category-actions">
+                    <button class="btn btn-primary" id="assetUploadBtn" type="button">
+                        <i class="fas fa-cloud-arrow-up"></i> رفع صور جديدة
+                    </button>
+                </div>
+            </div>
+
+            <div class="assets-safety-note">
+                <i class="fas fa-shield-halved"></i>
+                <span>الحذف متوقف لحماية الموقع. تقدر تستبدل أو تحمل أي صورة، ولو امتداد الصورة الجديدة مختلف يتم تحديث رابطها تلقائيًا.</span>
+            </div>
+
+            <input type="file" id="assetUploadInput" accept="image/png,image/jpeg,image/gif,image/webp,.ico" multiple hidden>
+            <input type="file" id="assetReplaceInput" accept="image/png,image/jpeg,image/gif,image/webp,.ico" hidden>
+
+            <div class="assets-admin-grid" id="assetsAdminGrid">
+                <?php if (count($assetsList) === 0): ?>
+                <div class="empty-state assets-empty-state">
+                    <i class="fas fa-photo-film"></i>
+                    <h4>لا توجد صور داخل Assets</h4>
+                    <p>استخدم زر رفع صور جديدة لإضافة أول صورة.</p>
+                </div>
+                <?php endif; ?>
+                <?php foreach ($assetsList as $asset): ?>
+                <article class="asset-admin-card" data-asset-filename="<?= h($asset['filename'] ?? '') ?>">
+                    <div class="asset-admin-preview">
+                        <button class="asset-preview-open" type="button" data-url="<?= h($asset['url'] ?? '') ?>?v=<?= h($asset['modified'] ?? 0) ?>" data-download-url="<?= h($asset['url'] ?? '') ?>" data-filename="<?= h($asset['filename'] ?? '') ?>" aria-label="معاينة <?= h($asset['filename'] ?? '') ?> بالحجم الكامل">
+                            <img src="<?= h($asset['url'] ?? '') ?>?v=<?= h($asset['modified'] ?? 0) ?>" alt="<?= h($asset['filename'] ?? '') ?>" loading="lazy">
+                            <span class="asset-preview-hint"><i class="fas fa-expand"></i> معاينة كاملة</span>
+                        </button>
+                        <span class="asset-extension"><?= h(strtoupper((string)($asset['ext'] ?? ''))) ?></span>
+                    </div>
+                    <div class="asset-admin-body">
+                        <strong class="asset-admin-name" title="<?= h($asset['filename'] ?? '') ?>"><?= h($asset['filename'] ?? '') ?></strong>
+                        <span class="asset-admin-meta"><?= h($asset['size_formatted'] ?? '') ?></span>
+                        <?php if (!empty($asset['usage'])): ?>
+                        <span class="asset-usage"><i class="fas fa-link"></i> <?= h(implode('، ', $asset['usage'])) ?></span>
+                        <?php else: ?>
+                        <span class="asset-unused"><i class="fas fa-circle-check"></i> غير مستخدمة مباشرة</span>
+                        <?php endif; ?>
+                    </div>
+                    <div class="asset-admin-actions">
+                        <button class="btn btn-outline btn-sm asset-replace-btn" type="button" data-filename="<?= h($asset['filename'] ?? '') ?>" data-extension="<?= h($asset['ext'] ?? '') ?>">
+                            <i class="fas fa-arrows-rotate"></i> استبدال
+                        </button>
+                        <a class="btn btn-outline btn-sm" href="<?= h($asset['url'] ?? '') ?>" download="<?= h($asset['filename'] ?? '') ?>">
+                            <i class="fas fa-download"></i> تحميل
+                        </a>
+                    </div>
+                </article>
+                <?php endforeach; ?>
+            </div>
+        </div>
+        <!-- ══════════ END ASSETS VIEW ══════════ -->
+
         <!-- ══════════ SERVICES VIEW ══════════ -->
         <div id="servicesView" style="display:none;">
             <div class="category-header">
@@ -353,7 +427,7 @@ if (!function_exists('h')) {
                         <span class="settings-row-path">/uploads/<?= h($s['category'] ?? '') ?> &middot; <a href="/service/<?= h($s['slug'] ?? '') ?>" target="_blank">معاينة الصفحة <i class="fas fa-external-link-alt"></i></a></span>
                     </div>
                     <div class="settings-row-actions">
-                        <button class="btn btn-outline btn-sm edit-service-btn" data-slug="<?= h($s['slug'] ?? '') ?>" data-title="<?= h($s['title'] ?? '') ?>" data-desc="<?= h($s['desc'] ?? '') ?>">
+                        <button class="btn btn-outline btn-sm edit-service-btn" data-slug="<?= h($s['slug'] ?? '') ?>" data-title="<?= h($s['title'] ?? '') ?>" data-desc="<?= h($s['desc'] ?? '') ?>" data-title-en="<?= h($s['title_en'] ?? '') ?>" data-desc-en="<?= h($s['desc_en'] ?? '') ?>">
                             <i class="fas fa-edit"></i> تعديل
                         </button>
                         <button class="btn btn-outline btn-sm manage-images-btn" data-category="<?= h($s['category'] ?? '') ?>">
@@ -390,6 +464,16 @@ if (!function_exists('h')) {
             <?php
             $contentGroups = [
                 'الهوية والقائمة' => [
+                    ['site_logo_url','لوجو الموقع','image',[
+                        'category'=>'branding/logo',
+                        'fallback'=>'/assets/logo-nasaq.png',
+                        'help'=>'يظهر في القائمة الرئيسية وصفحات الخدمات ولوحة الدخول.',
+                    ]],
+                    ['site_favicon_url','أيقونة المتصفح (Favicon)','image',[
+                        'category'=>'branding/favicon',
+                        'fallback'=>'/assets/favicon.png',
+                        'help'=>'يفضل استخدام صورة PNG مربعة وواضحة.',
+                    ]],
                     ['brand_title','اسم العلامة','text'], ['brand_tagline','الوصف تحت اللوجو','text'],
                     ['nav_home','القائمة: الرئيسية','text'], ['nav_about','القائمة: من نحن','text'],
                     ['nav_services','القائمة: خدماتنا','text'], ['nav_partners','القائمة: شركاؤنا','text'],
@@ -440,6 +524,41 @@ if (!function_exists('h')) {
                     ['map_open_url','رابط فتح الخريطة','url'], ['map_button_label','نص زر الخريطة','text'],
                     ['footer_company','اسم الشركة في الفوتر','text'],
                 ],
+                'نصوص صفحات الخدمات والنماذج' => [
+                    ['rights_reserved','عبارة حقوق النشر','text'],
+                    ['contact_phone_label','بطاقة التواصل: الهاتف','text'],
+                    ['contact_whatsapp_label','بطاقة التواصل: واتساب','text'],
+                    ['contact_address_label','بطاقة التواصل: العنوان','text'],
+                    ['contact_facebook_label','بطاقة التواصل: فيسبوك','text'],
+                    ['contact_instagram_label','بطاقة التواصل: إنستغرام','text'],
+                    ['contact_whatsapp_action','بطاقة واتساب: النص','text'],
+                    ['contact_facebook_action','بطاقة فيسبوك: النص','text'],
+                    ['contact_instagram_action','بطاقة إنستغرام: النص','text'],
+                    ['service_gallery_eyebrow','صفحة الخدمة: العنوان الصغير','text'],
+                    ['service_gallery_title','صفحة الخدمة: عنوان المعرض','text'],
+                    ['service_gallery_subtitle','صفحة الخدمة: وصف المعرض','textarea'],
+                    ['service_gallery_empty','صفحة الخدمة: رسالة المعرض الفارغ','textarea'],
+                    ['service_cta_title','صفحة الخدمة: عنوان التواصل','text'],
+                    ['service_cta_subtitle','صفحة الخدمة: وصف التواصل','textarea'],
+                    ['service_cta_contact','صفحة الخدمة: زر التواصل','text'],
+                    ['service_all_services','صفحة الخدمة: زر كل الخدمات','text'],
+                    ['not_found_title','صفحة 404: العنوان','text'],
+                    ['not_found_message','صفحة 404: الرسالة','text'],
+                    ['not_found_back','صفحة 404: زر الرجوع','text'],
+                    ['review_form_title','نموذج الرأي: العنوان','text'],
+                    ['review_form_hint','نموذج الرأي: الوصف','textarea'],
+                    ['review_name_label','نموذج الرأي: الاسم','text'],
+                    ['review_name_placeholder','نموذج الرأي: مثال الاسم','text'],
+                    ['review_phone_label','نموذج الرأي: الهاتف','text'],
+                    ['review_message_label','نموذج الرأي: عنوان الرسالة','text'],
+                    ['review_message_placeholder','نموذج الرأي: مثال الرسالة','text'],
+                    ['review_images_label','نموذج الرأي: عنوان الصور','text'],
+                    ['review_images_hint','نموذج الرأي: تعليمات الصور','text'],
+                    ['review_clear_images','نموذج الرأي: حذف الصور','text'],
+                    ['review_submit_label','نموذج الرأي: زر الإرسال','text'],
+                    ['review_success_title','نموذج الرأي: عنوان النجاح','text'],
+                    ['review_success_message','نموذج الرأي: رسالة النجاح','text'],
+                ],
             ];
             ?>
             <div class="content-groups">
@@ -453,9 +572,29 @@ if (!function_exists('h')) {
                             [$key,$label,$type] = $field;
                             $options = $field[3] ?? [];
                         ?>
-                        <div class="form-group content-field<?= in_array($type, ['textarea','range'], true) ? ' content-field-wide' : '' ?>">
+                        <?php $isTranslatable = content_is_translatable($key); ?>
+                        <div class="form-group content-field<?= in_array($type, ['textarea','range','image'], true) || $isTranslatable ? ' content-field-wide' : '' ?>">
                             <label for="content_<?= h($key) ?>"><?= h($label) ?></label>
-                            <?php if ($type === 'textarea'): ?>
+                            <?php if ($isTranslatable): ?>
+                            <div class="content-language-pair">
+                                <div class="content-language-field" dir="rtl">
+                                    <span class="content-language-label"><i class="fas fa-language"></i> العربية</span>
+                                    <?php if ($type === 'textarea'): ?>
+                                    <textarea id="content_<?= h($key) ?>" class="form-input content-textarea" data-content-key="<?= h($key) ?>" rows="4"><?= h(content_value($content,$key)) ?></textarea>
+                                    <?php else: ?>
+                                    <input id="content_<?= h($key) ?>" type="text" class="form-input" data-content-key="<?= h($key) ?>" value="<?= h(content_value($content,$key)) ?>">
+                                    <?php endif; ?>
+                                </div>
+                                <div class="content-language-field" dir="ltr">
+                                    <span class="content-language-label"><i class="fas fa-globe"></i> English</span>
+                                    <?php if ($type === 'textarea'): ?>
+                                    <textarea id="content_<?= h($key) ?>_en" class="form-input content-textarea" data-content-key="<?= h($key) ?>_en" rows="4" placeholder="اكتب النص الإنجليزي هنا"><?= h(content_value($content,$key . '_en')) ?></textarea>
+                                    <?php else: ?>
+                                    <input id="content_<?= h($key) ?>_en" type="text" class="form-input" data-content-key="<?= h($key) ?>_en" value="<?= h(content_value($content,$key . '_en')) ?>" placeholder="Write the English text here">
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <?php elseif ($type === 'textarea'): ?>
                             <textarea id="content_<?= h($key) ?>" class="form-input content-textarea" data-content-key="<?= h($key) ?>" rows="4"><?= h(content_value($content,$key)) ?></textarea>
                             <?php elseif ($type === 'range'): ?>
                             <?php $rangeValue = is_numeric(content_value($content,$key)) ? max(0, min(100, (int)content_value($content,$key))) : 22; ?>
@@ -464,6 +603,22 @@ if (!function_exists('h')) {
                                 <output class="content-range-value" for="content_<?= h($key) ?>"><?= h((string)$rangeValue) ?>%</output>
                             </div>
                             <small class="content-field-help">0% لإخفاء الخلفية، و100% لإظهار الصورة بأقصى وضوح.</small>
+                            <?php elseif ($type === 'image'): ?>
+                            <?php
+                                $mediaCategory = (string)($options['category'] ?? 'branding');
+                                $mediaFallback = (string)($options['fallback'] ?? '');
+                                $mediaHelp = (string)($options['help'] ?? '');
+                                $mediaValue = content_media_url($content, $key, $mediaFallback);
+                            ?>
+                            <div class="content-image-control" data-media-key="<?= h($key) ?>" data-upload-category="<?= h($mediaCategory) ?>">
+                                <div class="content-image-preview"><img src="<?= h($mediaValue) ?>" alt="<?= h($label) ?>"></div>
+                                <div class="content-image-actions">
+                                    <input type="hidden" data-content-key="<?= h($key) ?>" value="<?= h($mediaValue) ?>">
+                                    <input type="file" class="content-image-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+                                    <button type="button" class="btn btn-outline content-image-upload-btn"><i class="fas fa-cloud-arrow-up"></i> اختيار ورفع صورة</button>
+                                    <?php if ($mediaHelp !== ''): ?><small class="content-field-help"><?= h($mediaHelp) ?></small><?php endif; ?>
+                                </div>
+                            </div>
                             <?php elseif ($type === 'select'): ?>
                             <select id="content_<?= h($key) ?>" class="form-input" data-content-key="<?= h($key) ?>">
                                 <?php $currentValue = content_value($content,$key); foreach ($options as $optionValue => $optionLabel): ?>
@@ -651,6 +806,26 @@ if (!function_exists('h')) {
         </div>
     </div>
 
+    <!-- Assets image preview -->
+    <div class="modal" id="assetPreviewModal" role="dialog" aria-modal="true" aria-label="معاينة صورة Assets">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content asset-preview-modal-content">
+            <div class="modal-header">
+                <h4><i class="fas fa-image"></i> <span id="assetPreviewName">معاينة الصورة</span></h4>
+                <button class="modal-close" aria-label="إغلاق"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body asset-preview-modal-body">
+                <img id="assetPreviewLargeImage" src="" alt="">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" data-dismiss="modal">إغلاق</button>
+                <a class="btn btn-primary" id="assetPreviewDownload" href="#" download>
+                    <i class="fas fa-download"></i> تحميل الصورة
+                </a>
+            </div>
+        </div>
+    </div>
+
     <!-- Service Modal (create/edit) -->
     <div class="modal" id="serviceModal" role="dialog" aria-modal="true" aria-label="الخدمة">
         <div class="modal-backdrop"></div>
@@ -661,13 +836,21 @@ if (!function_exists('h')) {
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="serviceTitle">اسم الخدمة</label>
+                    <label for="serviceTitle">اسم الخدمة بالعربي</label>
                     <input type="text" id="serviceTitle" class="form-input" placeholder="مثال: أعمال النيون">
                     <input type="hidden" id="serviceSlug">
                 </div>
                 <div class="form-group">
-                    <label for="serviceDesc">وصف مختصر (يظهر في بطاقة الرئيسية فقط - اختياري)</label>
+                    <label for="serviceDesc">الوصف بالعربي (يظهر في بطاقة الرئيسية فقط - اختياري)</label>
                     <input type="text" id="serviceDesc" class="form-input" placeholder="جملة قصيرة عن الخدمة">
+                </div>
+                <div class="form-group" dir="ltr">
+                    <label for="serviceTitleEn">Service name in English</label>
+                    <input type="text" id="serviceTitleEn" class="form-input" placeholder="Example: Neon Signs">
+                </div>
+                <div class="form-group" dir="ltr">
+                    <label for="serviceDescEn">Short description in English (optional)</label>
+                    <input type="text" id="serviceDescEn" class="form-input" placeholder="A short description of the service">
                 </div>
             </div>
             <div class="modal-footer">
@@ -730,11 +913,13 @@ if (!function_exists('h')) {
         // ─── View switching (Gallery / Services / Admins) ───
         function showView(view) {
             document.getElementById('galleryView').style.display = view === 'gallery' ? '' : 'none';
+            document.getElementById('assetsView').style.display = view === 'assets' ? '' : 'none';
             document.getElementById('servicesView').style.display = view === 'services' ? '' : 'none';
             document.getElementById('contentView').style.display = view === 'content' ? '' : 'none';
             document.getElementById('adminsView').style.display = view === 'admins' ? '' : 'none';
             document.getElementById('reviewsView').style.display = view === 'reviews' ? '' : 'none';
 
+            document.getElementById('navAssets').classList.toggle('active', view === 'assets');
             document.getElementById('navServices').classList.toggle('active', view === 'services');
             document.getElementById('navContent').classList.toggle('active', view === 'content');
             document.getElementById('navAdmins').classList.toggle('active', view === 'admins');
@@ -743,7 +928,7 @@ if (!function_exists('h')) {
                 if (view !== 'gallery') li.classList.remove('active');
             });
 
-            const titles = { gallery: 'إدارة الصور', services: 'إدارة الخدمات', content: 'إدارة النصوص والمحتوى', admins: 'إدارة المشرفين', reviews: 'آراء العملاء' };
+            const titles = { gallery: 'إدارة الصور', assets: 'إدارة Assets', services: 'إدارة الخدمات', content: 'إدارة النصوص والمحتوى', admins: 'إدارة المشرفين', reviews: 'آراء العملاء' };
             document.querySelector('.page-title').textContent = titles[view];
         }
 
@@ -785,6 +970,95 @@ if (!function_exists('h')) {
             });
         }
 
+        // ─── Assets: upload / replace / delete ───
+        const assetUploadBtn = document.getElementById('assetUploadBtn');
+        const assetUploadInput = document.getElementById('assetUploadInput');
+        const assetReplaceInput = document.getElementById('assetReplaceInput');
+
+        async function uploadAssetFiles(files, replaceFilename = '') {
+            if (!files || files.length === 0) return;
+            const formData = new FormData();
+            Array.from(files).forEach((file) => formData.append('assets[]', file));
+            if (replaceFilename) formData.append('replace', replaceFilename);
+            const response = await fetch('/api/assets/upload', { method: 'POST', body: formData });
+            const result = await response.json();
+            if (!result.success) throw new Error(result.error || 'فشل رفع صورة Assets.');
+            return result;
+        }
+
+        if (assetUploadBtn && assetUploadInput) {
+            assetUploadBtn.addEventListener('click', () => assetUploadInput.click());
+            assetUploadInput.addEventListener('change', async () => {
+                const files = assetUploadInput.files;
+                assetUploadInput.value = '';
+                if (!files?.length) return;
+                const original = assetUploadBtn.innerHTML;
+                assetUploadBtn.disabled = true;
+                assetUploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الرفع...';
+                try {
+                    const result = await uploadAssetFiles(files);
+                    showToast(result.message || 'تم رفع الصور بنجاح.', 'success');
+                    window.location.href = '/admin/dashboard#assets';
+                } catch (error) {
+                    showToast(error.message || 'تعذر رفع الصور.', 'error');
+                } finally {
+                    assetUploadBtn.disabled = false;
+                    assetUploadBtn.innerHTML = original;
+                }
+            });
+        }
+
+        document.querySelectorAll('.asset-replace-btn').forEach((button) => {
+            button.addEventListener('click', () => {
+                if (!assetReplaceInput) return;
+                assetReplaceInput.accept = 'image/png,image/jpeg,image/gif,image/webp,.ico';
+                assetReplaceInput.dataset.replaceTarget = button.dataset.filename || '';
+                assetReplaceInput.click();
+            });
+        });
+
+        if (assetReplaceInput) {
+            assetReplaceInput.addEventListener('change', async () => {
+                const file = assetReplaceInput.files?.[0];
+                const target = assetReplaceInput.dataset.replaceTarget || '';
+                assetReplaceInput.value = '';
+                if (!file || !target) return;
+                const card = document.querySelector(`.asset-admin-card[data-asset-filename="${CSS.escape(target)}"]`);
+                const button = card?.querySelector('.asset-replace-btn');
+                const original = button?.innerHTML || '';
+                if (button) {
+                    button.disabled = true;
+                    button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الاستبدال...';
+                }
+                try {
+                    const result = await uploadAssetFiles([file], target);
+                    showToast(result.message || 'تم استبدال الصورة بنجاح.', 'success');
+                    window.location.href = '/admin/dashboard#assets';
+                } catch (error) {
+                    showToast(error.message || 'تعذر استبدال الصورة.', 'error');
+                    if (button) {
+                        button.disabled = false;
+                        button.innerHTML = original;
+                    }
+                }
+            });
+        }
+
+        document.querySelectorAll('.asset-preview-open').forEach((button) => {
+            button.addEventListener('click', () => {
+                const image = document.getElementById('assetPreviewLargeImage');
+                const name = document.getElementById('assetPreviewName');
+                const download = document.getElementById('assetPreviewDownload');
+                if (!image || !name || !download) return;
+                image.src = button.dataset.url || '';
+                image.alt = button.dataset.filename || '';
+                name.textContent = button.dataset.filename || 'معاينة الصورة';
+                download.href = button.dataset.downloadUrl || '#';
+                download.setAttribute('download', button.dataset.filename || 'image');
+                openModal('assetPreviewModal');
+            });
+        });
+
         // ─── Services: create / edit ───
         const newServiceBtn = document.getElementById('newServiceBtn');
         if (newServiceBtn) {
@@ -793,6 +1067,8 @@ if (!function_exists('h')) {
                 document.getElementById('serviceSlug').value = '';
                 document.getElementById('serviceTitle').value = '';
                 document.getElementById('serviceDesc').value = '';
+                document.getElementById('serviceTitleEn').value = '';
+                document.getElementById('serviceDescEn').value = '';
                 openModal('serviceModal');
             });
         }
@@ -803,6 +1079,8 @@ if (!function_exists('h')) {
                 document.getElementById('serviceSlug').value = btn.dataset.slug;
                 document.getElementById('serviceTitle').value = btn.dataset.title;
                 document.getElementById('serviceDesc').value = btn.dataset.desc;
+                document.getElementById('serviceTitleEn').value = btn.dataset.titleEn || '';
+                document.getElementById('serviceDescEn').value = btn.dataset.descEn || '';
                 openModal('serviceModal');
             });
         });
@@ -813,10 +1091,14 @@ if (!function_exists('h')) {
                 const slug = document.getElementById('serviceSlug').value;
                 const title = document.getElementById('serviceTitle').value.trim();
                 const desc = document.getElementById('serviceDesc').value.trim();
+                const titleEn = document.getElementById('serviceTitleEn').value.trim();
+                const descEn = document.getElementById('serviceDescEn').value.trim();
                 if (!title) { showToast('اسم الخدمة مطلوب', 'error'); return; }
 
                 const url = slug ? '/api/services/rename' : '/api/services';
-                const payload = slug ? { slug, title, desc } : { title, desc };
+                const payload = slug
+                    ? { slug, title, desc, title_en: titleEn, desc_en: descEn }
+                    : { title, desc, title_en: titleEn, desc_en: descEn };
                 const result = await apiCall(url, payload);
                 if (result.success) {
                     window.location.reload();
@@ -850,6 +1132,69 @@ if (!function_exists('h')) {
             const syncRangeValue = () => { if (output) output.textContent = range.value + '%'; };
             range.addEventListener('input', syncRangeValue);
             syncRangeValue();
+        });
+
+        document.querySelectorAll('.content-image-control').forEach((control) => {
+            const input = control.querySelector('.content-image-input');
+            const button = control.querySelector('.content-image-upload-btn');
+            const hidden = control.querySelector('[data-content-key]');
+            const preview = control.querySelector('.content-image-preview img');
+            if (!input || !button || !hidden || !preview) return;
+
+            button.addEventListener('click', () => input.click());
+            input.addEventListener('change', async () => {
+                const file = input.files?.[0];
+                input.value = '';
+                if (!file) return;
+                const allowed = window.adminConfig.allowedTypes || [];
+                const maxSize = Number(window.adminConfig.maxFileSize || 10485760);
+                if (!allowed.includes(file.type)) {
+                    showToast('اختر صورة PNG أو JPG أو WebP أو GIF.', 'error');
+                    return;
+                }
+                if (file.size > maxSize) {
+                    showToast('حجم الصورة أكبر من الحد المسموح.', 'error');
+                    return;
+                }
+
+                const original = button.innerHTML;
+                button.disabled = true;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الرفع...';
+                try {
+                    const category = control.dataset.uploadCategory;
+                    const formData = new FormData();
+                    formData.append('files', file);
+                    formData.append('category', category);
+                    const categoryPrefix = '/uploads/' + category + '/';
+                    if (hidden.value.startsWith(categoryPrefix)) {
+                        formData.append('replace', decodeURIComponent(hidden.value.slice(categoryPrefix.length)));
+                    }
+                    const uploadResponse = await fetch('/api/upload', { method: 'POST', body: formData });
+                    const uploadResult = await uploadResponse.json();
+                    const uploadedUrl = uploadResult?.results?.[0]?.result?.url || '';
+                    if (!uploadResult.success || !uploadedUrl) throw new Error(uploadResult.error || 'فشل رفع الصورة');
+
+                    const saveResult = await apiCall('/api/content', { [hidden.dataset.contentKey]: uploadedUrl });
+                    if (!saveResult.success) throw new Error(saveResult.error || 'فشل حفظ الصورة');
+                    hidden.value = uploadedUrl;
+                    preview.src = uploadedUrl + '?v=' + Date.now();
+                    if (hidden.dataset.contentKey === 'site_logo_url') {
+                        const adminLogo = document.querySelector('.brand-logo-icon img');
+                        if (adminLogo) adminLogo.src = preview.src;
+                    }
+                    if (hidden.dataset.contentKey === 'site_favicon_url') {
+                        document.querySelectorAll('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]').forEach((link) => {
+                            link.href = preview.src;
+                        });
+                    }
+                    showToast('تم تغيير الصورة وحفظها بنجاح.', 'success');
+                } catch (error) {
+                    showToast(error.message || 'تعذر رفع الصورة.', 'error');
+                } finally {
+                    button.disabled = false;
+                    button.innerHTML = original;
+                }
+            });
         });
 
         async function saveWebsiteContent(button) {
@@ -928,6 +1273,8 @@ if (!function_exists('h')) {
                 }
             });
         });
+
+        if (window.location.hash === '#assets') showView('assets');
     </script>
 </body>
 </html>
