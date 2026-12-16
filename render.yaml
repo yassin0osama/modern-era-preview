@@ -1,15 +1,13 @@
+# Preview deployment (free plan, no custom domain, no persistent disk).
+# Content resets when the service restarts; this is for review only.
 services:
   - type: web
-    name: nasaq-al-huwiyah
+    name: modern-era-preview
     runtime: docker
-    region: frankfurt
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     autoDeployTrigger: commit
-    renderSubdomainPolicy: enabled
-    domains:
-      - nasaqid.com
     envVars:
       - key: PERSIST_ROOT
         value: /var/data/modern-era
@@ -19,7 +17,3 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
-    disk:
-      name: nasaq-storage
-      mountPath: /var/data
-      sizeGB: 1
