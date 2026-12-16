@@ -2043,3 +2043,29 @@ html[dir="ltr"] .site-home .review-modal { text-align:left; }
         height: 210px !important;
     }
 }
+
+/* ══════════ MODERN ERA — FULL-SCREEN HERO ON PHONES ══════════ */
+/* The hero fills exactly one phone screen (svh = the visible height, so the
+   browser's address bar never cuts it), with its content centred in it. */
+@media (max-width: 860px) {
+    .site-home .hero {
+        min-height: 100vh !important;
+        min-height: 100svh !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        padding-bottom: 0 !important;
+    }
+    .site-home .hero-content {
+        flex: 1 0 auto;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: center !important;
+        width: 100%;
+        padding-top: 104px !important;
+        padding-bottom: 28px !important;
+    }
+    .site-home .hero-copy {
+        width: 100%;
+    }
+}

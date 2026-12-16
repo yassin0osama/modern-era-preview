@@ -16,8 +16,24 @@ if (str_contains($decoded, "\0") || str_contains($decoded, '..')) {
     http_response_code(400);
     return true;
 }
+
+// Only public folders are served as files. The PHP server ignores .htaccess,
+// so without this list data/ (admins, reviews with phone numbers, stored
+// backups), config/ and lib/ could be downloaded or run directly.
+$publicTypes = [
+    '/css/'     => ['css'],
+    '/js/'      => ['js'],
+    '/assets/'  => ['png', 'jpg', 'jpeg', 'gif', 'webp', 'ico', 'svg'],
+    '/uploads/' => ['png', 'jpg', 'jpeg', 'gif', 'webp'],
+];
 $file = __DIR__ . $decoded;
-if ($path !== '/' && is_file($file)) {
-    return false;
+foreach ($publicTypes as $prefix => $extensions) {
+    if (!str_starts_with($decoded, $prefix)) continue;
+    $basename = basename($decoded);
+    $extension = strtolower(pathinfo($basename, PATHINFO_EXTENSION));
+    if ($basename !== '' && $basename[0] !== '.' && in_array($extension, $extensions, true) && is_file($file)) {
+        return false;
+    }
+    break;
 }
 require __DIR__ . '/index.php';

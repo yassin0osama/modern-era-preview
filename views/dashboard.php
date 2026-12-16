@@ -135,6 +135,8 @@ if (!$allowedViews) $allowedViews[] = 'none';
         .content-translate-btn{padding:4px 10px!important;font-size:.75rem!important;min-height:0!important}
         .label-with-action{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
         .settings-card{padding:20px}
+        .backup-box{background:#251b68!important;border:1px solid rgba(238,238,239,.10)!important;color:#eeeeef!important;border-radius:16px!important;box-shadow:none!important}.backup-box h3,.backup-box strong{color:#eeeeef!important}.backup-box .identity-settings-note{color:#b4afc9!important}.backup-box .identity-settings-note b{color:#f08a45}
+        .backup-auto-note{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}.backup-auto-note>i{font-size:1.3rem;color:#ec6c25;margin-top:3px}.backup-auto-note strong{display:block;margin-bottom:4px}
         .settings-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
         .settings-toggle-text h4{margin:0 0 6px;display:flex;gap:8px;align-items:center}
         .switch-control{display:inline-flex;align-items:center;gap:10px;cursor:pointer;flex:0 0 auto}
@@ -987,9 +989,40 @@ if (!$allowedViews) $allowedViews[] = 'none';
         <!-- ══════════ BACKUP VIEW ══════════ -->
         <?php if ($can('backup')): ?>
         <div id="backupView" style="display:none;">
-            <div class="category-header"><div class="category-title"><i class="fas fa-box-archive"></i><h3>النسخ الاحتياطي والاستعادة</h3></div></div>
-            <div class="backup-box"><h3>نسخة احتياطية للحالة الحالية</h3><p class="identity-settings-note">تشمل إعدادات الموقع وبياناته والمجلدات الحالية وملفات uploads وAssets.</p><div class="backup-actions">
-                <a class="btn btn-primary" href="/api/backup/export"><i class="fas fa-download"></i> Export نسخة احتياطية</a>
+            <div class="category-header"><div class="category-title"><i class="fas fa-box-archive"></i><div><h3>النسخ الاحتياطي والاستعادة</h3><p class="content-admin-hint">نسخ يومية تلقائية محفوظة داخل الموقع، ونسخة يدوية في أي وقت.</p></div></div>
+                <div class="category-actions"><button class="btn btn-primary" id="createStoredBackupBtn" type="button"><i class="fas fa-floppy-disk"></i> حفظ نسخة الآن</button></div>
+            </div>
+            <div class="backup-box backup-auto-note">
+                <i class="fas fa-clock"></i>
+                <div>
+                    <strong>النسخ اليومي التلقائي يعمل</strong>
+                    <p class="identity-settings-note">كل يوم الساعة 11:55 مساءً بتوقيت السعودية يتم حفظ نسخة كاملة من الموقع بالتاريخ والساعة، <b>فقط إذا تم تغيير أي شيء في هذا اليوم</b> (نصوص، ألوان، صور، خدمات، آراء، مشرفين). يتم الاحتفاظ بآخر <?= h(autobackup_keep()) ?> نسخة تلقائية، والنسخ اليدوية لا تُحذف تلقائيًا.</p>
+                    <?php if (!empty($backupState['last_backup_at'])): ?>
+                    <p class="identity-settings-note">آخر نسخة تلقائية: <?= h(autobackup_label((int)$backupState['last_backup_at'])) ?></p>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <div class="settings-list" id="storedBackupsList">
+                <?php if (!$storedBackups): ?>
+                <div class="empty-state"><i class="fas fa-box-archive"></i><h4>لا توجد نسخ محفوظة بعد</h4><p>ستظهر هنا أول نسخة تلقائية في نهاية أول يوم يتم فيه تعديل الموقع.</p></div>
+                <?php endif; ?>
+                <?php foreach ($storedBackups as $backup): ?>
+                <div class="settings-row" data-backup="<?= h($backup['name']) ?>">
+                    <div class="settings-row-icon"><i class="fas <?= $backup['kind'] === 'manual' ? 'fa-hand-pointer' : 'fa-clock-rotate-left' ?>"></i></div>
+                    <div class="settings-row-info">
+                        <strong><?= h(autobackup_label((int)$backup['created'])) ?></strong>
+                        <span><?= $backup['kind'] === 'manual' ? 'نسخة يدوية' : 'نسخة يومية تلقائية' ?> · <?= h(gallery_format_bytes((int)$backup['size'])) ?></span>
+                    </div>
+                    <div class="settings-row-actions">
+                        <a class="btn btn-outline btn-sm" href="/api/backups/download?name=<?= h(rawurlencode($backup['name'])) ?>"><i class="fas fa-download"></i> تحميل</a>
+                        <button class="btn btn-outline btn-sm restore-stored-backup-btn" data-name="<?= h($backup['name']) ?>" data-label="<?= h(autobackup_label((int)$backup['created'])) ?>"><i class="fas fa-rotate-left"></i> استعادة</button>
+                        <button class="btn btn-danger btn-sm delete-stored-backup-btn" data-name="<?= h($backup['name']) ?>" data-label="<?= h(autobackup_label((int)$backup['created'])) ?>"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>
+                <?php endforeach; ?>
+            </div>
+            <div class="backup-box"><h3>نسخة على جهازك</h3><p class="identity-settings-note">تنزيل نسخة كاملة على جهازك، أو استعادة نسخة سبق تنزيلها.</p><div class="backup-actions">
+                <a class="btn btn-primary" href="/api/backup/export"><i class="fas fa-download"></i> تنزيل نسخة الآن</a>
                 <button class="btn btn-outline" id="restoreBackupBtn"><i class="fas fa-upload"></i> رفع واستعادة نسخة</button>
                 <input type="file" id="restoreBackupInput" accept=".zyrobackup,application/octet-stream" hidden>
             </div></div>
@@ -1720,6 +1753,28 @@ if (!$allowedViews) $allowedViews[] = 'none';
             if (result.success) { showToast('تم حفظ الإعدادات.', 'success'); setTimeout(() => { location.hash = '#settings'; location.reload(); }, 450); }
             else showToast(result.error || 'فشل حفظ الإعدادات.', 'error');
         });
+
+        // ─── Stored backups ───
+        document.getElementById('createStoredBackupBtn')?.addEventListener('click', async (event) => {
+            const btn = event.currentTarget; const original = btn.innerHTML;
+            btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+            const result = await apiCall('/api/backups/create', {});
+            if (result.success) { showToast('تم حفظ النسخة داخل الموقع.', 'success'); setTimeout(() => { location.hash = '#backup'; location.reload(); }, 500); }
+            else { showToast(result.error || 'تعذر حفظ النسخة.', 'error'); btn.disabled = false; btn.innerHTML = original; }
+        });
+        document.querySelectorAll('.restore-stored-backup-btn').forEach((btn) => btn.addEventListener('click', async () => {
+            if (!confirm(`سيتم إرجاع الموقع بالكامل إلى حالته في: ${btn.dataset.label}\nأي تعديلات بعد هذا الوقت ستُستبدل. متابعة؟`)) return;
+            btn.disabled = true;
+            const result = await apiCall('/api/backups/restore', { name: btn.dataset.name });
+            if (result.success) { showToast(result.message || 'تمت الاستعادة.', 'success'); setTimeout(() => { location.hash = '#backup'; location.reload(); }, 700); }
+            else { showToast(result.error || 'فشلت الاستعادة.', 'error'); btn.disabled = false; }
+        }));
+        document.querySelectorAll('.delete-stored-backup-btn').forEach((btn) => btn.addEventListener('click', async () => {
+            if (!confirm(`حذف النسخة المحفوظة بتاريخ ${btn.dataset.label} نهائيًا؟`)) return;
+            const result = await apiCall('/api/backups/delete', { name: btn.dataset.name });
+            if (result.success) { btn.closest('.settings-row')?.remove(); showToast('تم حذف النسخة.', 'success'); }
+            else showToast(result.error || 'تعذر حذف النسخة.', 'error');
+        }));
 
         // ─── Reviews: delete ───
         document.querySelectorAll('.delete-review-btn').forEach((btn) => {

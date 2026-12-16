@@ -11,7 +11,7 @@ function backup_scope_files(bool $forUndo = false): array
     foreach ($prefixes as $prefix) {
         $dir = $root . DIRECTORY_SEPARATOR . $prefix;
         if (!is_dir($dir)) continue;
-        foreach (archive_collect_files($dir, $prefix === 'data' ? ['undo'] : []) as $entry) {
+        foreach (archive_collect_files($dir, $prefix === 'data' ? ['undo', 'backups'] : []) as $entry) {
             $rel = $prefix . '/' . $entry['rel'];
             if ($forUndo && in_array($rel, ['data/analytics.json','data/admin-actions.json'], true)) continue;
             $out[] = ['abs'=>$entry['abs'],'rel'=>$rel,'mtime'=>$entry['mtime']];

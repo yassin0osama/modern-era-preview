@@ -38,6 +38,7 @@ function undo_should_snapshot(string $path, string $method): bool
     return in_array($path, [
         '/api/assets/upload','/api/upload','/api/delete','/api/rename','/api/save-order','/api/delete-category',
         '/api/content','/api/services','/api/services/rename','/api/services/delete','/api/admins','/api/admins/delete',
-        '/api/create-category','/api/reviews/delete','/api/reviews/translation','/api/delete-many','/api/backup/restore'
+        '/api/create-category','/api/reviews/delete','/api/reviews/translation','/api/delete-many','/api/backup/restore',
+        '/api/backups/restore','/api/settings','/api/admins/permissions'
     ], true);
 }
