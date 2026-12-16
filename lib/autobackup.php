@@ -2,7 +2,8 @@
 declare(strict_types=1);
 
 /*
- * Daily automatic backups.
+ * Automatic backups (daily by default; the interval and on/off switch are
+ * set from the dashboard's backup page).
  *
  * Once a day, at the end of the day (23:55 site time), the site checks
  * whether anything changed since the last saved backup: site texts, colours,
@@ -39,6 +40,67 @@ function autobackup_dir(): string
 function autobackup_state_file(): string
 {
     return autobackup_dir() . '/state.json';
+}
+
+/** Interval choices shown in the dashboard: days => label. */
+function autobackup_interval_options(): array
+{
+    return [1=>'يوميًا', 2=>'كل يومين', 3=>'كل 3 أيام', 7=>'كل أسبوع', 14=>'كل أسبوعين', 30=>'كل شهر'];
+}
+
+function autobackup_settings_file(): string
+{
+    // Lives next to the backups (outside the backup scope), so restoring an
+    // old backup never changes these settings.
+    return autobackup_dir() . '/settings.json';
+}
+
+/** @return array{enabled:bool, interval_days:int} */
+function autobackup_settings(): array
+{
+    $raw = json_read_file(autobackup_settings_file(), []);
+    $days = (int)($raw['interval_days'] ?? 1);
+    return [
+        'enabled' => !array_key_exists('enabled', $raw) || (bool)$raw['enabled'],
+        'interval_days' => array_key_exists($days, autobackup_interval_options()) ? $days : 1,
+    ];
+}
+
+function autobackup_save_settings(bool $enabled, int $intervalDays): array
+{
+    if (!array_key_exists($intervalDays, autobackup_interval_options())) {
+        throw new InvalidArgumentException('المدة المختارة غير صحيحة.');
+    }
+    $dir = autobackup_dir();
+    if (!is_dir($dir)) @mkdir($dir, 0755, true);
+    json_write_file(autobackup_settings_file(), ['enabled'=>$enabled, 'interval_days'=>$intervalDays]);
+    return autobackup_settings();
+}
+
+/** The day of the next automatic check (Y-m-d), based on the last check and the interval. */
+function autobackup_next_check_day(?array $state = null, ?array $settings = null): string
+{
+    $state = $state ?? autobackup_read_state();
+    $settings = $settings ?? autobackup_settings();
+    $last = (string)($state['last_checked_day'] ?? '');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $last)) return autobackup_now()->format('Y-m-d');
+    return (new DateTimeImmutable($last, autobackup_timezone()))->modify('+' . $settings['interval_days'] . ' days')->format('Y-m-d');
+}
+
+/** Timestamp of the next automatic check, or null when automatic backups are off. */
+function autobackup_next_run_at(): ?int
+{
+    $settings = autobackup_settings();
+    if (!$settings['enabled']) return null;
+    $now = autobackup_now();
+    $next = (new DateTimeImmutable(autobackup_next_check_day(null, $settings), autobackup_timezone()))->setTime(AUTOBACKUP_HOUR, AUTOBACKUP_MINUTE);
+    if ($next < $now) {
+        // Overdue (for example right after the interval was shortened): the
+        // check runs within minutes, otherwise at today's end-of-day time.
+        $today = $now->setTime(AUTOBACKUP_HOUR, AUTOBACKUP_MINUTE);
+        $next = $today >= $now ? $today : $now;
+    }
+    return $next->getTimestamp();
 }
 
 function autobackup_now(): DateTimeImmutable
@@ -132,16 +194,19 @@ function autobackup_run_if_due(): array
     $dir = autobackup_dir();
     if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) return ['ran'=>false,'created'=>null,'reason'=>'no-dir'];
 
+    $settings = autobackup_settings();
+    if (!$settings['enabled']) return ['ran'=>false,'created'=>null,'reason'=>'disabled'];
+
     $dueDay = autobackup_due_day();
     $state = autobackup_read_state();
     // Cheap exit for the common case, before taking the lock.
-    if (($state['last_checked_day'] ?? '') === $dueDay) return ['ran'=>false,'created'=>null,'reason'=>'already-checked'];
+    if (isset($state['last_checked_day']) && $dueDay < autobackup_next_check_day($state, $settings)) return ['ran'=>false,'created'=>null,'reason'=>'not-due'];
 
     $lock = @fopen($dir . '/.lock', 'c');
     if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) return ['ran'=>false,'created'=>null,'reason'=>'busy'];
     try {
         $state = autobackup_read_state();
-        if (($state['last_checked_day'] ?? '') === $dueDay) return ['ran'=>false,'created'=>null,'reason'=>'already-checked'];
+        if (isset($state['last_checked_day']) && $dueDay < autobackup_next_check_day($state, $settings)) return ['ran'=>false,'created'=>null,'reason'=>'not-due'];
 
         $fingerprint = autobackup_fingerprint();
         if (!isset($state['last_fingerprint'])) {
@@ -156,7 +221,7 @@ function autobackup_run_if_due(): array
         }
         $name = autobackup_create('auto');
         autobackup_write_state(['last_checked_day'=>$dueDay,'last_fingerprint'=>$fingerprint,'last_backup'=>$name,'last_backup_at'=>time()] + $state);
-        if (function_exists('racti_log_action')) racti_log_action('نسخة احتياطية يومية', '/backups/' . $name, 'تم حفظ نسخة احتياطية تلقائية لتغييرات اليوم.');
+        if (function_exists('racti_log_action')) racti_log_action('نسخة احتياطية تلقائية', '/backups/' . $name, 'تم حفظ نسخة احتياطية تلقائية للتغييرات الجديدة.');
         return ['ran'=>true,'created'=>$name,'reason'=>'changes'];
     } catch (Throwable $e) {
         error_log('Daily backup failed: ' . $e->getMessage());

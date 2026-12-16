@@ -209,6 +209,7 @@ if ($method === 'GET' && route_is('/admin/dashboard')) {
         'recentActions'=>auth_can('activity') ? racti_actions(8) : [],
         'storedBackups'=>auth_can('backup') ? autobackup_list() : [],
         'backupState'=>auth_can('backup') ? autobackup_read_state() : [],
+        'backupSettings'=>auth_can('backup') ? autobackup_settings() : ['enabled'=>true,'interval_days'=>1],
     ]);
     exit;
 }
@@ -599,6 +600,16 @@ if (str_starts_with($path, '/api/')) {
         if (!$file) api_error('النسخة الاحتياطية غير موجودة.', 404);
         header('Content-Type: application/octet-stream'); header('Content-Length: '.(string)filesize($file));
         header('Content-Disposition: attachment; filename="'.basename($file).'"'); readfile($file); exit;
+    }
+    if ($method === 'POST' && route_is('/api/backups/settings')) {
+        auth_require_permission('backup'); $data=request_data();
+        $enabled = filter_var($data['enabled'] ?? false, FILTER_VALIDATE_BOOLEAN);
+        try { $saved = autobackup_save_settings($enabled, (int)($data['interval_days'] ?? 1)); }
+        catch (InvalidArgumentException $e) { api_error($e->getMessage()); }
+        $labels = autobackup_interval_options();
+        racti_log_action('إعدادات النسخ التلقائي','/backups', $saved['enabled'] ? 'تم تفعيل النسخ التلقائي: '.$labels[$saved['interval_days']].'.' : 'تم إيقاف النسخ التلقائي.');
+        $next = autobackup_next_run_at();
+        json_response(['success'=>true,'settings'=>$saved,'next_label'=>$next ? autobackup_label($next) : null]);
     }
     if ($method === 'POST' && route_is('/api/backups/create')) {
         auth_require_permission('backup');
