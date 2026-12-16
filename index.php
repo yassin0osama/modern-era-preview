@@ -18,6 +18,7 @@ require __DIR__ . '/lib/fmana.php';
 require __DIR__ . '/lib/racti.php';
 require __DIR__ . '/lib/undo.php';
 require __DIR__ . '/lib/analytics.php';
+require __DIR__ . '/lib/autobackup.php';
 
 auth_start_session();
 
@@ -41,6 +42,12 @@ $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $path = rawurldecode($path);
 if ($path !== '/') $path = rtrim($path, '/');
+
+// End-of-day backup fallback for hosts without the background loop: the
+// first page visit after the scheduled time runs the (once-a-day) check.
+if ($method === 'GET' && !str_starts_with($path, '/api/') && !str_starts_with($path, '/theme-css/')) {
+    autobackup_run_if_due();
+}
 
 if ($method === 'GET' && preg_match('#^/theme-css/([a-z0-9\-]+)\.css$#i', $path, $themeCssMatch)) {
     theme_serve_stylesheet($themeCssMatch[1]);
@@ -200,6 +207,8 @@ if ($method === 'GET' && route_is('/admin/dashboard')) {
         'config'=>$config,
         'analytics'=>auth_can('stats') ? analytics_summary() : [],
         'recentActions'=>auth_can('activity') ? racti_actions(8) : [],
+        'storedBackups'=>auth_can('backup') ? autobackup_list() : [],
+        'backupState'=>auth_can('backup') ? autobackup_read_state() : [],
     ]);
     exit;
 }
@@ -582,6 +591,31 @@ if (str_starts_with($path, '/api/')) {
         auth_require_permission('backup'); if(empty($_FILES['backup'])) api_error('اختر ملف النسخة الاحتياطية.');
         try { backup_restore_uploaded($_FILES['backup']); racti_log_action('استعادة نسخة احتياطية','/backup','تمت استعادة إعدادات وملفات الموقع من نسخة احتياطية.'); json_response(['success'=>true,'message'=>'تمت استعادة النسخة الاحتياطية بنجاح.']); }
         catch(Throwable $e){ api_error($e->getMessage()); }
+    }
+
+    if ($method === 'GET' && route_is('/api/backups/download')) {
+        auth_require_permission('backup');
+        $file = autobackup_path((string)($_GET['name'] ?? ''));
+        if (!$file) api_error('النسخة الاحتياطية غير موجودة.', 404);
+        header('Content-Type: application/octet-stream'); header('Content-Length: '.(string)filesize($file));
+        header('Content-Disposition: attachment; filename="'.basename($file).'"'); readfile($file); exit;
+    }
+    if ($method === 'POST' && route_is('/api/backups/create')) {
+        auth_require_permission('backup');
+        try { $name = autobackup_create('manual'); racti_log_action('نسخة احتياطية يدوية','/backups/'.$name,'تم حفظ نسخة احتياطية داخل الموقع.'); json_response(['success'=>true,'name'=>$name]); }
+        catch (Throwable $e) { api_error($e->getMessage()); }
+    }
+    if ($method === 'POST' && route_is('/api/backups/restore')) {
+        auth_require_permission('backup'); $data=request_data(); $name=(string)($data['name']??'');
+        $file = autobackup_path($name); if (!$file) api_error('النسخة الاحتياطية غير موجودة.', 404);
+        try { backup_restore_streaming_file($file); racti_log_action('استعادة نسخة محفوظة','/backups/'.$name,'تمت استعادة الموقع من نسخة محفوظة.'); json_response(['success'=>true,'message'=>'تمت استعادة النسخة بنجاح.']); }
+        catch (Throwable $e) { api_error($e->getMessage()); }
+    }
+    if ($method === 'POST' && route_is('/api/backups/delete')) {
+        auth_require_permission('backup'); $data=request_data(); $name=(string)($data['name']??'');
+        $file = autobackup_path($name); if (!$file) api_error('النسخة الاحتياطية غير موجودة.', 404);
+        if (!@unlink($file)) api_error('تعذر حذف النسخة.');
+        racti_log_action('حذف نسخة محفوظة','/backups/'.$name,'تم حذف نسخة احتياطية محفوظة.'); json_response(['success'=>true]);
     }
 
     if ($method === 'POST' && route_is('/api/undo')) {

@@ -38,6 +38,16 @@ ln -s "$DATA_DIR" /app/data
 ln -s "$UPLOAD_DIR" /app/uploads
 ln -s "$ASSET_DIR" /app/assets
 
+# End-of-day backup check (23:55 Saudi time by default, BACKUP_TIMEZONE to
+# change it). Runs every 5 minutes; it only saves a backup once a day and
+# only when something on the site changed that day.
+(
+  while true; do
+    php -d memory_limit=256M /app/bin/daily-backup.php || true
+    sleep 300
+  done
+) &
+
 exec php \
   -d upload_max_filesize=20M \
   -d post_max_size=24M \

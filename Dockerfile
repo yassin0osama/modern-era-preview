@@ -8,6 +8,7 @@ COPY config ./config
 COPY css ./css
 COPY js ./js
 COPY lib ./lib
+COPY bin ./bin
 COPY views ./views
 COPY assets /seed/assets
 COPY data /seed/data
