@@ -596,7 +596,7 @@ $serviceTitle = service_text($service, 'title', $language);
     </footer>
 
     <script src="/js/gallery.js"></script>
-    <script src="/js/premium.js?v=20260902-refined-owner"></script>
+    <script src="/js/premium.js?v=20261216-menu-fix"></script>
     <script>
         document.querySelectorAll('[data-language-switch]').forEach((link) => {
             link.addEventListener('click', (event) => {
