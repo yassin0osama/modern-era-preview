@@ -5,8 +5,19 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
-$siteLogoUrl = content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png');
-$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
+$siteLogoUrl = theme_versioned_url(content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png'));
+$siteFaviconUrl = theme_versioned_url(content_media_url($content, 'site_favicon_url', '/assets/favicon.png'));
+$can = static fn(string ...$p): bool => auth_can(...$p);
+$permissionCatalog = permissions_catalog();
+$isFullAdmin = count($permissions) === count($permissionCatalog);
+// Views this admin may open, in sidebar order. The first is the landing view.
+$allowedViews = [];
+if ($can('stats', 'activity')) $allowedViews[] = 'dashboard';
+if ($folders) $allowedViews[] = 'gallery';
+foreach (['assets'=>'assets','services'=>'services','content'=>'content','reviews'=>'reviews','admins'=>'admins','backup'=>'backup','settings'=>'settings'] as $view => $perm) {
+    if ($can($perm)) $allowedViews[] = $view;
+}
+if (!$allowedViews) $allowedViews[] = 'none';
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -99,6 +110,37 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
         #dashboardView{background:#f4f1fa;border:1px solid rgba(37,24,103,.10);border-radius:18px;padding:18px;color:#251867}#dashboardView .dashboard-card,#dashboardView .dashboard-panel{background:#fff!important;border-color:rgba(37,24,103,.12)!important;box-shadow:0 10px 28px rgba(37,24,103,.07)!important}#dashboardView .dashboard-card .num,#dashboardView h3,#dashboardView strong{color:#251867!important}#dashboardView .dashboard-card .lbl,#dashboardView .activity-item small,#dashboardView .muted,#dashboardView .device-head{color:#686276!important}#dashboardView .activity-item{background:#faf9fd;border-color:rgba(37,24,103,.10)!important;color:#312b3b}#dashboardView .device-bar{background:#e7e1ee!important}#dashboardView .btn-outline{background:#fff!important;color:#251867!important;border-color:rgba(37,24,103,.20)!important}#dashboardView .btn-outline:hover{color:#d95a18!important;border-color:#ec6c25!important;background:#fff7f2!important}@media(max-width:640px){#dashboardView{padding:12px}}
         .dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.dashboard-card{background:#fff;border:1px solid rgba(246,116,31,.15);border-radius:12px;padding:18px;box-shadow:var(--shadow)}.dashboard-card .num{font-size:1.8rem;font-weight:800;color:var(--navy);display:block}.dashboard-card .lbl{font-size:.82rem;color:var(--text-muted)}.dashboard-panels{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-bottom:18px}.dashboard-panel{background:#fff;border:1px solid rgba(246,116,31,.15);border-radius:12px;padding:18px}.dashboard-panel h3{margin:0 0 14px}.device-row{margin:12px 0}.device-head{display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:6px}.device-bar{height:9px;background:#eee8f2;border-radius:999px;overflow:hidden}.device-fill{height:100%;background:var(--gold);border-radius:inherit}.activity-list{display:flex;flex-direction:column;gap:9px}.activity-item{padding:10px 12px;border:1px solid var(--border);border-radius:8px}.activity-item small{display:block;color:var(--text-muted);margin-top:3px}.quick-actions{display:flex;flex-wrap:wrap;gap:9px}.backup-box{background:#fff;border:1px solid rgba(246,116,31,.15);border-radius:12px;padding:20px;margin-top:14px}.backup-actions{display:flex;gap:10px;flex-wrap:wrap}.undo-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#251867;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 12px 35px rgba(0,0,0,.22);display:none;align-items:center;gap:12px;min-width:min(520px,92vw)}.undo-bar.active{display:flex}.undo-bar .undo-msg{flex:1}.undo-count{font-weight:800;color:#f6741f;min-width:32px;text-align:center}.review-translation{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}.review-translation textarea{width:100%;min-height:72px;border:1px solid var(--border);border-radius:8px;padding:9px;font:inherit;resize:vertical}.translation-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.footer-link-note{font-size:.75rem;color:var(--text-muted);margin-top:4px}
         @media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}.dashboard-panels{grid-template-columns:1fr}}@media(max-width:520px){.dashboard-grid{grid-template-columns:1fr}}
+        .dashboard-panels-single{grid-template-columns:1fr}
+        .admins-note{margin:0 0 4px}
+        .permission-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+        .permission-chip{display:inline-flex;align-items:center;gap:5px;font-size:.74rem;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(236,108,37,.12);color:#f08a45;border:1px solid rgba(236,108,37,.25)}
+        .permission-chip-all{background:rgba(236,108,37,.2)}
+        .permissions-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+        .permission-option{display:block;cursor:pointer;margin:0}
+        .permission-option input{position:absolute;opacity:0;pointer-events:none}
+        .permission-option-box{display:flex;flex-direction:column;gap:3px;height:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(238,238,239,.14);background:rgba(238,238,239,.04);transition:.15s}
+        .permission-option-box strong{font-size:.86rem;display:flex;gap:6px;align-items:center}
+        .permission-option-box small{font-size:.72rem;opacity:.75;line-height:1.5}
+        .permission-option input:checked + .permission-option-box{border-color:#ec6c25;background:rgba(236,108,37,.14);box-shadow:inset 0 0 0 1px #ec6c25}
+        .permission-option input:focus-visible + .permission-option-box{outline:2px solid #f08a45;outline-offset:2px}
+        .permissions-quick{display:flex;gap:8px;margin-top:10px}
+        .modal-permissions{max-width:620px}
+        @media(max-width:560px){.permissions-picker{grid-template-columns:1fr}}
+        .content-language-label-en{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+        .content-translate-btn{padding:4px 10px!important;font-size:.75rem!important;min-height:0!important}
+        .label-with-action{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+        .settings-card{padding:20px}
+        .settings-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
+        .settings-toggle-text h4{margin:0 0 6px;display:flex;gap:8px;align-items:center}
+        .switch-control{display:inline-flex;align-items:center;gap:10px;cursor:pointer;flex:0 0 auto}
+        .switch-control input{position:absolute;opacity:0;pointer-events:none}
+        .switch-track{width:52px;height:28px;border-radius:999px;background:rgba(238,238,239,.18);position:relative;transition:.2s}
+        .switch-thumb{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+        .switch-control input:checked + .switch-track{background:#ec6c25}
+        .switch-control input:checked + .switch-track .switch-thumb{right:27px}
+        .switch-control input:focus-visible + .switch-track{outline:2px solid #f08a45;outline-offset:2px}
+        .switch-label{font-weight:700;min-width:48px}
+        @media(max-width:640px){.settings-toggle-row{flex-direction:column;align-items:flex-start}}
     </style>
     <link rel="stylesheet" href="/css/premium-admin.css?v=20260905-assets-preview-fix">
 </head>
@@ -107,73 +149,63 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
             <div class="brand-icon brand-logo-icon">
-                <img src="<?= h($siteLogoUrl) ?>" alt="شعار نسق الهوية">
+                <img src="<?= h($siteLogoUrl) ?>" alt="<?= h(content_text($content, 'brand_title')) ?>">
             </div>
             <div class="brand-text">
                 <span class="brand-title">لوحة التحكم</span>
-                <span class="brand-sub">نسق الهوية</span>
+                <span class="brand-sub"><?= h(content_text($content, 'brand_title')) ?></span>
             </div>
         </div>
 
         <nav class="sidebar-nav">
+            <?php if ($folders): ?>
             <div class="nav-section">
-                <span class="nav-label">المجلدات</span>
+                <span class="nav-label">الصور والمجلدات</span>
                 <ul class="nav-list" id="categoryList">
-                    <?php foreach ($categories as $cat):
+                    <?php foreach ($folders as $folder):
+                        $cat = (string)$folder['category'];
                         $catStat = find_category_stat($stats, $cat);
                         $catCount = $catStat['count'] ?? 0;
-                        $isActive = $cat === $currentCategory;
-                        $catLabel = str_replace('-', ' ', str_replace('services/', 'خدمة: ', $cat)); ?>
+                        $isActive = $cat === $currentCategory; ?>
                     <li class="nav-item<?= $isActive ? ' active' : '' ?>" data-category="<?= h($cat) ?>">
-                        <a href="?category=<?= h(rawurlencode($cat)) ?>" class="nav-link" onclick="showView('gallery')">
+                        <a href="?category=<?= h(rawurlencode($cat)) ?>" class="nav-link">
                             <i class="fas fa-folder<?= $isActive ? '-open' : '' ?>"></i>
-                            <span><?= h($catLabel) ?></span>
+                            <span><?= h($folder['label']) ?></span>
                             <span class="nav-badge"><?= h($catCount) ?></span>
                         </a>
                     </li>
                     <?php endforeach; ?>
                 </ul>
             </div>
+            <?php endif; ?>
 
             <div class="nav-section">
                 <span class="nav-label">الإدارة</span>
                 <ul class="nav-list">
-                    <li class="nav-item active" id="navDashboard">
-                        <a href="#dashboard" class="nav-link" onclick="showView('dashboard'); return false;"><i class="fas fa-chart-line"></i><span>الرئيسية</span></a>
-                    </li>
-                    <li class="nav-item" id="navAssets">
-                        <a href="#assets" class="nav-link" onclick="showView('assets'); return false;">
-                            <i class="fas fa-photo-film"></i>
-                            <span>إدارة Assets</span>
-                            <span class="nav-badge"><?= h(count($assetsList)) ?></span>
-                        </a>
-                    </li>
-                    <li class="nav-item" id="navServices">
-                        <a href="#" class="nav-link" onclick="showView('services'); return false;">
-                            <i class="fas fa-concierge-bell"></i>
-                            <span>إدارة الخدمات</span>
-                        </a>
-                    </li>
-                    <li class="nav-item" id="navContent">
-                        <a href="#" class="nav-link" onclick="showView('content'); return false;">
-                            <i class="fas fa-pen-ruler"></i>
-                            <span>إدارة النصوص والمحتوى</span>
-                        </a>
-                    </li>
-                    <li class="nav-item" id="navAdmins">
-                        <a href="#" class="nav-link" onclick="showView('admins'); return false;">
-                            <i class="fas fa-user-shield"></i>
-                            <span>إدارة المشرفين</span>
-                        </a>
-                    </li>
-                    <li class="nav-item" id="navReviews">
-                        <a href="#" class="nav-link" onclick="showView('reviews'); return false;">
-                            <i class="fas fa-comment-dots"></i>
-                            <span>آراء العملاء</span>
-                            <span class="nav-badge"><?= h(count($reviewsList)) ?></span>
-                        </a>
-                    </li>
+                    <?php if ($can('stats', 'activity')): ?>
+                    <li class="nav-item" id="navDashboard"><a href="#dashboard" class="nav-link" onclick="showView('dashboard'); return false;"><i class="fas fa-chart-line"></i><span>الرئيسية</span></a></li>
+                    <?php endif; ?>
+                    <?php if ($can('assets')): ?>
+                    <li class="nav-item" id="navAssets"><a href="#assets" class="nav-link" onclick="showView('assets'); return false;"><i class="fas fa-photo-film"></i><span>إدارة Assets</span><span class="nav-badge"><?= h(count($assetsList)) ?></span></a></li>
+                    <?php endif; ?>
+                    <?php if ($can('services')): ?>
+                    <li class="nav-item" id="navServices"><a href="#services" class="nav-link" onclick="showView('services'); return false;"><i class="fas fa-concierge-bell"></i><span>إدارة الخدمات</span><span class="nav-badge"><?= h(count($servicesList)) ?></span></a></li>
+                    <?php endif; ?>
+                    <?php if ($can('content')): ?>
+                    <li class="nav-item" id="navContent"><a href="#content" class="nav-link" onclick="showView('content'); return false;"><i class="fas fa-pen-ruler"></i><span>إدارة النصوص والمحتوى</span></a></li>
+                    <?php endif; ?>
+                    <?php if ($can('reviews')): ?>
+                    <li class="nav-item" id="navReviews"><a href="#reviews" class="nav-link" onclick="showView('reviews'); return false;"><i class="fas fa-comment-dots"></i><span>آراء العملاء</span><span class="nav-badge"><?= h(count($reviewsList)) ?></span></a></li>
+                    <?php endif; ?>
+                    <?php if ($can('admins')): ?>
+                    <li class="nav-item" id="navAdmins"><a href="#admins" class="nav-link" onclick="showView('admins'); return false;"><i class="fas fa-user-shield"></i><span>المشرفين والصلاحيات</span></a></li>
+                    <?php endif; ?>
+                    <?php if ($can('backup')): ?>
                     <li class="nav-item" id="navBackup"><a href="#backup" class="nav-link" onclick="showView('backup'); return false;"><i class="fas fa-box-archive"></i><span>النسخ الاحتياطي</span></a></li>
+                    <?php endif; ?>
+                    <?php if ($can('settings')): ?>
+                    <li class="nav-item" id="navSettings"><a href="#settings" class="nav-link" onclick="showView('settings'); return false;"><i class="fas fa-sliders"></i><span>إعدادات الموقع</span></a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
         </nav>
@@ -185,7 +217,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 </div>
                 <div class="user-details">
                     <span class="user-name"><?= h($user['username'] ?? '') ?></span>
-                    <span class="user-role">مدير النظام</span>
+                    <span class="user-role"><?= $isFullAdmin ? 'مدير النظام' : 'مشرف بصلاحيات محددة' ?></span>
                 </div>
             </div>
             <a href="/admin/logout" class="logout-btn">
@@ -215,39 +247,59 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
         </header>
 
         <!-- ══════════ DASHBOARD HOME ══════════ -->
-        <div id="dashboardView">
+        <?php if ($can('stats', 'activity')): ?>
+        <div id="dashboardView" style="display:none;">
+            <?php if ($can('stats')): ?>
             <div class="dashboard-grid">
                 <div class="dashboard-card"><span class="num"><?= h($analytics['total_views'] ?? 0) ?></span><span class="lbl">إجمالي مشاهدات الصفحات</span></div>
                 <div class="dashboard-card"><span class="num"><?= h($analytics['unique_visits'] ?? 0) ?></span><span class="lbl">الزيارات الفريدة</span></div>
                 <div class="dashboard-card"><span class="num"><?= h($analytics['clicks'] ?? 0) ?></span><span class="lbl">النقرات المسجلة</span></div>
                 <div class="dashboard-card"><span class="num"><?= h(count($reviewsList)) ?></span><span class="lbl">آراء العملاء</span></div>
             </div>
-            <div class="dashboard-panels">
+            <?php endif; ?>
+            <div class="dashboard-panels<?= ($can('activity') && $can('stats')) ? '' : ' dashboard-panels-single' ?>">
+                <?php if ($can('activity')): ?>
                 <section class="dashboard-panel"><h3><i class="fas fa-clock-rotate-left"></i> آخر النشاطات</h3><div class="activity-list">
                     <?php if (empty($recentActions)): ?><div class="muted">لا توجد نشاطات مسجلة بعد.</div><?php endif; ?>
                     <?php foreach (($recentActions ?? []) as $a): ?><div class="activity-item"><strong><?= h($a['action'] ?? '') ?></strong><small><?= h($a['username'] ?? '') ?> · <?= h(format_date_ar(($a['timestamp'] ?? 0) * 1000, true)) ?><?= !empty($a['details']) ? ' · '.h($a['details']) : '' ?></small></div><?php endforeach; ?>
                 </div></section>
+                <?php endif; ?>
+                <?php if ($can('stats')): ?>
                 <section class="dashboard-panel"><h3><i class="fas fa-mobile-screen"></i> أنواع الأجهزة</h3>
                     <?php $deviceNames=['mobile'=>'جوال','desktop'=>'كمبيوتر','tablet'=>'تابلت']; foreach($deviceNames as $key=>$label): $pct=(float)($analytics['device_percentages'][$key]??0); ?>
                     <div class="device-row"><div class="device-head"><span><?= h($label) ?></span><strong><?= h($pct) ?>%</strong></div><div class="device-bar"><div class="device-fill" style="width:<?= h($pct) ?>%"></div></div></div><?php endforeach; ?>
                 </section>
+                <?php endif; ?>
             </div>
             <div class="dashboard-panels">
+                <?php if ($can('stats')): ?>
                 <section class="dashboard-panel"><h3><i class="fas fa-comments"></i> أحدث الآراء</h3><div class="activity-list">
                     <?php foreach (array_slice($reviewsList,0,5) as $r): ?><div class="activity-item"><strong><?= h($r['name']??'') ?></strong><small><?= h(u_substr((string)($r['message']??''),0,110)) ?></small></div><?php endforeach; ?>
                     <?php if(empty($reviewsList)): ?><div class="muted">لا توجد آراء حتى الآن.</div><?php endif; ?>
                 </div></section>
+                <?php endif; ?>
                 <section class="dashboard-panel"><h3><i class="fas fa-bolt"></i> إجراءات سريعة</h3><div class="quick-actions">
-                    <button class="btn btn-primary" onclick="showView('content')"><i class="fas fa-pen-ruler"></i> تعديل المحتوى</button>
-                    <button class="btn btn-outline" onclick="showView('assets')"><i class="fas fa-photo-film"></i> إدارة Assets</button>
-                    <button class="btn btn-outline" onclick="showView('services')"><i class="fas fa-concierge-bell"></i> الخدمات</button>
-                    <button class="btn btn-outline" onclick="showView('reviews')"><i class="fas fa-comment-dots"></i> الآراء</button>
-                    <button class="btn btn-outline" onclick="showView('backup')"><i class="fas fa-box-archive"></i> Backup</button>
+                    <?php if ($can('content')): ?><button class="btn btn-primary" onclick="showView('content')"><i class="fas fa-pen-ruler"></i> تعديل المحتوى</button><?php endif; ?>
+                    <?php if ($can('assets')): ?><button class="btn btn-outline" onclick="showView('assets')"><i class="fas fa-photo-film"></i> إدارة Assets</button><?php endif; ?>
+                    <?php if ($can('services')): ?><button class="btn btn-outline" onclick="showView('services')"><i class="fas fa-concierge-bell"></i> الخدمات</button><?php endif; ?>
+                    <?php if ($can('reviews')): ?><button class="btn btn-outline" onclick="showView('reviews')"><i class="fas fa-comment-dots"></i> الآراء</button><?php endif; ?>
+                    <?php if ($can('backup')): ?><button class="btn btn-outline" onclick="showView('backup')"><i class="fas fa-box-archive"></i> Backup</button><?php endif; ?>
+                    <?php if ($can('settings')): ?><button class="btn btn-outline" onclick="showView('settings')"><i class="fas fa-sliders"></i> الإعدادات</button><?php endif; ?>
                 </div></section>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <div id="noAccessView" style="display:none;">
+            <div class="empty-state">
+                <i class="fas fa-lock"></i>
+                <h4>لا توجد صلاحيات لحسابك بعد</h4>
+                <p>تواصل مع مدير الموقع ليحدد لك الصلاحيات المطلوبة.</p>
             </div>
         </div>
 
         <!-- ══════════ GALLERY VIEW ══════════ -->
+        <?php if ($folders): ?>
         <div id="galleryView" style="display:none;">
 
         <!-- Stats Cards -->
@@ -286,7 +338,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
         <div class="category-header">
             <div class="category-title">
                 <i class="fas fa-folder-open"></i>
-                <h3><?= h(str_replace('-', ' ', str_replace('services/', 'خدمة: ', $currentCategory))) ?></h3>
+                <h3><?= h($currentFolderLabel) ?></h3>
                 <span class="category-path">/uploads/<?= h($currentCategory) ?></span>
             </div>
             <div class="category-actions">
@@ -294,11 +346,13 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                     <i class="fas fa-cloud-upload-alt"></i>
                     رفع صور
                 </button>
+                <?php if ($can('gallery')): ?>
                 <button class="btn btn-outline" id="newFolderBtn">
                     <i class="fas fa-folder-plus"></i>
                     مجلد جديد
                 </button>
-                <?php if (!in_array($currentCategory, ['hero','about','partners'], true)): ?>
+                <?php endif; ?>
+                <?php if (!in_array($currentCategory, ['hero','about','partners'], true) && !str_starts_with($currentCategory, 'services/')): ?>
                 <button class="btn btn-danger" id="deleteFolderBtn">
                     <i class="fas fa-trash-alt"></i>
                     حذف المجلد
@@ -399,9 +453,11 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
         </div>
 
         </div>
+        <?php endif; ?>
         <!-- ══════════ END GALLERY VIEW ══════════ -->
 
         <!-- ══════════ ASSETS VIEW ══════════ -->
+        <?php if ($can('assets')): ?>
         <div id="assetsView" style="display:none;">
             <div class="category-header assets-admin-header">
                 <div class="category-title">
@@ -464,9 +520,11 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 <?php endforeach; ?>
             </div>
         </div>
+        <?php endif; ?>
         <!-- ══════════ END ASSETS VIEW ══════════ -->
 
         <!-- ══════════ SERVICES VIEW ══════════ -->
+        <?php if ($can('services')): ?>
         <div id="servicesView" style="display:none;">
             <div class="category-header">
                 <div class="category-title">
@@ -512,9 +570,10 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 <?php endforeach; ?>
             </div>
         </div>
-
+        <?php endif; ?>
 
         <!-- ══════════ CONTENT VIEW ══════════ -->
+        <?php if ($can('content')): ?>
         <div id="contentView" style="display:none;">
             <div class="category-header content-admin-header">
                 <div class="category-title">
@@ -525,6 +584,12 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                     </div>
                 </div>
                 <div class="category-actions">
+                    <?php if ($englishEnabled): ?>
+                    <button class="btn btn-outline" id="translateAllBtn" type="button" title="يترجم كل خانة إنجليزية فارغة من النص العربي المقابل لها">
+                        <i class="fas fa-language"></i>
+                        ترجمة كل الخانات الفارغة
+                    </button>
+                    <?php endif; ?>
                     <button class="btn btn-primary" id="saveContentBtn" type="button">
                         <i class="fas fa-save"></i>
                         حفظ كل الإعدادات
@@ -536,8 +601,8 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             $themeFields = [
                 ['theme_dark','الخلفية الداكنة'],
                 ['theme_main','الخلفية الرئيسية'],
-                ['theme_secondary','اللون البنفسجي الثانوي'],
-                ['theme_secondary_alt','اللون البنفسجي المساند'],
+                ['theme_secondary','اللون الثانوي'],
+                ['theme_secondary_alt','اللون الثانوي المساند'],
                 ['theme_accent','لون الهوية البارز'],
                 ['theme_accent_soft','لون الهوية البارز الفاتح'],
                 ['theme_text','لون النص الأساسي'],
@@ -627,6 +692,11 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                         'category'=>'branding/favicon',
                         'fallback'=>'/assets/favicon.png',
                         'help'=>'يفضل استخدام صورة PNG مربعة وواضحة.',
+                    ]],
+                    ['hero_art_url','الصورة الجانبية في الواجهة الرئيسية','image',[
+                        'category'=>'branding/hero-art',
+                        'fallback'=>'/assets/nasaq-hero-3d.webp',
+                        'help'=>'الصورة ثلاثية الأبعاد بجانب العنوان الرئيسي على الكمبيوتر. يفضل PNG أو WebP بخلفية شفافة.',
                     ]],
                     ['brand_title','اسم العلامة','text'], ['brand_tagline','الوصف تحت اللوجو','text'],
                     ['nav_home','القائمة: الرئيسية','text'], ['nav_about','القائمة: من نحن','text'],
@@ -726,7 +796,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                             [$key,$label,$type] = $field;
                             $options = $field[3] ?? [];
                         ?>
-                        <?php $isTranslatable = content_is_translatable($key); ?>
+                        <?php $isTranslatable = $englishEnabled && content_is_translatable($key); ?>
                         <div class="form-group content-field<?= in_array($type, ['textarea','range','image'], true) || $isTranslatable ? ' content-field-wide' : '' ?>">
                             <label for="content_<?= h($key) ?>"><?= h($label) ?></label>
                             <?php if ($isTranslatable): ?>
@@ -740,7 +810,12 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                                     <?php endif; ?>
                                 </div>
                                 <div class="content-language-field" dir="ltr">
-                                    <span class="content-language-label"><i class="fas fa-globe"></i> English</span>
+                                    <span class="content-language-label content-language-label-en">
+                                        <span><i class="fas fa-globe"></i> English</span>
+                                        <button type="button" class="btn btn-outline btn-sm content-translate-btn" data-source="content_<?= h($key) ?>" data-target="content_<?= h($key) ?>_en" title="ترجمة النص العربي إلى الإنجليزية">
+                                            <i class="fas fa-language"></i> ترجمة
+                                        </button>
+                                    </span>
                                     <?php if ($type === 'textarea'): ?>
                                     <textarea id="content_<?= h($key) ?>_en" class="form-input content-textarea" data-content-key="<?= h($key) ?>_en" rows="4" placeholder="اكتب النص الإنجليزي هنا"><?= h(content_value($content,$key . '_en')) ?></textarea>
                                     <?php else: ?>
@@ -765,7 +840,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                                 $mediaValue = content_media_url($content, $key, $mediaFallback);
                             ?>
                             <div class="content-image-control" data-media-key="<?= h($key) ?>" data-upload-category="<?= h($mediaCategory) ?>">
-                                <div class="content-image-preview"><img src="<?= h($mediaValue) ?>" alt="<?= h($label) ?>"></div>
+                                <div class="content-image-preview"><img src="<?= h(theme_versioned_url($mediaValue)) ?>" alt="<?= h($label) ?>"></div>
                                 <div class="content-image-actions">
                                     <input type="hidden" data-content-key="<?= h($key) ?>" value="<?= h($mediaValue) ?>">
                                     <input type="file" class="content-image-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
@@ -793,8 +868,10 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 <button class="btn btn-primary" id="saveContentBtnBottom" type="button"><i class="fas fa-save"></i> حفظ كل الإعدادات</button>
             </div>
         </div>
+        <?php endif; ?>
 
         <!-- ══════════ ADMINS VIEW ══════════ -->
+        <?php if ($can('admins')): ?>
         <div id="adminsView" style="display:none;">
             <div class="category-header">
                 <div class="category-title">
@@ -809,18 +886,34 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 </div>
             </div>
 
+            <p class="identity-settings-note admins-note">حدد لكل مشرف الأقسام التي يستطيع رؤيتها والتعديل عليها، بما فيها الإحصائيات وآخر النشاطات. لا يمكنك تعديل صلاحيات حسابك أنت.</p>
             <div class="settings-list" id="adminsList">
-                <?php foreach ($adminsList as $a): ?>
-                <div class="settings-row" data-username="<?= h($a['username'] ?? '') ?>">
+                <?php if (count($adminsList) === 0): ?>
+                <div class="empty-state"><i class="fas fa-user-shield"></i><h4>لا يوجد مشرفون بعد</h4><p>اضغط "مشرف جديد" لإضافة أول مشرف.</p></div>
+                <?php endif; ?>
+                <?php foreach ($adminsList as $a):
+                    $adminPermissions = $a['permissions'] ?? [];
+                    $isSelf = strcasecmp((string)($a['username'] ?? ''), (string)($user['username'] ?? '')) === 0; ?>
+                <div class="settings-row admin-row" data-username="<?= h($a['username'] ?? '') ?>">
                     <div class="settings-row-icon"><i class="fas fa-user"></i></div>
                     <div class="settings-row-info">
                         <strong><?= h($a['username'] ?? '') ?></strong>
                         <span>تم الإنشاء: <?= h(format_date_ar($a['createdAt'] ?? 0)) ?></span>
+                        <div class="permission-chips">
+                            <?php if (count($adminPermissions) === count($permissionCatalog)): ?>
+                            <span class="permission-chip permission-chip-all"><i class="fas fa-crown"></i> كل الصلاحيات</span>
+                            <?php else: foreach ($adminPermissions as $perm): ?>
+                            <span class="permission-chip"><i class="fas <?= h($permissionCatalog[$perm][2]) ?>"></i> <?= h($permissionCatalog[$perm][0]) ?></span>
+                            <?php endforeach; endif; ?>
+                        </div>
                     </div>
                     <div class="settings-row-actions">
-                        <?php if (($a['username'] ?? '') === ($user['username'] ?? '')): ?>
+                        <?php if ($isSelf): ?>
                         <span class="badge-you">أنت الآن</span>
                         <?php else: ?>
+                        <button class="btn btn-outline btn-sm edit-admin-permissions-btn" data-username="<?= h($a['username'] ?? '') ?>" data-permissions="<?= h(implode(',', $adminPermissions)) ?>">
+                            <i class="fas fa-key"></i> الصلاحيات
+                        </button>
                         <button class="btn btn-danger btn-sm delete-admin-btn" data-username="<?= h($a['username'] ?? '') ?>">
                             <i class="fas fa-trash-alt"></i> حذف
                         </button>
@@ -830,8 +923,10 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 <?php endforeach; ?>
             </div>
         </div>
+        <?php endif; ?>
 
         <!-- ══════════ REVIEWS VIEW ══════════ -->
+        <?php if ($can('reviews')): ?>
         <div id="reviewsView" style="display:none;">
             <div class="category-header">
                 <div class="category-title">
@@ -860,8 +955,10 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                         <div class="review-translation">
                             <label>الترجمة العربية</label><textarea class="review-translation-text" data-lang="ar"><?= h($r['message_ar'] ?? '') ?></textarea>
                             <div class="translation-actions"><button class="btn btn-outline btn-sm auto-review-translation" data-target="ar"><i class="fas fa-wand-magic-sparkles"></i> ترجمة تلقائية للعربي</button><button class="btn btn-outline btn-sm save-review-translation" data-id="<?= h($r['id']??'') ?>" data-lang="ar"><i class="fas fa-save"></i> حفظ العربي</button></div>
+                            <?php if ($englishEnabled): ?>
                             <label style="display:block;margin-top:9px">English translation</label><textarea class="review-translation-text" data-lang="en" dir="ltr"><?= h($r['message_en'] ?? '') ?></textarea>
                             <div class="translation-actions"><button class="btn btn-outline btn-sm auto-review-translation" data-target="en"><i class="fas fa-wand-magic-sparkles"></i> Auto translate to English</button><button class="btn btn-outline btn-sm save-review-translation" data-id="<?= h($r['id']??'') ?>" data-lang="en"><i class="fas fa-save"></i> Save English</button></div>
+                            <?php endif; ?>
                         </div>
                         <?php if (!empty($r['images'])): ?>
                         <div class="review-row-images">
@@ -880,9 +977,10 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 <?php endforeach; ?>
             </div>
         </div>
-
+        <?php endif; ?>
 
         <!-- ══════════ BACKUP VIEW ══════════ -->
+        <?php if ($can('backup')): ?>
         <div id="backupView" style="display:none;">
             <div class="category-header"><div class="category-title"><i class="fas fa-box-archive"></i><h3>النسخ الاحتياطي والاستعادة</h3></div></div>
             <div class="backup-box"><h3>نسخة احتياطية للحالة الحالية</h3><p class="identity-settings-note">تشمل إعدادات الموقع وبياناته والمجلدات الحالية وملفات uploads وAssets.</p><div class="backup-actions">
@@ -891,6 +989,31 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 <input type="file" id="restoreBackupInput" accept=".zyrobackup,application/octet-stream" hidden>
             </div></div>
         </div>
+        <?php endif; ?>
+
+        <!-- ══════════ SETTINGS VIEW ══════════ -->
+        <?php if ($can('settings')): ?>
+        <div id="settingsView" style="display:none;">
+            <div class="category-header"><div class="category-title"><i class="fas fa-sliders"></i><div><h3>إعدادات الموقع</h3><p class="content-admin-hint">إعدادات عامة تخص الموقع كله.</p></div></div></div>
+            <section class="content-section-card settings-card">
+                <div class="settings-toggle-row">
+                    <div class="settings-toggle-text">
+                        <h4><i class="fas fa-language"></i> اللغة الإنجليزية</h4>
+                        <p class="identity-settings-note">الموقع يعمل باللغة العربية فقط. عند تفعيل الإنجليزية يظهر زر تبديل اللغة للزوار، وتظهر خانات النص الإنجليزي وزر الترجمة التلقائية في إدارة النصوص.</p>
+                    </div>
+                    <label class="switch-control" for="settingEnglishEnabled">
+                        <input type="checkbox" id="settingEnglishEnabled"<?= $englishEnabled ? ' checked' : '' ?>>
+                        <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                        <span class="switch-label" id="settingEnglishLabel"><?= $englishEnabled ? 'مفعّلة' : 'متوقفة' ?></span>
+                    </label>
+                </div>
+            </section>
+            <div class="content-save-bar">
+                <span><i class="fas fa-circle-info"></i> بعد الحفظ يتم تحديث الموقع ولوحة التحكم مباشرة.</span>
+                <button class="btn btn-primary" id="saveSettingsBtn" type="button"><i class="fas fa-save"></i> حفظ الإعدادات</button>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <!-- Toast Notifications -->
         <div class="toast-container" id="toastContainer"></div>
@@ -1016,14 +1139,20 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                     <label for="serviceDesc">الوصف بالعربي (يظهر في بطاقة الرئيسية فقط - اختياري)</label>
                     <input type="text" id="serviceDesc" class="form-input" placeholder="جملة قصيرة عن الخدمة">
                 </div>
+                <?php if ($englishEnabled): ?>
                 <div class="form-group" dir="ltr">
-                    <label for="serviceTitleEn">Service name in English</label>
+                    <label for="serviceTitleEn" class="label-with-action"><span>Service name in English</span>
+                        <button type="button" class="btn btn-outline btn-sm content-translate-btn" data-source="serviceTitle" data-target="serviceTitleEn"><i class="fas fa-language"></i> ترجمة</button>
+                    </label>
                     <input type="text" id="serviceTitleEn" class="form-input" placeholder="Example: Neon Signs">
                 </div>
                 <div class="form-group" dir="ltr">
-                    <label for="serviceDescEn">Short description in English (optional)</label>
+                    <label for="serviceDescEn" class="label-with-action"><span>Short description in English (optional)</span>
+                        <button type="button" class="btn btn-outline btn-sm content-translate-btn" data-source="serviceDesc" data-target="serviceDescEn"><i class="fas fa-language"></i> ترجمة</button>
+                    </label>
                     <input type="text" id="serviceDescEn" class="form-input" placeholder="A short description of the service">
                 </div>
+                <?php endif; ?>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline" data-dismiss="modal">إلغاء</button>
@@ -1051,6 +1180,21 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                     <label for="adminPassword">كلمة المرور (6 أحرف على الأقل)</label>
                     <input type="password" id="adminPassword" class="form-input" placeholder="••••••••" autocomplete="new-password">
                 </div>
+                <div class="form-group">
+                    <label>الصلاحيات</label>
+                    <div class="permissions-picker" data-permissions-picker="create">
+                        <?php foreach ($permissionCatalog as $permKey => [$permLabel, $permHelp, $permIcon]): ?>
+                        <label class="permission-option">
+                            <input type="checkbox" value="<?= h($permKey) ?>" checked>
+                            <span class="permission-option-box">
+                                <strong><i class="fas <?= h($permIcon) ?>"></i> <?= h($permLabel) ?></strong>
+                                <small><?= h($permHelp) ?></small>
+                            </span>
+                        </label>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="permissions-quick"><button type="button" class="btn btn-outline btn-sm" data-perm-all>تحديد الكل</button><button type="button" class="btn btn-outline btn-sm" data-perm-none>إلغاء الكل</button></div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline" data-dismiss="modal">إلغاء</button>
@@ -1060,6 +1204,37 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             </div>
         </div>
     </div>
+
+    <!-- Admin permissions modal -->
+    <?php if ($can('admins')): ?>
+    <div class="modal" id="adminPermissionsModal" role="dialog" aria-modal="true" aria-label="صلاحيات المشرف">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content modal-small modal-permissions">
+            <div class="modal-header">
+                <h4><i class="fas fa-key"></i> صلاحيات <span id="permissionsAdminName"></span></h4>
+                <button class="modal-close" aria-label="إغلاق"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="permissions-picker" data-permissions-picker="edit">
+                    <?php foreach ($permissionCatalog as $permKey => [$permLabel, $permHelp, $permIcon]): ?>
+                    <label class="permission-option">
+                        <input type="checkbox" value="<?= h($permKey) ?>">
+                        <span class="permission-option-box">
+                            <strong><i class="fas <?= h($permIcon) ?>"></i> <?= h($permLabel) ?></strong>
+                            <small><?= h($permHelp) ?></small>
+                        </span>
+                    </label>
+                    <?php endforeach; ?>
+                </div>
+                <div class="permissions-quick"><button type="button" class="btn btn-outline btn-sm" data-perm-all>تحديد الكل</button><button type="button" class="btn btn-outline btn-sm" data-perm-none>إلغاء الكل</button></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" data-dismiss="modal">إلغاء</button>
+                <button class="btn btn-primary" id="confirmPermissionsBtn"><i class="fas fa-check"></i> حفظ الصلاحيات</button>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Replace File Input -->
     <input type="file" id="replaceInput" accept="image/*" hidden>
@@ -1082,30 +1257,26 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
     <script src="/js/admin.js"></script>
     <script>
 
-        // ─── View switching (Gallery / Services / Admins) ───
+        // ─── View switching ───
+        const allowedViews = <?= json_encode($allowedViews) ?>;
+        const viewTitles = { dashboard: 'الرئيسية', gallery: 'إدارة الصور', backup: 'النسخ الاحتياطي', assets: 'إدارة Assets', services: 'إدارة الخدمات', content: 'إدارة النصوص والمحتوى', admins: 'المشرفين والصلاحيات', reviews: 'آراء العملاء', settings: 'إعدادات الموقع', none: 'لوحة التحكم' };
+        const viewNav = { dashboard: 'navDashboard', assets: 'navAssets', services: 'navServices', content: 'navContent', admins: 'navAdmins', reviews: 'navReviews', backup: 'navBackup', settings: 'navSettings' };
         function showView(view) {
-            document.getElementById('dashboardView').style.display = view === 'dashboard' ? '' : 'none';
-            document.getElementById('galleryView').style.display = view === 'gallery' ? '' : 'none';
-            document.getElementById('assetsView').style.display = view === 'assets' ? '' : 'none';
-            document.getElementById('servicesView').style.display = view === 'services' ? '' : 'none';
-            document.getElementById('contentView').style.display = view === 'content' ? '' : 'none';
-            document.getElementById('adminsView').style.display = view === 'admins' ? '' : 'none';
-            document.getElementById('reviewsView').style.display = view === 'reviews' ? '' : 'none';
-            document.getElementById('backupView').style.display = view === 'backup' ? '' : 'none';
-
-            document.getElementById('navDashboard').classList.toggle('active', view === 'dashboard');
-            document.getElementById('navAssets').classList.toggle('active', view === 'assets');
-            document.getElementById('navServices').classList.toggle('active', view === 'services');
-            document.getElementById('navContent').classList.toggle('active', view === 'content');
-            document.getElementById('navAdmins').classList.toggle('active', view === 'admins');
-            document.getElementById('navReviews').classList.toggle('active', view === 'reviews');
-            document.getElementById('navBackup').classList.toggle('active', view === 'backup');
+            if (!allowedViews.includes(view)) view = allowedViews[0];
+            ['dashboard','gallery','assets','services','content','admins','reviews','backup','settings'].forEach((name) => {
+                const el = document.getElementById(name + 'View');
+                if (el) el.style.display = name === view ? '' : 'none';
+            });
+            const none = document.getElementById('noAccessView');
+            if (none) none.style.display = view === 'none' ? '' : 'none';
+            Object.entries(viewNav).forEach(([name, id]) => document.getElementById(id)?.classList.toggle('active', name === view));
             document.querySelectorAll('#categoryList .nav-item').forEach((li) => {
                 if (view !== 'gallery') li.classList.remove('active');
+                else li.classList.toggle('active', li.dataset.category === window.adminConfig.currentCategory);
             });
-
-            const titles = { dashboard: 'الرئيسية', gallery: 'إدارة الصور', backup: 'النسخ الاحتياطي', assets: 'إدارة Assets', services: 'إدارة الخدمات', content: 'إدارة النصوص والمحتوى', admins: 'إدارة المشرفين', reviews: 'آراء العملاء' };
-            document.querySelector('.page-title').textContent = titles[view];
+            document.querySelector('.page-title').textContent = viewTitles[view] || 'لوحة التحكم';
+            if (view !== 'gallery' && view !== 'none' && location.hash !== '#' + view) history.replaceState(null, '', location.pathname + '#' + view);
+            document.body.classList.remove('sidebar-open');
         }
 
         function openModal(id) { document.getElementById(id).classList.add('active'); }
@@ -1238,6 +1409,8 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             });
         });
 
+        function setValue(id, value) { const el = document.getElementById(id); if (el) el.value = value; }
+
         // ─── Services: create / edit ───
         const newServiceBtn = document.getElementById('newServiceBtn');
         if (newServiceBtn) {
@@ -1246,8 +1419,8 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 document.getElementById('serviceSlug').value = '';
                 document.getElementById('serviceTitle').value = '';
                 document.getElementById('serviceDesc').value = '';
-                document.getElementById('serviceTitleEn').value = '';
-                document.getElementById('serviceDescEn').value = '';
+                setValue('serviceTitleEn', '');
+                setValue('serviceDescEn', '');
                 openModal('serviceModal');
             });
         }
@@ -1258,8 +1431,8 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 document.getElementById('serviceSlug').value = btn.dataset.slug;
                 document.getElementById('serviceTitle').value = btn.dataset.title;
                 document.getElementById('serviceDesc').value = btn.dataset.desc;
-                document.getElementById('serviceTitleEn').value = btn.dataset.titleEn || '';
-                document.getElementById('serviceDescEn').value = btn.dataset.descEn || '';
+                setValue('serviceTitleEn', btn.dataset.titleEn || '');
+                setValue('serviceDescEn', btn.dataset.descEn || '');
                 openModal('serviceModal');
             });
         });
@@ -1270,14 +1443,16 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 const slug = document.getElementById('serviceSlug').value;
                 const title = document.getElementById('serviceTitle').value.trim();
                 const desc = document.getElementById('serviceDesc').value.trim();
-                const titleEn = document.getElementById('serviceTitleEn').value.trim();
-                const descEn = document.getElementById('serviceDescEn').value.trim();
                 if (!title) { showToast('اسم الخدمة مطلوب', 'error'); return; }
 
                 const url = slug ? '/api/services/rename' : '/api/services';
-                const payload = slug
-                    ? { slug, title, desc, title_en: titleEn, desc_en: descEn }
-                    : { title, desc, title_en: titleEn, desc_en: descEn };
+                const payload = slug ? { slug, title, desc } : { title, desc };
+                // English fields only exist while English is enabled; otherwise
+                // any saved translation is left untouched.
+                const titleEnField = document.getElementById('serviceTitleEn');
+                const descEnField = document.getElementById('serviceDescEn');
+                if (titleEnField) payload.title_en = titleEnField.value.trim();
+                if (descEnField) payload.desc_en = descEnField.value.trim();
                 const result = await apiCall(url, payload);
                 if (result.success) {
                     window.location.reload();
@@ -1417,6 +1592,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             newAdminBtn.addEventListener('click', () => {
                 document.getElementById('adminUsername').value = '';
                 document.getElementById('adminPassword').value = '';
+                document.querySelectorAll('[data-permissions-picker="create"] input').forEach((cb) => { cb.checked = true; });
                 openModal('adminModal');
             });
         }
@@ -1426,7 +1602,9 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             confirmAdminBtn.addEventListener('click', async () => {
                 const username = document.getElementById('adminUsername').value.trim();
                 const password = document.getElementById('adminPassword').value;
-                const result = await apiCall('/api/admins', { username, password });
+                const permissions = pickedPermissions('create');
+                if (!permissions.length) { showToast('اختر صلاحية واحدة على الأقل.', 'error'); return; }
+                const result = await apiCall('/api/admins', { username, password, permissions });
                 if (result.success) {
                     window.location.reload();
                 } else {
@@ -1447,6 +1625,97 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             });
         });
 
+        function pickedPermissions(picker) {
+            return Array.from(document.querySelectorAll(`[data-permissions-picker="${picker}"] input:checked`)).map((cb) => cb.value);
+        }
+        document.querySelectorAll('[data-perm-all], [data-perm-none]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const picker = btn.closest('.form-group, .modal-body')?.querySelector('.permissions-picker');
+                picker?.querySelectorAll('input').forEach((cb) => { cb.checked = btn.hasAttribute('data-perm-all'); });
+            });
+        });
+        let permissionsTarget = '';
+        document.querySelectorAll('.edit-admin-permissions-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                permissionsTarget = btn.dataset.username || '';
+                const current = (btn.dataset.permissions || '').split(',').filter(Boolean);
+                document.getElementById('permissionsAdminName').textContent = permissionsTarget;
+                document.querySelectorAll('[data-permissions-picker="edit"] input').forEach((cb) => { cb.checked = current.includes(cb.value); });
+                openModal('adminPermissionsModal');
+            });
+        });
+        document.getElementById('confirmPermissionsBtn')?.addEventListener('click', async () => {
+            const permissions = pickedPermissions('edit');
+            if (!permissions.length) { showToast('اختر صلاحية واحدة على الأقل.', 'error'); return; }
+            const result = await apiCall('/api/admins/permissions', { username: permissionsTarget, permissions });
+            if (result.success) { showToast('تم حفظ الصلاحيات.', 'success'); setTimeout(() => location.reload(), 400); }
+            else showToast(result.error || 'فشل حفظ الصلاحيات.', 'error');
+        });
+
+        // ─── Arabic → English translation ───
+        async function translateText(text) {
+            const result = await apiCall('/api/translate', { text, target: 'en' });
+            if (!result.success) throw new Error(result.error || 'تعذر الترجمة.');
+            return result.text;
+        }
+        document.querySelectorAll('.content-translate-btn').forEach((btn) => {
+            btn.addEventListener('click', async (event) => {
+                event.preventDefault();
+                const source = document.getElementById(btn.dataset.source);
+                const target = document.getElementById(btn.dataset.target);
+                if (!source || !target) return;
+                if (!source.value.trim()) { showToast('اكتب النص العربي أولًا.', 'error'); return; }
+                const original = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+                try {
+                    target.value = await translateText(source.value);
+                    showToast('تمت الترجمة. راجع النص ثم اضغط حفظ.', 'success');
+                } catch (error) {
+                    showToast(error.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                }
+            });
+        });
+        document.getElementById('translateAllBtn')?.addEventListener('click', async (event) => {
+            const btn = event.currentTarget;
+            const pending = Array.from(document.querySelectorAll('#contentView .content-translate-btn')).filter((b) => {
+                const source = document.getElementById(b.dataset.source);
+                const target = document.getElementById(b.dataset.target);
+                return source && target && source.value.trim() && !target.value.trim();
+            });
+            if (!pending.length) { showToast('كل الخانات الإنجليزية مكتوبة بالفعل.', 'success'); return; }
+            const original = btn.innerHTML;
+            btn.disabled = true;
+            let done = 0, failed = 0;
+            for (const b of pending) {
+                btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${done + failed + 1} / ${pending.length}`;
+                try {
+                    document.getElementById(b.dataset.target).value = await translateText(document.getElementById(b.dataset.source).value);
+                    done++;
+                } catch (error) { failed++; }
+            }
+            btn.disabled = false;
+            btn.innerHTML = original;
+            showToast(`تمت ترجمة ${done} خانة${failed ? ' وتعذرت ' + failed : ''}. راجع النصوص ثم اضغط حفظ.`, failed && !done ? 'error' : 'success');
+        });
+
+        // ─── Site settings ───
+        const englishToggle = document.getElementById('settingEnglishEnabled');
+        englishToggle?.addEventListener('change', () => {
+            document.getElementById('settingEnglishLabel').textContent = englishToggle.checked ? 'مفعّلة' : 'متوقفة';
+        });
+        document.getElementById('saveSettingsBtn')?.addEventListener('click', async (event) => {
+            const btn = event.currentTarget;
+            btn.disabled = true;
+            const result = await apiCall('/api/settings', { site_english_enabled: englishToggle?.checked ? '1' : '0' });
+            btn.disabled = false;
+            if (result.success) { showToast('تم حفظ الإعدادات.', 'success'); setTimeout(() => { location.hash = '#settings'; location.reload(); }, 450); }
+            else showToast(result.error || 'فشل حفظ الإعدادات.', 'error');
+        });
+
         // ─── Reviews: delete ───
         document.querySelectorAll('.delete-review-btn').forEach((btn) => {
             btn.addEventListener('click', async () => {
@@ -1463,9 +1732,10 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
 
         // ─── 15-second Undo ───
         let undoTimer = null;
+        const currentAdmin = <?= json_encode((string)($user['username'] ?? ''), JSON_UNESCAPED_UNICODE) ?>;
         window.registerAdminUndo = function(undo) {
             if (!undo?.token) return;
-            const state = { token: undo.token, expiresAt: Date.now() + (Number(undo.expires_in || 15) * 1000) };
+            const state = { token: undo.token, user: currentAdmin, expiresAt: Date.now() + (Number(undo.expires_in || 15) * 1000) };
             sessionStorage.setItem('nasaqAdminUndo', JSON.stringify(state));
             renderUndo(state);
         };
@@ -1475,7 +1745,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             const tick=()=>{const left=Math.max(0,Math.ceil((state.expiresAt-Date.now())/1000)); count.textContent=String(left); if(left<=0){bar.classList.remove('active');sessionStorage.removeItem('nasaqAdminUndo');clearInterval(undoTimer);}};
             bar.classList.add('active'); tick(); undoTimer=setInterval(tick,250);
         }
-        try { const saved=JSON.parse(sessionStorage.getItem('nasaqAdminUndo')||'null'); if(saved?.token && saved.expiresAt>Date.now()) renderUndo(saved); else sessionStorage.removeItem('nasaqAdminUndo'); } catch(e){}
+        try { const saved=JSON.parse(sessionStorage.getItem('nasaqAdminUndo')||'null'); if(saved?.token && saved.user===currentAdmin && saved.expiresAt>Date.now()) renderUndo(saved); else sessionStorage.removeItem('nasaqAdminUndo'); } catch(e){}
         document.getElementById('adminUndoBtn')?.addEventListener('click', async()=>{
             const saved=JSON.parse(sessionStorage.getItem('nasaqAdminUndo')||'null'); if(!saved?.token)return;
             const result=await apiCall('/api/undo',{token:saved.token});
@@ -1491,10 +1761,15 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
         document.querySelectorAll('.save-review-translation').forEach(btn=>btn.addEventListener('click',async()=>{const row=btn.closest('.review-row');const input=row?.querySelector(`.review-translation-text[data-lang="${btn.dataset.lang}"]`);if(!input)return;const result=await apiCall('/api/reviews/translation',{id:btn.dataset.id,language:btn.dataset.lang,text:input.value});if(result.success)showToast('تم حفظ ترجمة الرأي.','success');else showToast(result.error||'فشل حفظ الترجمة.','error');}));
         document.querySelectorAll('.auto-review-translation').forEach(btn=>btn.addEventListener('click',async()=>{const row=btn.closest('.review-row');const target=btn.dataset.target;const source=target==='en'?(row?.querySelector('.review-translation-text[data-lang="ar"]')?.value||row?.querySelector('.review-row-message')?.textContent||''):(row?.querySelector('.review-translation-text[data-lang="en"]')?.value||row?.querySelector('.review-row-message')?.textContent||'');const output=row?.querySelector(`.review-translation-text[data-lang="${target}"]`);if(!source.trim()||!output)return;const original=btn.innerHTML;btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري الترجمة...';try{const result=await apiCall('/api/reviews/auto-translate',{text:source,target});if(result.success){output.value=result.text;showToast('تمت الترجمة. راجع النص ثم اضغط حفظ.','success')}else showToast(result.error||'تعذر الترجمة.','error')}finally{btn.disabled=false;btn.innerHTML=original}}));
 
-        if (new URLSearchParams(location.search).has('category')) showView('gallery');
-        else if (window.location.hash === '#assets') showView('assets');
-        else if (window.location.hash === '#backup') showView('backup');
-        else showView('dashboard');
+        if (new URLSearchParams(location.search).has('category') && allowedViews.includes('gallery')) showView('gallery');
+        else {
+            const fromHash = window.location.hash.replace('#', '');
+            showView(allowedViews.includes(fromHash) ? fromHash : allowedViews[0]);
+        }
+        window.addEventListener('hashchange', () => {
+            const fromHash = window.location.hash.replace('#', '');
+            if (allowedViews.includes(fromHash)) showView(fromHash);
+        });
     </script>
 </body>
 </html>

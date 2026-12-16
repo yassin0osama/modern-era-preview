@@ -20,7 +20,24 @@ function auth_start_session(): void
 
 function auth_is_authenticated(): bool
 {
-    return ($_SESSION['authenticated'] ?? false) === true;
+    global $config;
+    static $verifiedUser = null;
+    if (($_SESSION['authenticated'] ?? false) !== true) return false;
+    $username = (string)($_SESSION['username'] ?? '');
+    if ($verifiedUser === $username) return true;
+    if (strcasecmp($username, (string)$config['OWNER_ADMIN_USERNAME']) !== 0) {
+        // A deleted admin loses access immediately, not when the session expires.
+        $exists = false;
+        foreach (admins_read_all() as $admin) {
+            if (strcasecmp((string)($admin['username'] ?? ''), $username) === 0) { $exists = true; break; }
+        }
+        if (!$exists) {
+            $_SESSION['authenticated'] = false;
+            return false;
+        }
+    }
+    $verifiedUser = $username;
+    return true;
 }
 
 function auth_require(bool $api = false): void

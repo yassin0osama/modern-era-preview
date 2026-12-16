@@ -9,6 +9,8 @@ require __DIR__ . '/lib/gallery.php';
 require __DIR__ . '/lib/admins.php';
 require __DIR__ . '/lib/services.php';
 require __DIR__ . '/lib/content.php';
+require __DIR__ . '/lib/theme.php';
+require __DIR__ . '/lib/permissions.php';
 require __DIR__ . '/lib/assets.php';
 require __DIR__ . '/lib/reviews.php';
 require __DIR__ . '/lib/auth.php';
@@ -25,7 +27,7 @@ header('Referrer-Policy: no-referrer');
 header('X-DNS-Prefetch-Control: off');
 header('Permissions-Policy: geolocation=(), microphone=(), camera=()');
 
-if (isset($_GET['lang']) && in_array(strtolower((string)$_GET['lang']), ['ar','en'], true)) {
+if (isset($_GET['lang']) && in_array(strtolower((string)$_GET['lang']), ['ar','en'], true) && content_english_enabled()) {
     setcookie('nasaq_lang', strtolower((string)$_GET['lang']), [
         'expires'=>time() + 31536000,
         'path'=>'/',
@@ -39,6 +41,10 @@ $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 $path = rawurldecode($path);
 if ($path !== '/') $path = rtrim($path, '/');
+
+if ($method === 'GET' && preg_match('#^/theme-css/([a-z0-9\-]+)\.css$#i', $path, $themeCssMatch)) {
+    theme_serve_stylesheet($themeCssMatch[1]);
+}
 
 function route_is(string $route): bool
 {
@@ -159,31 +165,41 @@ if ($method === 'GET' && route_is('/admin/logout')) {
 if ($method === 'GET' && route_is('/admin/dashboard')) {
     auth_require();
     $user = auth_current_user();
-    $allCategories = gallery_get_all_categories();
-    $categories = array_values(array_filter($allCategories, fn($cat) => $cat !== '' && $cat !== 'branding' && !str_starts_with($cat, 'reviews/') && !str_starts_with($cat, 'branding/')));
+    $servicesList = services_get_all();
+    gallery_cleanup_legacy_categories($servicesList);
+    $folders = gallery_dashboard_folders($servicesList);
+    // Each admin only sees the folders their permissions cover.
+    $folders = array_values(array_filter($folders, fn($f) => auth_can(...permissions_for_category((string)$f['category']))));
+    $categories = array_column($folders, 'category');
     $allStats = gallery_get_category_stats();
-    $stats = array_values(array_filter($allStats, fn($s) => !empty($s['category']) && (string)$s['category'] !== 'branding' && !str_starts_with((string)$s['category'], 'reviews/') && !str_starts_with((string)$s['category'], 'branding/')));
+    $stats = array_values(array_filter($allStats, fn($s) => in_array((string)($s['category'] ?? ''), $categories, true)));
     $totalImages = array_sum(array_column($stats, 'count'));
     $totalSize = gallery_format_bytes(array_sum(array_column($stats, 'total_size')));
-    $defaultCategory = $categories[0] ?? '';
-    $currentCategory = trim((string)($_GET['category'] ?? $defaultCategory));
+    $requestedCategory = trim((string)($_GET['category'] ?? ''));
+    $currentCategory = in_array($requestedCategory, $categories, true) ? $requestedCategory : ($categories[0] ?? '');
     $currentImages = $currentCategory !== '' ? gallery_get_ordered_images($currentCategory) : [];
+    $currentFolderLabel = $currentCategory;
+    foreach ($folders as $folder) if ($folder['category'] === $currentCategory) { $currentFolderLabel = $folder['label']; break; }
     render_view('dashboard', [
         'user'=>$user,
+        'permissions'=>auth_current_permissions(),
+        'folders'=>$folders,
         'categories'=>$categories,
         'stats'=>$stats,
         'totalImages'=>$totalImages,
         'totalSize'=>$totalSize,
         'currentCategory'=>$currentCategory,
+        'currentFolderLabel'=>$currentFolderLabel,
         'currentImages'=>$currentImages,
-        'servicesList'=>services_get_all(),
-        'adminsList'=>admins_list(),
-        'reviewsList'=>reviews_get_all(),
-        'assetsList'=>assets_list(),
+        'servicesList'=>$servicesList,
+        'adminsList'=>auth_can('admins') ? admins_list() : [],
+        'reviewsList'=>auth_can('reviews', 'stats') ? reviews_get_all() : [],
+        'assetsList'=>auth_can('assets') ? assets_list() : [],
         'content'=>content_get_all(),
+        'englishEnabled'=>content_english_enabled(),
         'config'=>$config,
-        'analytics'=>analytics_summary(),
-        'recentActions'=>racti_actions(8),
+        'analytics'=>auth_can('stats') ? analytics_summary() : [],
+        'recentActions'=>auth_can('activity') ? racti_actions(8) : [],
     ]);
     exit;
 }
@@ -314,7 +330,7 @@ if (str_starts_with($path, '/api/')) {
         $GLOBALS['adminUndoToken'] = undo_create_snapshot();
     }
     if ($method === 'POST' && route_is('/api/assets/upload')) {
-        auth_require(true);
+        auth_require_permission('assets');
         $files = normalize_uploaded_files('assets');
         if (!$files) api_error('لم يتم اختيار أي صور للرفع.');
         $replace = trim((string)($_POST['replace'] ?? ''));
@@ -347,7 +363,7 @@ if (str_starts_with($path, '/api/')) {
     }
 
     if ($method === 'POST' && route_is('/api/assets/delete')) {
-        auth_require(true);
+        auth_require_permission('assets');
         api_error('حذف ملفات Assets غير متاح. يمكنك استبدال الصور أو تحميلها فقط.', 403);
     }
 
@@ -356,7 +372,7 @@ if (str_starts_with($path, '/api/')) {
         $isAdmin = ($_GET['admin'] ?? '') === '1';
         if ($category === '') api_error('معرف المجلد (category) مطلوب.');
         if (!gallery_valid_category($category)) api_error('معرف المجلد غير صالح.',403);
-        if ($isAdmin && !auth_is_authenticated()) api_error('غير مصرح. يرجى تسجيل الدخول.',401);
+        if ($isAdmin) auth_require_category_permission($category);
         $images = gallery_get_ordered_images($category);
         $mapped = [];
         foreach ($images as $image) {
@@ -385,6 +401,7 @@ if (str_starts_with($path, '/api/')) {
         $category = trim((string)($_POST['category'] ?? ''));
         if ($category === '') api_error('يجب اختيار المجلد المستهدف.');
         if (!gallery_valid_category($category)) api_error('معرف المجلد غير صالح.',403);
+        auth_require_category_permission($category);
         $files = normalize_uploaded_files('files');
         if (!$files) api_error('لم يتم اختيار أي ملفات للرفع.');
         $replaceFile = !empty($_POST['replace']) ? gallery_sanitize_filename((string)$_POST['replace']) : null;
@@ -415,6 +432,7 @@ if (str_starts_with($path, '/api/')) {
     if ($method === 'POST' && route_is('/api/delete-many')) {
         auth_require(true); $data=request_data(); $category=trim((string)($data['category']??'')); $filenames=is_array($data['filenames']??null)?$data['filenames']:[];
         if($category===''||!$filenames) api_error('المجلد وقائمة الملفات مطلوبان.'); if(!gallery_valid_category($category)) api_error('معرف المجلد غير صالح.',403);
+        auth_require_category_permission($category);
         $deleted=0; $errors=[]; foreach($filenames as $filename){$result=gallery_delete_image($category,(string)$filename); if($result['success']??false)$deleted++; else $errors[]=$result['error']??'فشل الحذف';}
         if($deleted>0){racti_log_action('حذف صور متعددة','/uploads/'.$category,'تم حذف '.$deleted.' صورة.');json_response(['success'=>true,'deleted'=>$deleted,'failed'=>count($filenames)-$deleted,'errors'=>$errors]);}
         api_error(implode(' ',array_unique($errors))?:'فشل حذف الصور.');
@@ -425,6 +443,7 @@ if (str_starts_with($path, '/api/')) {
         $category=trim((string)($data['category']??'')); $filename=(string)($data['filename']??'');
         if($category===''||$filename==='') api_error('المجلد واسم الملف مطلوبان.');
         if(!gallery_valid_category($category)) api_error('معرف المجلد غير صالح.',403);
+        auth_require_category_permission($category);
         $result=gallery_delete_image($category,$filename);
         if($result['success']??false) { racti_log_action('حذف صورة', '/uploads/' . $category . '/' . $filename, 'تم حذف الصورة بنجاح.'); json_response(['success'=>true]+$result); }
         api_error($result['error']??'فشل في حذف الملف.');
@@ -435,6 +454,7 @@ if (str_starts_with($path, '/api/')) {
         $category=trim((string)($data['category']??''));$old=(string)($data['old_name']??'');$new=(string)($data['new_name']??'');
         if($category===''||$old===''||$new==='') api_error('جميع الحقول مطلوبة: المجلد، الاسم القديم، الاسم الجديد.');
         if(!gallery_valid_category($category)) api_error('معرف المجلد غير صالح.',403);
+        auth_require_category_permission($category);
         $result=gallery_rename_image($category,$old,$new);
         if($result['success']??false) { racti_log_action('إعادة تسمية صورة', '/uploads/' . $category, $old . ' → ' . $new); json_response(['success'=>true]+$result); }
         api_error($result['error']??'فشل في إعادة تسمية الملف.');
@@ -443,56 +463,67 @@ if (str_starts_with($path, '/api/')) {
     if ($method === 'POST' && route_is('/api/save-order')) {
         auth_require(true);$data=request_data();$category=trim((string)($data['category']??''));$filenames=is_array($data['filenames']??null)?$data['filenames']:[];
         if($category==='')api_error('معرف المجلد مطلوب.');if(!$filenames)api_error('قائمة أسماء الملفات مطلوبة.');if(!gallery_valid_category($category))api_error('معرف المجلد غير صالح.',403);
+        auth_require_category_permission($category);
         $result=gallery_save_order($category,$filenames);if($result['success']??false) { racti_log_action('تغيير ترتيب الصور', '/uploads/' . $category, 'تم حفظ ترتيب ' . count($filenames) . ' صورة.'); json_response(['success'=>true]+$result); }api_error($result['error']??'فشل في حفظ الترتيب.');
     }
 
     if ($method === 'POST' && route_is('/api/delete-category')) {
         auth_require(true);$data=request_data();$category=trim((string)($data['category']??''));
         if($category==='')api_error('معرف المجلد مطلوب.');if(in_array($category,['hero','about','partners','branding'],true)||str_starts_with($category,'branding/'))api_error('لا يمكن حذف هذا المجلد النظامي.',403);if(!gallery_valid_category($category))api_error('معرف المجلد غير صالح.',403);
+        auth_require_category_permission($category);
         $related=null;foreach(services_get_all() as $s)if(($s['category']??'')===$category){$related=$s;break;}
         $result=$related?services_remove($related['slug']):gallery_delete_category($category);
         if($result['success']??false) { racti_log_action('حذف مجلد', '/uploads/' . $category, $related ? 'تم حذف الخدمة والمجلد المرتبط بها.' : 'تم حذف المجلد.'); json_response(['success'=>true,'message'=>$related?'تم حذف الخدمة والمجلد بنجاح.':($result['message']??'تم الحذف.')]); }api_error($result['error']??'فشل في حذف المجلد.');
     }
 
     if ($method === 'GET' && route_is('/api/content')) {
-        auth_require(true);
+        auth_require_permission('content');
         json_response(['success'=>true,'content'=>content_get_all()]);
     }
     if ($method === 'POST' && route_is('/api/content')) {
-        auth_require(true);
+        auth_require_permission('content');
         $data=request_data();
+        // Site settings have their own endpoint and permission.
+        foreach (content_settings_keys() as $settingKey) unset($data[$settingKey]);
         $result=content_update($data);
         if($result['success']??false) { racti_log_action('تعديل المحتوى', '/content', 'تم حفظ نصوص ومحتوى الموقع.'); json_response(['success'=>true,'content'=>$result['content']]); }
         api_error($result['error']??'فشل في حفظ النصوص.');
     }
 
     if ($method === 'GET' && route_is('/api/services')) {
-        auth_require(true);json_response(['success'=>true,'services'=>services_get_all()]);
+        auth_require_permission('services');json_response(['success'=>true,'services'=>services_get_all()]);
     }
     if ($method === 'POST' && route_is('/api/services')) {
-        auth_require(true);$data=request_data();$result=services_create($data['title']??null,$data['desc']??'',$data['title_en']??'',$data['desc_en']??'');
+        auth_require_permission('services');$data=request_data();$result=services_create($data['title']??null,$data['desc']??'',$data['title_en']??'',$data['desc_en']??'');
         if($result['success']??false) { racti_log_action('إنشاء خدمة', '/services/' . ($result['service']['slug'] ?? ''), 'تم إنشاء خدمة جديدة.'); json_response(['success'=>true,'service'=>$result['service']]); }api_error($result['error']??'فشل في إنشاء الخدمة.');
     }
     if ($method === 'POST' && route_is('/api/services/rename')) {
-        auth_require(true);$data=request_data();if(empty($data['slug']))api_error('معرف الخدمة مطلوب.');$result=services_rename($data['slug'],$data['title']??null,$data['desc']??null,$data['title_en']??null,$data['desc_en']??null);
+        auth_require_permission('services');$data=request_data();if(empty($data['slug']))api_error('معرف الخدمة مطلوب.');$result=services_rename($data['slug'],$data['title']??null,$data['desc']??null,$data['title_en']??null,$data['desc_en']??null);
         if($result['success']??false) { racti_log_action('تعديل خدمة', '/services/' . ($data['slug'] ?? ''), 'تم تعديل بيانات الخدمة.'); json_response(['success'=>true,'service'=>$result['service']]); }api_error($result['error']??'فشل في تعديل الخدمة.');
     }
     if ($method === 'POST' && route_is('/api/services/delete')) {
-        auth_require(true);$data=request_data();if(empty($data['slug']))api_error('معرف الخدمة مطلوب.');$result=services_remove($data['slug']);if($result['success']??false) { racti_log_action('حذف خدمة', '/services/' . ($data['slug'] ?? ''), 'تم حذف الخدمة.'); json_response(['success'=>true]); }api_error($result['error']??'فشل في حذف الخدمة.');
+        auth_require_permission('services');$data=request_data();if(empty($data['slug']))api_error('معرف الخدمة مطلوب.');$result=services_remove($data['slug']);if($result['success']??false) { racti_log_action('حذف خدمة', '/services/' . ($data['slug'] ?? ''), 'تم حذف الخدمة.'); json_response(['success'=>true]); }api_error($result['error']??'فشل في حذف الخدمة.');
     }
 
     if ($method === 'GET' && route_is('/api/admins')) {
-        auth_require(true);json_response(['success'=>true,'admins'=>admins_list()]);
+        auth_require_permission('admins');json_response(['success'=>true,'admins'=>admins_list()]);
     }
     if ($method === 'POST' && route_is('/api/admins')) {
-        auth_require(true);$data=request_data();$result=admins_create($data['username']??null,$data['password']??null);if($result['success']??false) { racti_log_action('إنشاء مشرف', '/admins/' . ($result['username'] ?? ''), 'تم إنشاء حساب مشرف جديد.'); json_response(['success'=>true,'username'=>$result['username']]); }api_error($result['error']??'فشل في إنشاء المشرف.');
+        auth_require_permission('admins');$data=request_data();$result=admins_create($data['username']??null,$data['password']??null,$data['permissions']??[]);if($result['success']??false) { racti_log_action('إنشاء مشرف', '/admins/' . ($result['username'] ?? ''), 'تم إنشاء حساب مشرف جديد.'); json_response(['success'=>true,'username'=>$result['username']]); }api_error($result['error']??'فشل في إنشاء المشرف.');
+    }
+    if ($method === 'POST' && route_is('/api/admins/permissions')) {
+        auth_require_permission('admins');$data=request_data();$username=(string)($data['username']??'');$current=auth_current_user();
+        if($current&&strcasecmp((string)($current['username']??''),$username)===0)api_error('لا يمكنك تعديل صلاحيات حسابك الحالي. اطلب ذلك من مشرف آخر.');
+        $result=admins_set_permissions($username,$data['permissions']??[]);
+        if($result['success']??false){ racti_log_action('تعديل صلاحيات مشرف','/admins/'.$username,'الصلاحيات: '.implode('، ',array_map(fn($p)=>permissions_catalog()[$p][0],$result['permissions']))); json_response(['success'=>true,'permissions'=>$result['permissions']]); }
+        api_error($result['error']??'فشل في حفظ الصلاحيات.');
     }
     if ($method === 'POST' && route_is('/api/admins/delete')) {
-        auth_require(true);$data=request_data();$username=(string)($data['username']??'');$current=auth_current_user();if($current&&($current['username']??'')===$username)api_error('لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول به.');$result=admins_remove($username);if($result['success']??false) { racti_log_action('حذف مشرف', '/admins/' . $username, 'تم حذف حساب المشرف.'); json_response(['success'=>true]); }api_error($result['error']??'فشل في حذف المشرف.');
+        auth_require_permission('admins');$data=request_data();$username=(string)($data['username']??'');$current=auth_current_user();if($current&&($current['username']??'')===$username)api_error('لا يمكنك حذف حسابك الحالي أثناء تسجيل الدخول به.');$result=admins_remove($username);if($result['success']??false) { racti_log_action('حذف مشرف', '/admins/' . $username, 'تم حذف حساب المشرف.'); json_response(['success'=>true]); }api_error($result['error']??'فشل في حذف المشرف.');
     }
 
     if ($method === 'POST' && route_is('/api/create-category')) {
-        auth_require(true);$data=request_data();$name=trim((string)($data['name']??''));if($name==='')api_error('اسم المجلد مطلوب.');$result=gallery_create_category($name);if($result['success']??false) { racti_log_action('إنشاء مجلد', '/uploads/' . $name, 'تم إنشاء مجلد جديد.'); json_response(['success'=>true]+$result); }api_error($result['error']??'فشل في إنشاء المجلد.');
+        auth_require(true);$data=request_data();$name=trim((string)($data['name']??''));if($name==='')api_error('اسم المجلد مطلوب.');auth_require_category_permission($name);$result=gallery_create_category($name);if($result['success']??false) { racti_log_action('إنشاء مجلد', '/uploads/' . $name, 'تم إنشاء مجلد جديد.'); json_response(['success'=>true]+$result); }api_error($result['error']??'فشل في إنشاء المجلد.');
     }
 
     if ($method === 'POST' && route_is('/api/reviews')) {
@@ -504,17 +535,34 @@ if (str_starts_with($path, '/api/')) {
     }
 
     if ($method === 'POST' && route_is('/api/reviews/delete')) {
-        auth_require(true);$data=request_data();if(empty($data['id']))api_error('معرف الرأي مطلوب.');$result=reviews_remove($data['id']);if($result['success']??false) { racti_log_action('حذف رأي', '/reviews/' . ($data['id'] ?? ''), 'تم حذف رأي عميل.'); json_response(['success'=>true]); }api_error($result['error']??'فشل في حذف الرأي.');
+        auth_require_permission('reviews');$data=request_data();if(empty($data['id']))api_error('معرف الرأي مطلوب.');$result=reviews_remove($data['id']);if($result['success']??false) { racti_log_action('حذف رأي', '/reviews/' . ($data['id'] ?? ''), 'تم حذف رأي عميل.'); json_response(['success'=>true]); }api_error($result['error']??'فشل في حذف الرأي.');
     }
 
     if ($method === 'POST' && route_is('/api/reviews/auto-translate')) {
-        auth_require(true); $data=request_data(); $result=reviews_auto_translate_text((string)($data['text']??''),(string)($data['target']??''));
+        auth_require_permission('reviews'); $data=request_data(); $result=reviews_auto_translate_text((string)($data['text']??''),(string)($data['target']??''));
         if($result['success']??false) json_response(['success'=>true,'text'=>$result['text']]);
         api_error($result['error']??'تعذر الترجمة.');
     }
 
+    if ($method === 'POST' && route_is('/api/translate')) {
+        auth_require_permission('content','services');
+        $data=request_data(); $result=reviews_auto_translate_text((string)($data['text']??''),(string)($data['target']??'en'));
+        if($result['success']??false) json_response(['success'=>true,'text'=>$result['text']]);
+        api_error($result['error']??'تعذر الترجمة.');
+    }
+
+    if ($method === 'POST' && route_is('/api/settings')) {
+        auth_require_permission('settings');
+        $data=request_data(); $settings=[];
+        foreach (content_settings_keys() as $settingKey) if (array_key_exists($settingKey,$data)) $settings[$settingKey]=$data[$settingKey];
+        if(!$settings) api_error('لا توجد إعدادات للحفظ.');
+        $result=content_update($settings);
+        if($result['success']??false){ racti_log_action('تعديل إعدادات الموقع','/settings',content_english_enabled($result['content'])?'تم تفعيل اللغة الإنجليزية.':'تم جعل الموقع باللغة العربية فقط.'); json_response(['success'=>true]); }
+        api_error($result['error']??'فشل حفظ الإعدادات.');
+    }
+
     if ($method === 'POST' && route_is('/api/reviews/translation')) {
-        auth_require(true); $data=request_data();
+        auth_require_permission('reviews'); $data=request_data();
         $result=reviews_save_translation((string)($data['id']??''),(string)($data['language']??''),(string)($data['text']??''));
         if($result['success']??false){ racti_log_action('ترجمة رأي', '/reviews/' . ($data['id']??''), 'تم حفظ ترجمة رأي العميل.'); json_response(['success'=>true,'review'=>$result['review']]); }
         api_error($result['error']??'فشل حفظ الترجمة.');
@@ -525,13 +573,13 @@ if (str_starts_with($path, '/api/')) {
     }
 
     if ($method === 'GET' && route_is('/api/backup/export')) {
-        auth_require(true); $tmp=backup_export_temp();
+        auth_require_permission('backup'); $tmp=backup_export_temp();
         header('Content-Type: application/octet-stream'); header('Content-Length: '.(string)filesize($tmp));
         header('Content-Disposition: attachment; filename="zyro-backup-'.date('Ymd-His').'.zyrobackup"'); readfile($tmp); @unlink($tmp); exit;
     }
 
     if ($method === 'POST' && route_is('/api/backup/restore')) {
-        auth_require(true); if(empty($_FILES['backup'])) api_error('اختر ملف النسخة الاحتياطية.');
+        auth_require_permission('backup'); if(empty($_FILES['backup'])) api_error('اختر ملف النسخة الاحتياطية.');
         try { backup_restore_uploaded($_FILES['backup']); racti_log_action('استعادة نسخة احتياطية','/backup','تمت استعادة إعدادات وملفات الموقع من نسخة احتياطية.'); json_response(['success'=>true,'message'=>'تمت استعادة النسخة الاحتياطية بنجاح.']); }
         catch(Throwable $e){ api_error($e->getMessage()); }
     }

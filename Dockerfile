@@ -9,13 +9,13 @@ COPY css ./css
 COPY js ./js
 COPY lib ./lib
 COPY views ./views
-COPY assets ./assets
+COPY assets /seed/assets
 COPY data /seed/data
 COPY uploads /seed/uploads
 COPY docker-entrypoint.sh ./docker-entrypoint.sh
 
 RUN chmod +x /app/docker-entrypoint.sh \
-    && mkdir -p /app/data /app/uploads
+    && mkdir -p /app/data /app/uploads /app/assets
 
 EXPOSE 10000
 

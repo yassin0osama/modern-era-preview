@@ -26,7 +26,20 @@ function redirect_to(string $url, int $status = 302): never
 function render_view(string $view, array $variables = []): void
 {
     extract($variables, EXTR_SKIP);
+    // Owner tools keep their own neutral look; every other page follows the
+    // identity colours chosen in the dashboard.
+    $recolor = function_exists('theme_recolor_html') && !in_array($view, ['racti', 'fmana'], true);
+    if ($recolor) ob_start();
     require dirname(__DIR__) . '/views/' . $view . '.php';
+    if ($recolor) {
+        $html = (string)ob_get_clean();
+        $themeContent = content_get_all();
+        echo theme_recolor_html(
+            $html,
+            theme_build_mapper(theme_current_palette($themeContent)),
+            theme_palette_hash($themeContent)
+        );
+    }
 }
 
 function request_data(): array
@@ -193,4 +206,22 @@ function remove_tree(string $path): bool
         if (!remove_tree($path . DIRECTORY_SEPARATOR . $item)) return false;
     }
     return @rmdir($path);
+}
+
+/**
+ * Empties a directory but keeps the directory itself. On Render, data/,
+ * uploads/ and assets/ are symlinks to the persistent disk: removing the
+ * directory would delete the link and send every later write to the
+ * temporary container filesystem, losing it on the next restart.
+ */
+function clear_directory_contents(string $dir): void
+{
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0755, true);
+        return;
+    }
+    foreach (scandir($dir) ?: [] as $item) {
+        if ($item === '.' || $item === '..') continue;
+        remove_tree($dir . DIRECTORY_SEPARATOR . $item);
+    }
 }

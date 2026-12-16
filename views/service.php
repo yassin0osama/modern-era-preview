@@ -5,8 +5,8 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
-$siteLogoUrl = content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png');
-$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
+$siteLogoUrl = theme_versioned_url(content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png'));
+$siteFaviconUrl = theme_versioned_url(content_media_url($content, 'site_favicon_url', '/assets/favicon.png'));
 $language = content_current_language();
 $isEnglish = $language === 'en';
 $languageSwitchUrl = content_language_url($isEnglish ? 'ar' : 'en');
@@ -479,16 +479,18 @@ $serviceTitle = service_text($service, 'title', $language);
     <header id="header">
         <div class="header-inner">
             <a href="/" class="logo">
-                <img src="<?= h($siteLogoUrl) ?>" alt="شعار نسق الهوية" class="logo-img">
+                <img src="<?= h($siteLogoUrl) ?>" alt="<?= h(content_text($content, 'brand_title')) ?>" class="logo-img">
                 <div class="logo-text">
                     <span class="brand"><?= h(content_text($content, 'brand_title')) ?></span>
                     <span class="tagline"><?= h(content_text($content, 'brand_tagline')) ?></span>
                 </div>
             </a>
             <nav>
+                <?php if (content_english_enabled()): ?>
                 <a href="<?= h($languageSwitchUrl) ?>" class="language-switch" data-language-switch aria-label="<?= $isEnglish ? 'عرض الموقع بالعربية' : 'View site in English' ?>">
                     <i class="fas fa-globe"></i><span><?= h($languageSwitchLabel) ?></span>
                 </a>
+                <?php endif; ?>
                 <a href="/"><?= h(content_text($content, 'nav_home')) ?></a>
                 <a href="/#about"><?= h(content_text($content, 'nav_about')) ?></a>
                 <a href="/#services"><?= h(content_text($content, 'nav_services')) ?></a>

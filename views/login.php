@@ -5,8 +5,8 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
-$siteLogoUrl = content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png');
-$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
+$siteLogoUrl = theme_versioned_url(content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png'));
+$siteFaviconUrl = theme_versioned_url(content_media_url($content, 'site_favicon_url', '/assets/favicon.png'));
 ?>
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -241,10 +241,10 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
     <div class="login-wrapper">
         <div class="login-brand">
             <div class="logo-icon brand-login-logo">
-                <img src="<?= h($siteLogoUrl) ?>" alt="شعار نسق الهوية">
+                <img src="<?= h($siteLogoUrl) ?>" alt="<?= h(content_text($content, 'brand_title')) ?>">
             </div>
             <h1>لوحة التحكم</h1>
-            <p>نسق الهوية للدعاية والإعلان</p>
+            <p><?= h(trim(content_text($content, 'brand_title') . ' ' . content_text($content, 'brand_tagline'))) ?></p>
         </div>
 
         <div class="login-card">

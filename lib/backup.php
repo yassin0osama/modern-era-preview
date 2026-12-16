@@ -132,8 +132,7 @@ function backup_restore_streaming_file(string $source): void
         $root = backup_root();
         foreach (['uploads','assets'] as $dirName) {
             $dir = $root . '/' . $dirName;
-            if (is_dir($dir)) remove_tree($dir);
-            @mkdir($dir, 0755, true);
+            clear_directory_contents($dir);
         }
         $dataDir = $root . '/data';
         @mkdir($dataDir, 0755, true);
@@ -180,8 +179,7 @@ function backup_restore_bytes(string $bytes, bool $forUndo = false): void
     // Clear mutable targets first. Undo intentionally preserves analytics/audit log.
     foreach (['uploads','assets'] as $dirName) {
         $dir = $root . '/' . $dirName;
-        if (is_dir($dir)) remove_tree($dir);
-        @mkdir($dir, 0755, true);
+        clear_directory_contents($dir);
     }
     $dataDir = $root . '/data';
     @mkdir($dataDir, 0755, true);

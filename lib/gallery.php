@@ -139,7 +139,10 @@ function gallery_get_all_categories(): array
         }
     };
     $walk($config['UPLOAD_DIR']);
-    $defaults = ['hero','about','partners','services/aswar','services/cement-board','services/cladding','services/letters','services/events','services/advertising'];
+    // Only the fixed site sections are guaranteed. Service folders come from
+    // the services list itself; the old template's sample services (letters,
+    // events, ...) are no longer recreated on every dashboard visit.
+    $defaults = ['hero','about','partners'];
     foreach ($defaults as $cat) { gallery_ensure_upload_dir($cat); $categories[$cat] = true; }
     $result = array_keys($categories); sort($result, SORT_STRING); return $result;
 }
@@ -273,4 +276,65 @@ function gallery_delete_category(string $category): array
     if(!$root || !$real || $real===$root || !str_starts_with($real,$root.DIRECTORY_SEPARATOR)) return ['success'=>false,'error'=>'مسار المجلد غير صالح.'];
     if(!remove_tree($real)) return ['success'=>false,'error'=>'فشل في حذف المجلد.'];
     return ['success'=>true,'message'=>'تم حذف المجلد بنجاح.'];
+}
+
+/** Old sample-service folders that shipped with the original template. */
+function gallery_legacy_service_categories(): array
+{
+    return ['services/aswar','services/cement-board','services/cladding','services/letters','services/events','services/advertising'];
+}
+
+function gallery_category_has_images(string $category): bool
+{
+    return count(gallery_get_images($category)) > 0;
+}
+
+/**
+ * Removes the old template's sample-service folders when they are empty and
+ * no current service uses them, so they stop showing up in the dashboard.
+ */
+function gallery_cleanup_legacy_categories(array $services): void
+{
+    global $config;
+    $used = array_map(static fn(array $s): string => (string)($s['category'] ?? ''), $services);
+    foreach (gallery_legacy_service_categories() as $category) {
+        if (in_array($category, $used, true)) continue;
+        $dir = $config['UPLOAD_DIR'] . '/' . $category;
+        if (!is_dir($dir) || gallery_category_has_images($category)) continue;
+        remove_tree($dir);
+    }
+}
+
+/**
+ * The folders shown in the dashboard: the fixed site sections, one folder
+ * per real service (in the services order), then any other folder that
+ * still holds images so nothing uploaded is ever hidden.
+ *
+ * @return array<int, array{category:string,label:string,type:string}>
+ */
+function gallery_dashboard_folders(array $services): array
+{
+    $folders = [
+        ['category'=>'hero','label'=>'صور الواجهة الرئيسية (Hero)','type'=>'system'],
+        ['category'=>'about','label'=>'صورة من نحن','type'=>'system'],
+        ['category'=>'partners','label'=>'شعارات الشركاء','type'=>'system'],
+    ];
+    $seen = ['hero'=>true,'about'=>true,'partners'=>true];
+    foreach ($services as $service) {
+        $category = (string)($service['category'] ?? '');
+        if ($category === '' || isset($seen[$category])) continue;
+        $seen[$category] = true;
+        $folders[] = ['category'=>$category,'label'=>'خدمة: ' . (string)($service['title'] ?? $category),'type'=>'service'];
+    }
+    foreach (gallery_get_all_categories() as $category) {
+        if (isset($seen[$category]) || $category === 'services' || $category === 'branding') continue;
+        if (str_starts_with($category, 'branding/') || str_starts_with($category, 'reviews/') || $category === 'reviews') continue;
+        $isServiceFolder = str_starts_with($category, 'services/');
+        // Orphan service folders are only listed while they still hold images.
+        if ($isServiceFolder && !gallery_category_has_images($category)) continue;
+        if (!$isServiceFolder && str_contains($category, '/') && !gallery_category_has_images($category)) continue;
+        $seen[$category] = true;
+        $folders[] = ['category'=>$category,'label'=>str_replace('-', ' ', str_replace('services/', 'مجلد قديم: ', $category)),'type'=>'other'];
+    }
+    return $folders;
 }

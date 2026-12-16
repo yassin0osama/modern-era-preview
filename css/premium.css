@@ -1937,3 +1937,109 @@ html[dir="ltr"] .site-home .review-modal { text-align:left; }
 @media (max-width:860px) {
     #header nav a.language-switch { flex:0 0 auto !important; min-width:88px !important; }
 }
+
+/* ══════════ MODERN ERA — MOBILE NAV + STACKED SERVICES ══════════ */
+/* Phones: the navigation is a menu button that opens a full list, instead of
+   a row the visitor has to scroll sideways. Services are listed one under the
+   other instead of a horizontal carousel. Colours below are recoloured to the
+   identity colours chosen in the dashboard. */
+@media (max-width: 860px) {
+    #header .header-inner {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 10px !important;
+        min-height: 60px !important;
+        padding: 8px 12px !important;
+        position: relative;
+    }
+    #header .logo {
+        justify-self: auto;
+        min-width: 0;
+    }
+    .mobile-menu-toggle {
+        display: flex !important;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1px solid rgba(238,238,239,.14) !important;
+        background: rgba(238,238,239,.07) !important;
+        color: #eeeeef !important;
+        font-size: 1.05rem;
+    }
+    #header nav,
+    body.nav-open #header nav {
+        position: absolute !important;
+        top: calc(100% + 8px) !important;
+        inset-inline: 0 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        justify-content: flex-start !important;
+        gap: 4px !important;
+        width: auto !important;
+        max-height: calc(100svh - 110px);
+        padding: 10px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        scroll-snap-type: none !important;
+        border: 1px solid rgba(238,238,239,.12) !important;
+        border-radius: 18px !important;
+        background: rgba(23,12,53,.985) !important;
+        box-shadow: 0 24px 60px rgba(0,0,0,.38) !important;
+        backdrop-filter: blur(20px);
+        opacity: 0 !important;
+        visibility: hidden !important;
+        transform: translateY(-8px) !important;
+        transition: opacity .22s ease, transform .22s ease, visibility .22s !important;
+        z-index: 50;
+    }
+    body.nav-open #header nav {
+        opacity: 1 !important;
+        visibility: visible !important;
+        transform: none !important;
+    }
+    #header nav a {
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-height: 46px;
+        padding: 12px 14px !important;
+        border-radius: 11px !important;
+        font-size: .95rem !important;
+        text-align: start;
+        white-space: normal;
+        scroll-snap-align: none;
+    }
+    #header nav .nav-cta {
+        margin: 6px 0 0 !important;
+        text-align: center !important;
+        justify-content: center;
+    }
+    #header nav a.language-switch {
+        min-width: 0 !important;
+        justify-content: flex-start;
+    }
+
+    /* Services: one card under the other. */
+    .site-home .services-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px !important;
+        overflow: visible !important;
+        scroll-snap-type: none !important;
+        margin-inline: 0 !important;
+        padding: 0 !important;
+    }
+    .site-home .services-grid .service-card {
+        flex: none !important;
+        width: 100% !important;
+        min-height: 0 !important;
+        scroll-snap-align: none;
+    }
+    .site-home .services-grid .service-img-wrap,
+    .site-home .services-grid .service-card:nth-child(3n+2) .service-img-wrap {
+        height: 210px !important;
+    }
+}

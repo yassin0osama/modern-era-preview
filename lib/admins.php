@@ -47,6 +47,7 @@ function admins_list(): array
     return array_map(fn($a) => [
         'username' => (string)($a['username'] ?? ''),
         'createdAt' => $a['createdAt'] ?? 0,
+        'permissions' => permissions_for_admin($a),
     ], array_values($visibleAdmins));
 }
 
@@ -71,7 +72,7 @@ function admins_verify_password(string $username, string $password): bool
     return $hash !== '' && password_verify($password, $hash);
 }
 
-function admins_create(?string $username, ?string $password): array
+function admins_create(?string $username, ?string $password, mixed $permissions = null): array
 {
     global $config;
     $username = trim((string)$username);
@@ -80,6 +81,7 @@ function admins_create(?string $username, ?string $password): array
     if (strcasecmp($username, $config['OWNER_ADMIN_USERNAME']) === 0) return ['success'=>false,'error'=>'اسم المستخدم محجوز.'];
     if (!preg_match('/^[a-zA-Z0-9_.\-]{3,30}$/', $username)) return ['success'=>false,'error'=>'اسم المستخدم يجب أن يكون 3-30 حرفًا (إنجليزي، أرقام، . _ -).'];
     if (strlen($password) < 6) return ['success'=>false,'error'=>'كلمة المرور يجب أن تكون 6 أحرف على الأقل.'];
+    if (!permissions_sanitize($permissions)) return ['success'=>false,'error'=>'اختر صلاحية واحدة على الأقل للمشرف.'];
     $admins = admins_read_all();
     foreach ($admins as $admin) {
         if (strcasecmp((string)($admin['username'] ?? ''), $username) === 0) return ['success'=>false,'error'=>'اسم المستخدم مستخدم بالفعل.'];
@@ -87,6 +89,7 @@ function admins_create(?string $username, ?string $password): array
     $admins[] = [
         'username'=>$username,
         'passwordHash'=>password_hash($password, PASSWORD_BCRYPT),
+        'permissions'=>permissions_sanitize($permissions),
         'createdAt'=>(int)floor(microtime(true)*1000),
     ];
     if (!admins_write_all($admins)) return ['success'=>false,'error'=>'فشل في حفظ حساب المشرف.'];
@@ -108,4 +111,25 @@ function admins_remove(?string $username): array
     if (!$found) return ['success'=>false,'error'=>'المشرف غير موجود.'];
     if (!admins_write_all($filtered)) return ['success'=>false,'error'=>'فشل في حذف المشرف.'];
     return ['success'=>true];
+}
+
+function admins_set_permissions(?string $username, mixed $permissions): array
+{
+    global $config;
+    $username = (string)$username;
+    if (strcasecmp($username, $config['OWNER_ADMIN_USERNAME']) === 0) return ['success'=>false,'error'=>'هذا الحساب محمي.'];
+    $clean = permissions_sanitize($permissions);
+    if (!$clean) return ['success'=>false,'error'=>'اختر صلاحية واحدة على الأقل للمشرف.'];
+    $admins = admins_read_all();
+    $found = false;
+    foreach ($admins as $i => $admin) {
+        if (($admin['username'] ?? '') === $username) {
+            $admins[$i]['permissions'] = $clean;
+            $found = true;
+            break;
+        }
+    }
+    if (!$found) return ['success'=>false,'error'=>'المشرف غير موجود.'];
+    if (!admins_write_all($admins)) return ['success'=>false,'error'=>'فشل في حفظ الصلاحيات.'];
+    return ['success'=>true,'permissions'=>$clean];
 }

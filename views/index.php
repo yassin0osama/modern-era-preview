@@ -20,9 +20,9 @@ $heroBackgroundOpacity = is_numeric($heroBackgroundOpacityRaw)
     ? max(0, min(100, (float)$heroBackgroundOpacityRaw))
     : 22;
 $heroBackgroundOpacityCss = rtrim(rtrim(number_format($heroBackgroundOpacity / 100, 2, '.', ''), '0'), '.');
-$siteLogoUrl = content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png');
-$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
-$heroArtUrl = content_media_url($content, 'hero_art_url', '/assets/nasaq-hero-3d.webp');
+$siteLogoUrl = theme_versioned_url(content_media_url($content, 'site_logo_url', '/assets/logo-nasaq.png'));
+$siteFaviconUrl = theme_versioned_url(content_media_url($content, 'site_favicon_url', '/assets/favicon.png'));
+$heroArtUrl = theme_versioned_url(content_media_url($content, 'hero_art_url', '/assets/nasaq-hero-3d.webp'));
 
 // Contact cards are rendered only when their destination is usable. This keeps
 // empty platforms from leaving dead cards behind when cleared in the dashboard.
@@ -1372,16 +1372,18 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
     <header id="header">
         <div class="header-inner">
             <a href="#home" class="logo">
-                <img src="<?= h($siteLogoUrl) ?>" alt="شعار نسق الهوية" class="logo-img">
+                <img src="<?= h($siteLogoUrl) ?>" alt="<?= h(content_text($content, 'brand_title')) ?>" class="logo-img">
                 <div class="logo-text">
                     <span class="brand"><?= h(content_text($content, 'brand_title')) ?></span>
                     <span class="tagline"><?= h(content_text($content, 'brand_tagline')) ?></span>
                 </div>
             </a>
             <nav>
+                <?php if (content_english_enabled()): ?>
                 <a href="<?= h($languageSwitchUrl) ?>" class="language-switch" data-language-switch aria-label="<?= $isEnglish ? 'عرض الموقع بالعربية' : 'View site in English' ?>">
                     <i class="fas fa-globe"></i><span><?= h($languageSwitchLabel) ?></span>
                 </a>
+                <?php endif; ?>
                 <a href="#home"><?= h(content_text($content, 'nav_home')) ?></a>
                 <a href="#about"><?= h(content_text($content, 'nav_about')) ?></a>
                 <a href="#services"><?= h(content_text($content, 'nav_services')) ?></a>
@@ -1433,7 +1435,7 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
                     <?= h(content_text($content, 'hero_secondary_cta')) ?>
                 </a>
             </div>
-            <div class="hero-stats hero-stats-mobile" aria-label="إحصائيات نسق الهوية">
+            <div class="hero-stats hero-stats-mobile" aria-label="<?= h(content_text($content, 'brand_title')) ?>">
                 <div class="stat-item">
                     <span class="stat-num"><?= h(content_text($content, 'hero_stat_1_value')) ?></span>
                     <span class="stat-label"><?= h(content_text($content, 'hero_stat_1_label')) ?></span>
@@ -1482,7 +1484,7 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
             <div class="about-grid">
                 <div class="about-visual reveal">
                     <?php if (count($aboutImages) > 0): ?>
-                    <img src="<?= h($aboutImages[0]['url'] ?? '') ?>" alt="نسق الهوية" class="about-img-main">
+                    <img src="<?= h($aboutImages[0]['url'] ?? '') ?>" alt="<?= h(content_text($content, 'brand_title')) ?>" class="about-img-main">
                     <?php else: ?>
                     <img src="https://i.postimg.cc/9fdpRtks/Whats-App-Image-2026-07-14-at-3-49-21-PM.jpg" alt="" class="about-img-main">
                     <?php endif; ?>
@@ -1718,7 +1720,7 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
                     <?php if ($mapEmbedUrl !== ''): ?>
                     <iframe
                         src="<?= h($mapEmbedUrl) ?>"
-                        title="موقع نسق الهوية على الخريطة"
+                        title="<?= h(content_text($content, 'brand_title')) ?>"
                         allowfullscreen=""
                         loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade">

@@ -5,7 +5,7 @@ if (!function_exists('h')) {
     require dirname(__DIR__) . '/index.php';
     exit;
 }
-$siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favicon.png');
+$siteFaviconUrl = theme_versioned_url(content_media_url($content, 'site_favicon_url', '/assets/favicon.png'));
 $language = content_current_language();
 $isEnglish = $language === 'en';
 ?>

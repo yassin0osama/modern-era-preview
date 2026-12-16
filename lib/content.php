@@ -4,7 +4,7 @@ declare(strict_types=1);
 function content_defaults(): array
 {
     $defaults = [
-        'brand_title' => 'نسق الهوية',
+        'brand_title' => 'مودرن ايرا',
         'brand_tagline' => 'للدعاية والإعلان والديكورات',
         'site_logo_url' => '/assets/logo-nasaq.png',
         'site_favicon_url' => '/assets/favicon.png',
@@ -34,7 +34,7 @@ function content_defaults(): array
         'about_eyebrow' => 'من نحن',
         'about_title_top' => 'نحول أفكارك',
         'about_title_accent' => 'إلى واجهات لا تُنسى',
-        'about_text' => 'وكالة نسق الهوية رائدة في تقديم حلول دعائية وإعلانية مبتكرة منذ تأسيسها. نضع نصب أعيننا رؤية عملائنا ونحولها إلى واقع ملموس بأعلى معايير الجودة والدقة والإبداع.',
+        'about_text' => 'وكالة مودرن ايرا رائدة في تقديم حلول دعائية وإعلانية مبتكرة منذ تأسيسها. نضع نصب أعيننا رؤية عملائنا ونحولها إلى واقع ملموس بأعلى معايير الجودة والدقة والإبداع.',
         'about_badge_value' => '+15',
         'about_badge_label' => 'سنوات خبرة',
         'feature_1' => 'سرعة ودقة في التنفيذ',
@@ -68,7 +68,7 @@ function content_defaults(): array
         'map_embed_url' => 'https://maps.google.com/maps?q=26.420592,50.105369&z=16&output=embed',
         'map_open_url' => 'https://maps.app.goo.gl/nLbHnyw9UsXRqeKQ9',
         'map_button_label' => 'افتح في خرائط Google',
-        'footer_company' => 'نسق الهوية للدعاية والإعلان والديكورات',
+        'footer_company' => 'مودرن ايرا للدعاية والإعلان والديكورات',
         'footer_company_url' => '',
         'rights_reserved' => 'جميع الحقوق محفوظة',
         'contact_phone_label' => 'الهاتف',
@@ -103,6 +103,8 @@ function content_defaults(): array
         'review_submit_label' => 'إرسال رأيك',
         'review_success_title' => 'شكرًا لك!',
         'review_success_message' => 'تم نشر رأيك بنجاح على الصفحة الرئيسية.',
+        // Site settings. The website is Arabic only unless English is enabled.
+        'site_english_enabled' => '0',
     ];
 
     // Website identity colors and typography controls live in the same content
@@ -146,6 +148,23 @@ function content_translatable_keys(): array
         'review_images_label','review_images_hint','review_clear_images','review_submit_label',
         'review_success_title','review_success_message',
     ];
+}
+
+function content_settings_keys(): array
+{
+    return ['site_english_enabled'];
+}
+
+/** English is an optional second language, switched on from the settings page. */
+function content_english_enabled(?array $content = null): bool
+{
+    static $cached = null;
+    if ($content !== null) return ((string)($content['site_english_enabled'] ?? '0')) === '1';
+    if ($cached === null) {
+        $saved = json_read_file(content_file_path(), []);
+        $cached = ((string)($saved['site_english_enabled'] ?? '0')) === '1';
+    }
+    return $cached;
 }
 
 function content_is_translatable(string $key): bool
@@ -219,6 +238,7 @@ function content_is_typography_key(string $key): bool
 
 function content_current_language(): string
 {
+    if (!content_english_enabled()) return 'ar';
     $requested = strtolower(trim((string)($_GET['lang'] ?? '')));
     if (in_array($requested, ['ar','en'], true)) return $requested;
     $saved = strtolower(trim((string)($_COOKIE['nasaq_lang'] ?? 'ar')));
@@ -287,6 +307,9 @@ function content_update(array $incoming): array
         // Keep the admin flexible while preventing accidental huge payloads.
         if (u_strlen($value) > 1500) {
             return ['success'=>false, 'error'=>'أحد الحقول أطول من الحد المسموح.'];
+        }
+        if ($key === 'site_english_enabled') {
+            $value = in_array(strtolower($value), ['1','true','on','yes'], true) ? '1' : '0';
         }
         if ($key === 'hero_background_opacity') {
             if (!is_numeric($value)) {
