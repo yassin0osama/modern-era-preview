@@ -36,20 +36,24 @@
             toggle.innerHTML = '<i class="fas fa-bars"></i>';
             headerInner.appendChild(toggle);
 
+            // Swap the icon's class instead of replacing it: replacing the
+            // tapped <i> detached it, so the outside-click handler below saw a
+            // click "outside" the header and closed the menu immediately.
+            const icon = toggle.querySelector('i');
             const closeMenu = () => {
                 document.body.classList.remove('nav-open');
                 toggle.setAttribute('aria-expanded', 'false');
-                toggle.innerHTML = '<i class="fas fa-bars"></i>';
+                if (icon) icon.className = 'fas fa-bars';
             };
             toggle.addEventListener('click', () => {
                 const isOpen = document.body.classList.toggle('nav-open');
                 toggle.setAttribute('aria-expanded', String(isOpen));
-                toggle.innerHTML = isOpen ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+                if (icon) icon.className = isOpen ? 'fas fa-times' : 'fas fa-bars';
             });
             nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
             document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMenu(); });
             document.addEventListener('click', (event) => {
-                if (document.body.classList.contains('nav-open') && !header.contains(event.target)) closeMenu();
+                if (document.body.classList.contains('nav-open') && !event.composedPath().includes(header)) closeMenu();
             });
         }
 

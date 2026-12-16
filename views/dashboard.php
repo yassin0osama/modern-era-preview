@@ -125,6 +125,11 @@ if (!$allowedViews) $allowedViews[] = 'none';
         .permission-option input:focus-visible + .permission-option-box{outline:2px solid #f08a45;outline-offset:2px}
         .permissions-quick{display:flex;gap:8px;margin-top:10px}
         .modal-permissions{max-width:620px}
+        /* Tall modals (new admin + permissions) scroll inside the window so the
+           action buttons are always reachable on laptop and phone screens. */
+        .modal .modal-content.modal-small{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+        .modal .modal-content.modal-small .modal-header,.modal .modal-content.modal-small .modal-footer{flex:0 0 auto}
+        .modal .modal-content.modal-small .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
         @media(max-width:560px){.permissions-picker{grid-template-columns:1fr}}
         .content-language-label-en{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
         .content-translate-btn{padding:4px 10px!important;font-size:.75rem!important;min-height:0!important}

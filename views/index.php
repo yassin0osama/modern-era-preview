@@ -1818,7 +1818,7 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
         };
     </script>
     <script src="/js/reviews.js?v=20260714-multi-images"></script>
-    <script src="/js/premium.js?v=20260902-refined-owner"></script>
+    <script src="/js/premium.js?v=20261216-menu-fix"></script>
     <script>
         document.querySelectorAll('[data-language-switch]').forEach((link) => {
             link.addEventListener('click', (event) => {
