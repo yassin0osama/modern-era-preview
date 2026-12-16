@@ -422,6 +422,7 @@ $serviceTitle = service_text($service, 'title', $language);
             color: rgba(244, 241, 235, 0.35);
         }
         .footer-copy strong { color: var(--gold); font-weight: 600; }
+        .footer-copy a { color: inherit; text-decoration: none; }
         .footer-links {
             display: flex;
             gap: 2rem;
@@ -466,6 +467,11 @@ $serviceTitle = service_text($service, 'title', $language);
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
     <link rel="stylesheet" href="/css/premium.css?v=20260905-bilingual">
+    <?php $siteCustomizationCss = content_site_customization_css($content); if ($siteCustomizationCss !== ''): ?>
+    <style id="site-admin-customization">
+<?= $siteCustomizationCss ?>
+    </style>
+    <?php endif; ?>
 </head>
 <body class="site-service lang-<?= h($language) ?>">
 
@@ -575,7 +581,8 @@ $serviceTitle = service_text($service, 'title', $language);
         <div class="container footer-inner">
             <p class="footer-copy">
                 <?= h(content_text($content, 'rights_reserved')) ?> &copy; <?= h($year) ?>
-                <strong><?= h(content_text($content, 'footer_company')) ?></strong>
+                <?php $footerCompanyUrl = trim(content_value($content, 'footer_company_url')); ?>
+                <?php if ($footerCompanyUrl !== ''): ?><a href="<?= h($footerCompanyUrl) ?>" target="_blank" rel="noopener noreferrer"><strong><?= h(content_text($content, 'footer_company')) ?></strong></a><?php else: ?><strong><?= h(content_text($content, 'footer_company')) ?></strong><?php endif; ?>
             </p>
             <div class="footer-links">
                 <a href="/"><?= h(content_text($content, 'nav_home')) ?></a>
@@ -617,5 +624,17 @@ $serviceTitle = service_text($service, 'title', $language);
         }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
         reveals.forEach(el => observer.observe(el));
     </script>
+
+<script>
+(function(){
+  document.addEventListener('click', function(e){
+    const el=e.target.closest('a,button'); if(!el)return;
+    const target=(el.getAttribute('href')||el.id||el.textContent||el.tagName).trim().slice(0,160);
+    const payload=JSON.stringify({target:target,page:location.pathname});
+    try{ if(navigator.sendBeacon){ navigator.sendBeacon('/api/analytics/click',new Blob([payload],{type:'application/json'})); } else { fetch('/api/analytics/click',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true}); } }catch(_e){}
+  },{capture:true});
+})();
+</script>
+
 </body>
 </html>

@@ -16,5 +16,203 @@
         "target": "/content",
         "details": "تم حفظ نصوص ومحتوى الموقع.",
         "ip": "37.242.68.20"
+    },
+    {
+        "id": "86738d48ef4406cd",
+        "timestamp": 1788961083,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "51.39.246.220"
+    },
+    {
+        "id": "3f777651f8ec8c46",
+        "timestamp": 1788961164,
+        "username": "yassin",
+        "action": "استعادة نسخة احتياطية",
+        "target": "/backup",
+        "details": "تمت استعادة إعدادات وملفات الموقع من نسخة احتياطية.",
+        "ip": "51.39.246.220"
+    },
+    {
+        "id": "d2568a427a96c2c3",
+        "timestamp": 1788961172,
+        "username": "yassin",
+        "action": "حذف صورة",
+        "target": "/uploads/hero/Generated-Image-October-01-2025-8-41PM_ms7supkh52a4b976.png",
+        "details": "تم حذف الصورة بنجاح.",
+        "ip": "51.39.246.220"
+    },
+    {
+        "id": "d386bc367c45363f",
+        "timestamp": 1788961177,
+        "username": "yassin",
+        "action": "حذف صورة",
+        "target": "/uploads/hero/Generated-Image-October-01-2025-8-41PM_ms7supkh52a4b976_mtohi520618ee023.png",
+        "details": "تم حذف الصورة بنجاح.",
+        "ip": "51.39.246.220"
+    },
+    {
+        "id": "85231849b0727a68",
+        "timestamp": 1789584890,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "196.221.184.201"
+    },
+    {
+        "id": "495a1409e7929ec9",
+        "timestamp": 1789585005,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "196.221.184.201"
+    },
+    {
+        "id": "b9c9fa3ef2b6a631",
+        "timestamp": 1789659545,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "197.63.158.138"
+    },
+    {
+        "id": "b9585843ef2a6934",
+        "timestamp": 1789660625,
+        "username": "yassin",
+        "action": "تعديل المحتوى",
+        "target": "/content",
+        "details": "تم حفظ نصوص ومحتوى الموقع.",
+        "ip": "197.63.158.138"
+    },
+    {
+        "id": "4e7e3ba1c02d7e72",
+        "timestamp": 1789660738,
+        "username": "yassin",
+        "action": "رفع صور",
+        "target": "/uploads/hero",
+        "details": "تم رفع 1 ملف.",
+        "ip": "197.63.158.138"
+    },
+    {
+        "id": "10edd6ace20ceb0c",
+        "timestamp": 1789660769,
+        "username": "yassin",
+        "action": "تعديل المحتوى",
+        "target": "/content",
+        "details": "تم حفظ نصوص ومحتوى الموقع.",
+        "ip": "197.63.158.138"
+    },
+    {
+        "id": "736aa36da2be92cf",
+        "timestamp": 1789660786,
+        "username": "yassin",
+        "action": "تعديل المحتوى",
+        "target": "/content",
+        "details": "تم حفظ نصوص ومحتوى الموقع.",
+        "ip": "197.63.158.138"
+    },
+    {
+        "id": "93b843b9798e1bf2",
+        "timestamp": 1789660854,
+        "username": "yassin",
+        "action": "تعديل المحتوى",
+        "target": "/content",
+        "details": "تم حفظ نصوص ومحتوى الموقع.",
+        "ip": "197.63.158.138"
+    },
+    {
+        "id": "91281b7ecdc8d011",
+        "timestamp": 1790963586,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "102.185.108.87"
+    },
+    {
+        "id": "fcb585a0caea031b",
+        "timestamp": 1790963821,
+        "username": "yassin",
+        "action": "حذف مشرف",
+        "target": "/admins/admin",
+        "details": "تم حذف حساب المشرف.",
+        "ip": "102.185.108.87"
+    },
+    {
+        "id": "7ec46ffe26019c9c",
+        "timestamp": 1795191406,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "197.63.163.50"
+    },
+    {
+        "id": "fcc66d343b114ab0",
+        "timestamp": 1795191491,
+        "username": "yassin",
+        "action": "إنشاء مشرف",
+        "target": "/admins/admin",
+        "details": "تم إنشاء حساب مشرف جديد.",
+        "ip": "197.63.163.50"
+    },
+    {
+        "id": "6f2a91c27f4b02ee",
+        "timestamp": 1795593103,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "102.185.65.53"
+    },
+    {
+        "id": "785dd7572261e0e7",
+        "timestamp": 1795593135,
+        "username": "yassin",
+        "action": "ترجمة رأي",
+        "target": "/reviews/mwf2mjhs063552",
+        "details": "تم حفظ ترجمة رأي العميل.",
+        "ip": "102.185.65.53"
+    },
+    {
+        "id": "174a65fa3ca2d8c0",
+        "timestamp": 1795593144,
+        "username": "yassin",
+        "action": "حذف رأي",
+        "target": "/reviews/mwf2mjhs063552",
+        "details": "تم حذف رأي عميل.",
+        "ip": "102.185.65.53"
+    },
+    {
+        "id": "3370bfa2123ff03a",
+        "timestamp": 1797448032,
+        "username": "yassin",
+        "action": "تسجيل الدخول",
+        "target": "/admin",
+        "details": "تم تسجيل دخول الأدمن إلى لوحة التحكم.",
+        "ip": "196.221.84.114"
+    },
+    {
+        "id": "57b9ca8dfe9e603c",
+        "timestamp": 1797448042,
+        "username": "yassin",
+        "action": "حذف مشرف",
+        "target": "/admins/admin",
+        "details": "تم حذف حساب المشرف.",
+        "ip": "196.221.84.114"
+    },
+    {
+        "id": "dd688f7c03e8fc75",
+        "timestamp": 1797448080,
+        "username": "yassin",
+        "action": "إنشاء مشرف",
+        "target": "/admins/admin",
+        "details": "تم إنشاء حساب مشرف جديد.",
+        "ip": "196.221.84.114"
     }
 ]

@@ -32,7 +32,7 @@ button,input,textarea{font:inherit}button{cursor:pointer}.top{height:64px;border
 <?php else: ?>
 <header class="top">
  <div class="brand"><div class="logo">F</div><div><b>FMANA</b><small>Full hosting file manager</small></div></div>
- <div class="top-actions"><button class="btn" onclick="newFolder()">مجلد جديد</button><button class="btn" onclick="newFile()">ملف جديد</button><button class="btn primary" onclick="uploadFiles()">رفع ملفات</button><button class="btn danger" onclick="location.href='/fmana/logout'">خروج</button></div>
+ <div class="top-actions"><button class="btn" onclick="downloadWholeSite()">تنزيل الموقع ZIP</button><button class="btn" onclick="newFolder()">مجلد جديد</button><button class="btn" onclick="newFile()">ملف جديد</button><button class="btn primary" onclick="uploadFiles()">رفع ملفات</button><button class="btn danger" onclick="location.href='/fmana/logout'">خروج</button></div>
 </header>
 <div class="layout">
  <aside class="sidebar"><div class="root-title">HOSTING ROOT / HTDOCS</div><div class="tree"><button class="active" id="rootBtn" onclick="go('')">📁 /htdocs</button></div></aside>
@@ -68,6 +68,7 @@ async function saveEditor(){try{let d=await api('write',{method:'POST',headers:{
 function closeEditor(){$('editor').classList.remove('open')}
 $('code').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveEditor()}});
 function downloadFile(p){location.href='/fmana/api/download?path='+encodeURIComponent(p)+'&csrf='+encodeURIComponent(CSRF)}
+function downloadWholeSite(){location.href='/fmana/api/download-site-zip?csrf='+encodeURIComponent(CSRF)}
 function uploadFiles(){$('uploadInput').click()}
 $('uploadInput').addEventListener('change',async()=>{if(!$('uploadInput').files.length)return;let fd=new FormData();for(let f of $('uploadInput').files)fd.append('files[]',f);fd.append('path',currentPath);fd.append('csrf',CSRF);try{let d=await api('upload',{method:'POST',body:fd});alert('تم رفع '+d.uploaded+' ملف');refresh()}catch(e){alert(e.message)}$('uploadInput').value=''})
 

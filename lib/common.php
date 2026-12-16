@@ -8,6 +8,9 @@ function h(mixed $value): string
 
 function json_response(array $payload, int $status = 200): never
 {
+    if (($payload['success'] ?? false) === true && !empty($GLOBALS['adminUndoToken']) && !isset($payload['undo'])) {
+        $payload['undo'] = ['token'=>(string)$GLOBALS['adminUndoToken'],'expires_in'=>15];
+    }
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
     echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

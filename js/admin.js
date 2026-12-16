@@ -129,6 +129,7 @@
 
     const response = await fetch(url, options);
     const result = await response.json();
+    if (result?.undo) window.registerAdminUndo?.(result.undo);
     return result;
 }
 
@@ -382,13 +383,10 @@
             
             const files = Array.from(selectedFiles);
             let deleted = 0;
-            for (const filename of files) {
-                try {
-                    const result = await apiPost(deleteUrl, { category: currentCategory, filename });
-                    if (result.success) deleted++;
-                } catch (e) { /* ignore */ }
-            }
-            
+            try {
+                const result = await apiPost('/api/delete-many', { category: currentCategory, filenames: files });
+                deleted = Number(result.deleted || 0);
+            } catch (e) { /* handled below */ }
             showToast(`تم حذف ${deleted} من ${files.length} صورة.`, deleted === files.length ? 'success' : 'warning');
             selectedFiles.clear();
             updateSelectionUI();

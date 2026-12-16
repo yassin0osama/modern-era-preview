@@ -65,6 +65,40 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
         @media (max-width: 640px) {
             .review-row { flex-wrap: wrap; }
         }
+
+        .identity-settings-card { margin-bottom: 18px; }
+        .identity-settings-card .content-section-head { align-items: flex-start; gap: 10px; }
+        .identity-settings-note { margin: 5px 0 0; color: var(--text-muted, #777282); font-size: .82rem; line-height: 1.7; }
+        .identity-colors-grid, .typography-settings-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+        }
+        .identity-color-field, .typography-size-field {
+            border: 1px solid rgba(246,116,31,.13); border-radius: 10px; padding: 13px 14px;
+            background: rgba(255,255,255,.025);
+        }
+        .identity-color-field label, .typography-size-field label {
+            display: block; font-weight: 700; margin-bottom: 8px; font-size: .88rem;
+        }
+        .identity-color-control { display: flex; align-items: center; gap: 10px; }
+        .identity-color-control input[type="color"] {
+            width: 58px; height: 42px; padding: 3px; border: 1px solid var(--border, #e5deed);
+            border-radius: 9px; background: transparent; cursor: pointer; flex: 0 0 auto;
+        }
+        .identity-color-code {
+            direction: ltr; text-align: left; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: .82rem; color: var(--text-muted, #777282);
+        }
+        .typography-size-control { display: flex; align-items: center; gap: 8px; }
+        .typography-size-control input { min-width: 0; }
+        .typography-size-unit { color: var(--text-muted, #777282); font-size: .82rem; flex: 0 0 auto; }
+        .typography-size-help { display:block; margin-top:6px; color:var(--text-muted,#777282); font-size:.75rem; }
+        @media (max-width: 760px) {
+            .identity-colors-grid, .typography-settings-grid { grid-template-columns: 1fr; }
+        }
+
+        #dashboardView{background:#f4f1fa;border:1px solid rgba(37,24,103,.10);border-radius:18px;padding:18px;color:#251867}#dashboardView .dashboard-card,#dashboardView .dashboard-panel{background:#fff!important;border-color:rgba(37,24,103,.12)!important;box-shadow:0 10px 28px rgba(37,24,103,.07)!important}#dashboardView .dashboard-card .num,#dashboardView h3,#dashboardView strong{color:#251867!important}#dashboardView .dashboard-card .lbl,#dashboardView .activity-item small,#dashboardView .muted,#dashboardView .device-head{color:#686276!important}#dashboardView .activity-item{background:#faf9fd;border-color:rgba(37,24,103,.10)!important;color:#312b3b}#dashboardView .device-bar{background:#e7e1ee!important}#dashboardView .btn-outline{background:#fff!important;color:#251867!important;border-color:rgba(37,24,103,.20)!important}#dashboardView .btn-outline:hover{color:#d95a18!important;border-color:#ec6c25!important;background:#fff7f2!important}@media(max-width:640px){#dashboardView{padding:12px}}
+        .dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.dashboard-card{background:#fff;border:1px solid rgba(246,116,31,.15);border-radius:12px;padding:18px;box-shadow:var(--shadow)}.dashboard-card .num{font-size:1.8rem;font-weight:800;color:var(--navy);display:block}.dashboard-card .lbl{font-size:.82rem;color:var(--text-muted)}.dashboard-panels{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-bottom:18px}.dashboard-panel{background:#fff;border:1px solid rgba(246,116,31,.15);border-radius:12px;padding:18px}.dashboard-panel h3{margin:0 0 14px}.device-row{margin:12px 0}.device-head{display:flex;justify-content:space-between;font-size:.84rem;margin-bottom:6px}.device-bar{height:9px;background:#eee8f2;border-radius:999px;overflow:hidden}.device-fill{height:100%;background:var(--gold);border-radius:inherit}.activity-list{display:flex;flex-direction:column;gap:9px}.activity-item{padding:10px 12px;border:1px solid var(--border);border-radius:8px}.activity-item small{display:block;color:var(--text-muted);margin-top:3px}.quick-actions{display:flex;flex-wrap:wrap;gap:9px}.backup-box{background:#fff;border:1px solid rgba(246,116,31,.15);border-radius:12px;padding:20px;margin-top:14px}.backup-actions{display:flex;gap:10px;flex-wrap:wrap}.undo-bar{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#251867;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 12px 35px rgba(0,0,0,.22);display:none;align-items:center;gap:12px;min-width:min(520px,92vw)}.undo-bar.active{display:flex}.undo-bar .undo-msg{flex:1}.undo-count{font-weight:800;color:#f6741f;min-width:32px;text-align:center}.review-translation{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}.review-translation textarea{width:100%;min-height:72px;border:1px solid var(--border);border-radius:8px;padding:9px;font:inherit;resize:vertical}.translation-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}.footer-link-note{font-size:.75rem;color:var(--text-muted);margin-top:4px}
+        @media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}.dashboard-panels{grid-template-columns:1fr}}@media(max-width:520px){.dashboard-grid{grid-template-columns:1fr}}
     </style>
     <link rel="stylesheet" href="/css/premium-admin.css?v=20260905-assets-preview-fix">
 </head>
@@ -104,6 +138,9 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             <div class="nav-section">
                 <span class="nav-label">الإدارة</span>
                 <ul class="nav-list">
+                    <li class="nav-item active" id="navDashboard">
+                        <a href="#dashboard" class="nav-link" onclick="showView('dashboard'); return false;"><i class="fas fa-chart-line"></i><span>الرئيسية</span></a>
+                    </li>
                     <li class="nav-item" id="navAssets">
                         <a href="#assets" class="nav-link" onclick="showView('assets'); return false;">
                             <i class="fas fa-photo-film"></i>
@@ -136,6 +173,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                             <span class="nav-badge"><?= h(count($reviewsList)) ?></span>
                         </a>
                     </li>
+                    <li class="nav-item" id="navBackup"><a href="#backup" class="nav-link" onclick="showView('backup'); return false;"><i class="fas fa-box-archive"></i><span>النسخ الاحتياطي</span></a></li>
                 </ul>
             </div>
         </nav>
@@ -176,8 +214,41 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             </div>
         </header>
 
+        <!-- ══════════ DASHBOARD HOME ══════════ -->
+        <div id="dashboardView">
+            <div class="dashboard-grid">
+                <div class="dashboard-card"><span class="num"><?= h($analytics['total_views'] ?? 0) ?></span><span class="lbl">إجمالي مشاهدات الصفحات</span></div>
+                <div class="dashboard-card"><span class="num"><?= h($analytics['unique_visits'] ?? 0) ?></span><span class="lbl">الزيارات الفريدة</span></div>
+                <div class="dashboard-card"><span class="num"><?= h($analytics['clicks'] ?? 0) ?></span><span class="lbl">النقرات المسجلة</span></div>
+                <div class="dashboard-card"><span class="num"><?= h(count($reviewsList)) ?></span><span class="lbl">آراء العملاء</span></div>
+            </div>
+            <div class="dashboard-panels">
+                <section class="dashboard-panel"><h3><i class="fas fa-clock-rotate-left"></i> آخر النشاطات</h3><div class="activity-list">
+                    <?php if (empty($recentActions)): ?><div class="muted">لا توجد نشاطات مسجلة بعد.</div><?php endif; ?>
+                    <?php foreach (($recentActions ?? []) as $a): ?><div class="activity-item"><strong><?= h($a['action'] ?? '') ?></strong><small><?= h($a['username'] ?? '') ?> · <?= h(format_date_ar(($a['timestamp'] ?? 0) * 1000, true)) ?><?= !empty($a['details']) ? ' · '.h($a['details']) : '' ?></small></div><?php endforeach; ?>
+                </div></section>
+                <section class="dashboard-panel"><h3><i class="fas fa-mobile-screen"></i> أنواع الأجهزة</h3>
+                    <?php $deviceNames=['mobile'=>'جوال','desktop'=>'كمبيوتر','tablet'=>'تابلت']; foreach($deviceNames as $key=>$label): $pct=(float)($analytics['device_percentages'][$key]??0); ?>
+                    <div class="device-row"><div class="device-head"><span><?= h($label) ?></span><strong><?= h($pct) ?>%</strong></div><div class="device-bar"><div class="device-fill" style="width:<?= h($pct) ?>%"></div></div></div><?php endforeach; ?>
+                </section>
+            </div>
+            <div class="dashboard-panels">
+                <section class="dashboard-panel"><h3><i class="fas fa-comments"></i> أحدث الآراء</h3><div class="activity-list">
+                    <?php foreach (array_slice($reviewsList,0,5) as $r): ?><div class="activity-item"><strong><?= h($r['name']??'') ?></strong><small><?= h(u_substr((string)($r['message']??''),0,110)) ?></small></div><?php endforeach; ?>
+                    <?php if(empty($reviewsList)): ?><div class="muted">لا توجد آراء حتى الآن.</div><?php endif; ?>
+                </div></section>
+                <section class="dashboard-panel"><h3><i class="fas fa-bolt"></i> إجراءات سريعة</h3><div class="quick-actions">
+                    <button class="btn btn-primary" onclick="showView('content')"><i class="fas fa-pen-ruler"></i> تعديل المحتوى</button>
+                    <button class="btn btn-outline" onclick="showView('assets')"><i class="fas fa-photo-film"></i> إدارة Assets</button>
+                    <button class="btn btn-outline" onclick="showView('services')"><i class="fas fa-concierge-bell"></i> الخدمات</button>
+                    <button class="btn btn-outline" onclick="showView('reviews')"><i class="fas fa-comment-dots"></i> الآراء</button>
+                    <button class="btn btn-outline" onclick="showView('backup')"><i class="fas fa-box-archive"></i> Backup</button>
+                </div></section>
+            </div>
+        </div>
+
         <!-- ══════════ GALLERY VIEW ══════════ -->
-        <div id="galleryView">
+        <div id="galleryView" style="display:none;">
 
         <!-- Stats Cards -->
         <div class="stats-grid">
@@ -456,10 +527,93 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 <div class="category-actions">
                     <button class="btn btn-primary" id="saveContentBtn" type="button">
                         <i class="fas fa-save"></i>
-                        حفظ كل النصوص
+                        حفظ كل الإعدادات
                     </button>
                 </div>
             </div>
+
+            <?php
+            $themeFields = [
+                ['theme_dark','الخلفية الداكنة'],
+                ['theme_main','الخلفية الرئيسية'],
+                ['theme_secondary','اللون البنفسجي الثانوي'],
+                ['theme_secondary_alt','اللون البنفسجي المساند'],
+                ['theme_accent','لون الهوية البارز'],
+                ['theme_accent_soft','لون الهوية البارز الفاتح'],
+                ['theme_text','لون النص الأساسي'],
+                ['theme_text_soft','لون النص الثانوي'],
+                ['theme_card','لون البطاقات'],
+                ['theme_card_alt','لون البطاقات المساند'],
+            ];
+            $typographyFields = [
+                ['font_size_brand_title','اسم العلامة في الهيدر'],
+                ['font_size_brand_tagline','الوصف تحت اللوجو'],
+                ['font_size_nav','روابط القائمة'],
+                ['font_size_hero_eyebrow','السطر الصغير في الـ Hero'],
+                ['font_size_hero_title','العنوان الرئيسي في الـ Hero'],
+                ['font_size_hero_subtitle','وصف الـ Hero'],
+                ['font_size_buttons','الأزرار وروابط الإجراءات'],
+                ['font_size_stat_value','أرقام الإحصائيات'],
+                ['font_size_stat_label','تسميات الإحصائيات'],
+                ['font_size_section_eyebrow','العناوين الصغيرة للأقسام'],
+                ['font_size_section_title','العناوين الرئيسية للأقسام'],
+                ['font_size_section_body','النصوص والوصف داخل الأقسام'],
+                ['font_size_card_title','عناوين بطاقات الخدمات'],
+                ['font_size_card_body','وصف بطاقات الخدمات'],
+                ['font_size_feature','نصوص المميزات'],
+                ['font_size_review_name','اسم العميل في الآراء'],
+                ['font_size_review_body','نص وتاريخ آراء العملاء'],
+                ['font_size_contact_label','عناوين بيانات التواصل'],
+                ['font_size_contact_value','قيم بيانات التواصل'],
+                ['font_size_footer','نصوص الفوتر'],
+                ['font_size_service_hero_title','عنوان صفحة الخدمة'],
+                ['font_size_service_breadcrumb','مسار التنقل بصفحة الخدمة'],
+                ['font_size_form_title','عناوين نموذج الرأي'],
+                ['font_size_form_hint','الوصف والتعليمات داخل النموذج'],
+                ['font_size_form_label','عناوين حقول النموذج'],
+                ['font_size_form_input','النص داخل حقول النموذج'],
+            ];
+            ?>
+
+            <section class="content-section-card identity-settings-card">
+                <div class="content-section-head">
+                    <div>
+                        <h4><i class="fas fa-palette"></i> ألوان هوية الموقع</h4>
+                        <p class="identity-settings-note">غيّر ألوان الهوية الأساسية من هنا. القيم الحالية مطابقة للتصميم الموجود، لذلك لن يتغير شكل الموقع إلا عند تعديلك للألوان.</p>
+                    </div>
+                </div>
+                <div class="identity-colors-grid">
+                    <?php foreach ($themeFields as [$key,$label]): $colorValue = content_safe_theme_color($content, $key); ?>
+                    <div class="identity-color-field">
+                        <label for="content_<?= h($key) ?>"><?= h($label) ?></label>
+                        <div class="identity-color-control">
+                            <input id="content_<?= h($key) ?>" type="color" data-content-key="<?= h($key) ?>" value="<?= h($colorValue) ?>">
+                            <output class="identity-color-code" for="content_<?= h($key) ?>"><?= h(strtoupper($colorValue)) ?></output>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+
+            <section class="content-section-card identity-settings-card">
+                <div class="content-section-head">
+                    <div>
+                        <h4><i class="fas fa-text-height"></i> أحجام كل نصوص الموقع</h4>
+                        <p class="identity-settings-note">اكتب الحجم بالبكسل لأي مجموعة نصوص تريد التحكم بها. اترك الحقل فارغًا ليظل الحجم الأصلي المتجاوب كما هو بدون أي تغيير.</p>
+                    </div>
+                </div>
+                <div class="typography-settings-grid">
+                    <?php foreach ($typographyFields as [$key,$label]): ?>
+                    <div class="typography-size-field">
+                        <label for="content_<?= h($key) ?>"><?= h($label) ?></label>
+                        <div class="typography-size-control">
+                            <input id="content_<?= h($key) ?>" type="number" class="form-input" data-content-key="<?= h($key) ?>" value="<?= h(content_value($content,$key)) ?>" min="8" max="120" step="0.5" placeholder="الحجم الأصلي">
+                            <span class="typography-size-unit">px</span>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
 
             <?php
             $contentGroups = [
@@ -522,7 +676,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                     ['facebook_url','رابط فيسبوك','url'], ['instagram_url','رابط إنستغرام','url'],
                     ['whatsapp_url','رابط واتساب','url'], ['map_embed_url','رابط الخريطة المضمنة','url'],
                     ['map_open_url','رابط فتح الخريطة','url'], ['map_button_label','نص زر الخريطة','text'],
-                    ['footer_company','اسم الشركة في الفوتر','text'],
+                    ['footer_company','اسم الشركة في الفوتر','text'], ['footer_company_url','رابط اسم الشركة في الفوتر','url'],
                 ],
                 'نصوص صفحات الخدمات والنماذج' => [
                     ['rights_reserved','عبارة حقوق النشر','text'],
@@ -636,7 +790,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             </div>
             <div class="content-save-bar">
                 <span><i class="fas fa-circle-info"></i> احفظ ثم افتح الموقع لمشاهدة التعديل.</span>
-                <button class="btn btn-primary" id="saveContentBtnBottom" type="button"><i class="fas fa-save"></i> حفظ كل النصوص</button>
+                <button class="btn btn-primary" id="saveContentBtnBottom" type="button"><i class="fas fa-save"></i> حفظ كل الإعدادات</button>
             </div>
         </div>
 
@@ -703,6 +857,12 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                             <span class="review-row-date"><?= h(format_date_ar($r['createdAt'] ?? 0, true)) ?></span>
                         </div>
                         <p class="review-row-message"><?= h($r['message'] ?? '') ?></p>
+                        <div class="review-translation">
+                            <label>الترجمة العربية</label><textarea class="review-translation-text" data-lang="ar"><?= h($r['message_ar'] ?? '') ?></textarea>
+                            <div class="translation-actions"><button class="btn btn-outline btn-sm auto-review-translation" data-target="ar"><i class="fas fa-wand-magic-sparkles"></i> ترجمة تلقائية للعربي</button><button class="btn btn-outline btn-sm save-review-translation" data-id="<?= h($r['id']??'') ?>" data-lang="ar"><i class="fas fa-save"></i> حفظ العربي</button></div>
+                            <label style="display:block;margin-top:9px">English translation</label><textarea class="review-translation-text" data-lang="en" dir="ltr"><?= h($r['message_en'] ?? '') ?></textarea>
+                            <div class="translation-actions"><button class="btn btn-outline btn-sm auto-review-translation" data-target="en"><i class="fas fa-wand-magic-sparkles"></i> Auto translate to English</button><button class="btn btn-outline btn-sm save-review-translation" data-id="<?= h($r['id']??'') ?>" data-lang="en"><i class="fas fa-save"></i> Save English</button></div>
+                        </div>
                         <?php if (!empty($r['images'])): ?>
                         <div class="review-row-images">
                             <?php foreach (($r['images'] ?? []) as $img): ?>
@@ -721,8 +881,20 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             </div>
         </div>
 
+
+        <!-- ══════════ BACKUP VIEW ══════════ -->
+        <div id="backupView" style="display:none;">
+            <div class="category-header"><div class="category-title"><i class="fas fa-box-archive"></i><h3>النسخ الاحتياطي والاستعادة</h3></div></div>
+            <div class="backup-box"><h3>نسخة احتياطية للحالة الحالية</h3><p class="identity-settings-note">تشمل إعدادات الموقع وبياناته والمجلدات الحالية وملفات uploads وAssets.</p><div class="backup-actions">
+                <a class="btn btn-primary" href="/api/backup/export"><i class="fas fa-download"></i> Export نسخة احتياطية</a>
+                <button class="btn btn-outline" id="restoreBackupBtn"><i class="fas fa-upload"></i> رفع واستعادة نسخة</button>
+                <input type="file" id="restoreBackupInput" accept=".zyrobackup,application/octet-stream" hidden>
+            </div></div>
+        </div>
+
         <!-- Toast Notifications -->
         <div class="toast-container" id="toastContainer"></div>
+        <div class="undo-bar" id="adminUndoBar"><span class="undo-msg">تم تنفيذ الإجراء.</span><button class="btn btn-primary btn-sm" id="adminUndoBtn">تراجع</button><span class="undo-count" id="adminUndoCount">15</span></div>
     </main>
 
     <!-- ══════════ MODALS ══════════ -->
@@ -912,23 +1084,27 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
 
         // ─── View switching (Gallery / Services / Admins) ───
         function showView(view) {
+            document.getElementById('dashboardView').style.display = view === 'dashboard' ? '' : 'none';
             document.getElementById('galleryView').style.display = view === 'gallery' ? '' : 'none';
             document.getElementById('assetsView').style.display = view === 'assets' ? '' : 'none';
             document.getElementById('servicesView').style.display = view === 'services' ? '' : 'none';
             document.getElementById('contentView').style.display = view === 'content' ? '' : 'none';
             document.getElementById('adminsView').style.display = view === 'admins' ? '' : 'none';
             document.getElementById('reviewsView').style.display = view === 'reviews' ? '' : 'none';
+            document.getElementById('backupView').style.display = view === 'backup' ? '' : 'none';
 
+            document.getElementById('navDashboard').classList.toggle('active', view === 'dashboard');
             document.getElementById('navAssets').classList.toggle('active', view === 'assets');
             document.getElementById('navServices').classList.toggle('active', view === 'services');
             document.getElementById('navContent').classList.toggle('active', view === 'content');
             document.getElementById('navAdmins').classList.toggle('active', view === 'admins');
             document.getElementById('navReviews').classList.toggle('active', view === 'reviews');
+            document.getElementById('navBackup').classList.toggle('active', view === 'backup');
             document.querySelectorAll('#categoryList .nav-item').forEach((li) => {
                 if (view !== 'gallery') li.classList.remove('active');
             });
 
-            const titles = { gallery: 'إدارة الصور', assets: 'إدارة Assets', services: 'إدارة الخدمات', content: 'إدارة النصوص والمحتوى', admins: 'إدارة المشرفين', reviews: 'آراء العملاء' };
+            const titles = { dashboard: 'الرئيسية', gallery: 'إدارة الصور', backup: 'النسخ الاحتياطي', assets: 'إدارة Assets', services: 'إدارة الخدمات', content: 'إدارة النصوص والمحتوى', admins: 'إدارة المشرفين', reviews: 'آراء العملاء' };
             document.querySelector('.page-title').textContent = titles[view];
         }
 
@@ -947,7 +1123,9 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                 headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
                 body: JSON.stringify(data || {}),
             });
-            return res.json();
+            const result = await res.json();
+            if (result?.undo) window.registerAdminUndo?.(result.undo);
+            return result;
         }
 
         function showToast(message, type) {
@@ -982,6 +1160,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             if (replaceFilename) formData.append('replace', replaceFilename);
             const response = await fetch('/api/assets/upload', { method: 'POST', body: formData });
             const result = await response.json();
+            if (result?.undo) window.registerAdminUndo?.(result.undo);
             if (!result.success) throw new Error(result.error || 'فشل رفع صورة Assets.');
             return result;
         }
@@ -1171,6 +1350,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
                     }
                     const uploadResponse = await fetch('/api/upload', { method: 'POST', body: formData });
                     const uploadResult = await uploadResponse.json();
+                    if (uploadResult?.undo) window.registerAdminUndo?.(uploadResult.undo);
                     const uploadedUrl = uploadResult?.results?.[0]?.result?.url || '';
                     if (!uploadResult.success || !uploadedUrl) throw new Error(uploadResult.error || 'فشل رفع الصورة');
 
@@ -1197,6 +1377,13 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             });
         });
 
+        document.querySelectorAll('.identity-color-control input[type="color"]').forEach((input) => {
+            const output = input.parentElement ? input.parentElement.querySelector('.identity-color-code') : null;
+            const syncColorCode = () => { if (output) output.textContent = String(input.value || '').toUpperCase(); };
+            input.addEventListener('input', syncColorCode);
+            syncColorCode();
+        });
+
         async function saveWebsiteContent(button) {
             const payload = {};
             document.querySelectorAll('[data-content-key]').forEach((field) => {
@@ -1208,7 +1395,7 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             try {
                 const result = await apiCall('/api/content', payload);
                 if (result.success) {
-                    showToast('تم حفظ نصوص الموقع بنجاح.', 'success');
+                    showToast('تم حفظ إعدادات الموقع بنجاح.', 'success');
                 } else {
                     showToast(result.error || 'فشل حفظ النصوص', 'error');
                 }
@@ -1274,7 +1461,40 @@ $siteFaviconUrl = content_media_url($content, 'site_favicon_url', '/assets/favic
             });
         });
 
-        if (window.location.hash === '#assets') showView('assets');
+        // ─── 15-second Undo ───
+        let undoTimer = null;
+        window.registerAdminUndo = function(undo) {
+            if (!undo?.token) return;
+            const state = { token: undo.token, expiresAt: Date.now() + (Number(undo.expires_in || 15) * 1000) };
+            sessionStorage.setItem('nasaqAdminUndo', JSON.stringify(state));
+            renderUndo(state);
+        };
+        function renderUndo(state) {
+            const bar=document.getElementById('adminUndoBar'), count=document.getElementById('adminUndoCount');
+            if(!bar||!count)return; clearInterval(undoTimer);
+            const tick=()=>{const left=Math.max(0,Math.ceil((state.expiresAt-Date.now())/1000)); count.textContent=String(left); if(left<=0){bar.classList.remove('active');sessionStorage.removeItem('nasaqAdminUndo');clearInterval(undoTimer);}};
+            bar.classList.add('active'); tick(); undoTimer=setInterval(tick,250);
+        }
+        try { const saved=JSON.parse(sessionStorage.getItem('nasaqAdminUndo')||'null'); if(saved?.token && saved.expiresAt>Date.now()) renderUndo(saved); else sessionStorage.removeItem('nasaqAdminUndo'); } catch(e){}
+        document.getElementById('adminUndoBtn')?.addEventListener('click', async()=>{
+            const saved=JSON.parse(sessionStorage.getItem('nasaqAdminUndo')||'null'); if(!saved?.token)return;
+            const result=await apiCall('/api/undo',{token:saved.token});
+            if(result.success){sessionStorage.removeItem('nasaqAdminUndo');showToast('تم التراجع وإعادة الحالة السابقة.','success');setTimeout(()=>location.reload(),350);}else showToast(result.error||'تعذر التراجع.','error');
+        });
+
+        // ─── Backup restore ───
+        const restoreBtn=document.getElementById('restoreBackupBtn'), restoreInput=document.getElementById('restoreBackupInput');
+        restoreBtn?.addEventListener('click',()=>restoreInput?.click());
+        restoreInput?.addEventListener('change',async()=>{const file=restoreInput.files?.[0];restoreInput.value='';if(!file)return;if(!confirm('سيتم استبدال الإعدادات والمجلدات وملفات الرفع بالحالة الموجودة في النسخة. متابعة؟'))return;const fd=new FormData();fd.append('backup',file);const res=await fetch('/api/backup/restore',{method:'POST',body:fd});const result=await res.json();if(result?.undo)window.registerAdminUndo(result.undo);if(result.success){showToast(result.message||'تمت الاستعادة.','success');setTimeout(()=>location.reload(),700)}else showToast(result.error||'فشلت الاستعادة.','error');});
+
+        // ─── Review translations ───
+        document.querySelectorAll('.save-review-translation').forEach(btn=>btn.addEventListener('click',async()=>{const row=btn.closest('.review-row');const input=row?.querySelector(`.review-translation-text[data-lang="${btn.dataset.lang}"]`);if(!input)return;const result=await apiCall('/api/reviews/translation',{id:btn.dataset.id,language:btn.dataset.lang,text:input.value});if(result.success)showToast('تم حفظ ترجمة الرأي.','success');else showToast(result.error||'فشل حفظ الترجمة.','error');}));
+        document.querySelectorAll('.auto-review-translation').forEach(btn=>btn.addEventListener('click',async()=>{const row=btn.closest('.review-row');const target=btn.dataset.target;const source=target==='en'?(row?.querySelector('.review-translation-text[data-lang="ar"]')?.value||row?.querySelector('.review-row-message')?.textContent||''):(row?.querySelector('.review-translation-text[data-lang="en"]')?.value||row?.querySelector('.review-row-message')?.textContent||'');const output=row?.querySelector(`.review-translation-text[data-lang="${target}"]`);if(!source.trim()||!output)return;const original=btn.innerHTML;btn.disabled=true;btn.innerHTML='<i class="fas fa-spinner fa-spin"></i> جاري الترجمة...';try{const result=await apiCall('/api/reviews/auto-translate',{text:source,target});if(result.success){output.value=result.text;showToast('تمت الترجمة. راجع النص ثم اضغط حفظ.','success')}else showToast(result.error||'تعذر الترجمة.','error')}finally{btn.disabled=false;btn.innerHTML=original}}));
+
+        if (new URLSearchParams(location.search).has('category')) showView('gallery');
+        else if (window.location.hash === '#assets') showView('assets');
+        else if (window.location.hash === '#backup') showView('backup');
+        else showView('dashboard');
     </script>
 </body>
 </html>

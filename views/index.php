@@ -1277,6 +1277,7 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
         }
 
         .footer-copy strong { color: var(--gold); font-weight: 600; }
+        .footer-copy a { color: inherit; text-decoration: none; }
 
         .footer-links {
             display: flex;
@@ -1359,6 +1360,11 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
     </style>
     <link rel="stylesheet" href="/css/gallery.css">
     <link rel="stylesheet" href="/css/premium.css?v=20260905-bilingual">
+    <?php $siteCustomizationCss = content_site_customization_css($content); if ($siteCustomizationCss !== ''): ?>
+    <style id="site-admin-customization">
+<?= $siteCustomizationCss ?>
+    </style>
+    <?php endif; ?>
 </head>
 <body class="site-home lang-<?= h($language) ?>">
 
@@ -1618,7 +1624,7 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
                             <div class="review-card-date"><?= h(format_date_ar($r['createdAt'] ?? 0)) ?></div>
                         </div>
                     </div>
-                    <p class="review-card-message"><?= h($r['message'] ?? '') ?></p>
+                    <p class="review-card-message"><?= h(reviews_message_for_language($r)) ?></p>
                     <?php if (!empty($r['images'])): ?>
                     <div class="review-card-images">
                         <?php foreach (($r['images'] ?? []) as $img): ?>
@@ -1733,7 +1739,8 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
         <div class="container footer-inner">
             <p class="footer-copy">
                 <?= h(content_text($content, 'rights_reserved')) ?> &copy; <?= h($year) ?>
-                <strong><?= h(content_text($content, 'footer_company')) ?></strong>
+                <?php $footerCompanyUrl = trim(content_value($content, 'footer_company_url')); ?>
+                <?php if ($footerCompanyUrl !== ''): ?><a href="<?= h($footerCompanyUrl) ?>" target="_blank" rel="noopener noreferrer"><strong><?= h(content_text($content, 'footer_company')) ?></strong></a><?php else: ?><strong><?= h(content_text($content, 'footer_company')) ?></strong><?php endif; ?>
             </p>
             <div class="footer-links">
                 <a href="#home"><?= h(content_text($content, 'nav_home')) ?></a>
@@ -1820,5 +1827,17 @@ $mapOpenUrl = $validExternalUrl(content_text($content, 'map_open_url'));
             });
         });
     </script>
+
+<script>
+(function(){
+  document.addEventListener('click', function(e){
+    const el=e.target.closest('a,button'); if(!el)return;
+    const target=(el.getAttribute('href')||el.id||el.textContent||el.tagName).trim().slice(0,160);
+    const payload=JSON.stringify({target:target,page:location.pathname});
+    try{ if(navigator.sendBeacon){ navigator.sendBeacon('/api/analytics/click',new Blob([payload],{type:'application/json'})); } else { fetch('/api/analytics/click',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true}); } }catch(_e){}
+  },{capture:true});
+})();
+</script>
+
 </body>
 </html>

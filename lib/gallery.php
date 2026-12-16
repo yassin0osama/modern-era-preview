@@ -52,7 +52,7 @@ function gallery_ensure_upload_dir(string $category): string
     }
     $htaccess = $dir . '/.htaccess';
     if (!is_file($htaccess)) {
-        file_put_contents($htaccess, "Options -Indexes\n<FilesMatch \"\\.(php|php\\.|php3|php4|php5|phtml|pl|py|jsp|asp|sh|cgi)\">\nRequire all denied\n</FilesMatch>\n");
+        file_put_contents($htaccess, "<FilesMatch \"\\.(php|php\\.|php3|php4|php5|phtml|pl|py|jsp|asp|sh|cgi)\">\nRequire all denied\n</FilesMatch>\n");
     }
     return $dir;
 }

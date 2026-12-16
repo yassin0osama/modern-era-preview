@@ -70,6 +70,13 @@ function auth_logout(): void
     session_destroy();
 }
 
+function auth_is_owner_current(): bool
+{
+    global $config;
+    if (!auth_is_authenticated()) return false;
+    return strcasecmp((string)($_SESSION['username'] ?? ''), (string)$config['OWNER_ADMIN_USERNAME']) === 0;
+}
+
 function auth_current_user(): ?array
 {
     if (!auth_is_authenticated()) return null;

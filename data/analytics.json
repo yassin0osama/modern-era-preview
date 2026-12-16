@@ -1,0 +1,169 @@
+{
+    "total_views": 73,
+    "unique_visits": 54,
+    "clicks": 15,
+    "devices": {
+        "mobile": 35,
+        "desktop": 38,
+        "tablet": 0
+    },
+    "pages": {
+        "/": 72,
+        "/service/لوحات-اعلانية": 1
+    },
+    "days": {
+        "2026-09-16": {
+            "views": 4,
+            "visits": 4
+        },
+        "2026-09-17": {
+            "views": 7,
+            "visits": 1
+        },
+        "2026-09-25": {
+            "views": 1,
+            "visits": 1
+        },
+        "2026-09-26": {
+            "views": 1,
+            "visits": 1
+        },
+        "2026-10-02": {
+            "views": 9,
+            "visits": 8
+        },
+        "2026-10-03": {
+            "views": 1,
+            "visits": 1
+        },
+        "2026-10-14": {
+            "views": 2,
+            "visits": 2
+        },
+        "2026-10-22": {
+            "views": 1,
+            "visits": 1
+        },
+        "2026-10-23": {
+            "views": 17,
+            "visits": 10
+        },
+        "2026-10-27": {
+            "views": 7,
+            "visits": 7
+        },
+        "2026-11-02": {
+            "views": 1,
+            "visits": 1
+        },
+        "2026-11-13": {
+            "views": 2,
+            "visits": 1
+        },
+        "2026-11-14": {
+            "views": 2,
+            "visits": 2
+        },
+        "2026-11-16": {
+            "views": 1,
+            "visits": 1
+        },
+        "2026-11-20": {
+            "views": 7,
+            "visits": 6
+        },
+        "2026-11-25": {
+            "views": 1,
+            "visits": 1
+        },
+        "2026-11-26": {
+            "views": 3,
+            "visits": 1
+        },
+        "2026-12-10": {
+            "views": 1,
+            "visits": 1
+        },
+        "2026-12-16": {
+            "views": 5,
+            "visits": 4
+        }
+    },
+    "recent_clicks": [
+        {
+            "target": "#contact",
+            "page": "/",
+            "time": 1790963555
+        },
+        {
+            "target": "openReviewModalBtn",
+            "page": "/",
+            "time": 1792753699
+        },
+        {
+            "target": "/?i=2&lang=en",
+            "page": "/",
+            "time": 1792753728
+        },
+        {
+            "target": "/?i=2&lang=ar",
+            "page": "/",
+            "time": 1792754039
+        },
+        {
+            "target": "/service/لوحات-اعلانية",
+            "page": "/",
+            "time": 1792777358
+        },
+        {
+            "target": "/#services",
+            "page": "/service/%D9%84%D9%88%D8%AD%D8%A7%D8%AA-%D8%A7%D8%B9%D9%84%D8%A7%D9%86%D9%8A%D8%A9",
+            "time": 1792777365
+        },
+        {
+            "target": "#about",
+            "page": "/",
+            "time": 1792777380
+        },
+        {
+            "target": "#about",
+            "page": "/",
+            "time": 1792777390
+        },
+        {
+            "target": "#services",
+            "page": "/",
+            "time": 1792777392
+        },
+        {
+            "target": "/?lang=en",
+            "page": "/",
+            "time": 1792777394
+        },
+        {
+            "target": "/?lang=ar",
+            "page": "/",
+            "time": 1792777399
+        },
+        {
+            "target": "openReviewModalBtn",
+            "page": "/",
+            "time": 1794579867
+        },
+        {
+            "target": "reviewSubmitBtn",
+            "page": "/",
+            "time": 1794580048
+        },
+        {
+            "target": "/?lang=en",
+            "page": "/",
+            "time": 1795714491
+        },
+        {
+            "target": "/?lang=ar",
+            "page": "/",
+            "time": 1795714495
+        }
+    ]
+}

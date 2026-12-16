@@ -46,6 +46,11 @@ $isEnglish = $language === 'en';
         }
     </style>
     <link rel="stylesheet" href="/css/premium-not-found.css?v=20260715">
+    <?php $siteCustomizationCss = content_site_customization_css($content); if ($siteCustomizationCss !== ''): ?>
+    <style id="site-admin-customization">
+<?= $siteCustomizationCss ?>
+    </style>
+    <?php endif; ?>
 </head>
 <body class="site-not-found">
     <div>

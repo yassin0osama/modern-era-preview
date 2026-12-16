@@ -57,7 +57,8 @@ function reviews_create(array $fields, array $files = []): array
         if (($result['success'] ?? false) === true) $images[] = ['filename'=>$result['filename'],'url'=>$result['url']];
     }
     $review = [
-        'id'=>$id,'name'=>$name,'phone'=>$phone,'message'=>$message,'images'=>$images,
+        'id'=>$id,'name'=>$name,'phone'=>$phone,'message'=>$message,
+        'message_ar'=>'','message_en'=>'','images'=>$images,
         'createdAt'=>(int)floor(microtime(true)*1000),
     ];
     $reviews = reviews_read_all(); $reviews[] = $review;
@@ -100,4 +101,48 @@ function reviews_record_submission(string $ip): void
     $all = json_read_file(reviews_rate_file(), []); $key = hash('sha256',$ip);
     $all[$key] = array_values((array)($all[$key] ?? [])); $all[$key][] = time();
     json_write_file(reviews_rate_file(), $all);
+}
+
+
+function reviews_message_for_language(array $review, ?string $language = null): string
+{
+    $language = $language ?? content_current_language();
+    $key = $language === 'en' ? 'message_en' : 'message_ar';
+    $translated = trim((string)($review[$key] ?? ''));
+    return $translated !== '' ? $translated : (string)($review['message'] ?? '');
+}
+
+function reviews_save_translation(string $id, string $language, string $text): array
+{
+    $id = trim($id); $language = strtolower(trim($language)); $text = trim($text);
+    if ($id === '') return ['success'=>false,'error'=>'معرف الرأي مطلوب.'];
+    if (!in_array($language, ['ar','en'], true)) return ['success'=>false,'error'=>'لغة الترجمة غير صالحة.'];
+    if (u_strlen($text) > 1500) return ['success'=>false,'error'=>'الترجمة أطول من الحد المسموح.'];
+    $reviews = reviews_read_all(); $found = false; $updated = null;
+    foreach ($reviews as &$review) {
+        if (($review['id'] ?? '') !== $id) continue;
+        $review['message_' . $language] = $text;
+        $updated = $review; $found = true; break;
+    }
+    unset($review);
+    if (!$found) return ['success'=>false,'error'=>'الرأي غير موجود.'];
+    if (!reviews_write_all($reviews)) return ['success'=>false,'error'=>'تعذر حفظ الترجمة.'];
+    return ['success'=>true,'review'=>$updated];
+}
+
+function reviews_auto_translate_text(string $text, string $targetLanguage): array
+{
+    $text = trim($text); $targetLanguage = strtolower(trim($targetLanguage));
+    if ($text === '') return ['success'=>false,'error'=>'لا يوجد نص لترجمته.'];
+    if (!in_array($targetLanguage, ['ar','en'], true)) return ['success'=>false,'error'=>'لغة الترجمة غير صالحة.'];
+    $url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' . rawurlencode($targetLanguage) . '&dt=t&q=' . rawurlencode($text);
+    $context = stream_context_create(['http'=>['timeout'=>8,'header'=>"User-Agent: Mozilla/5.0\r\nAccept: application/json\r\n"]]);
+    $raw = @file_get_contents($url, false, $context);
+    if ($raw === false) return ['success'=>false,'error'=>'تعذر الوصول لخدمة الترجمة التلقائية الآن. يمكنك كتابة الترجمة يدويًا.'];
+    $decoded = json_decode($raw, true);
+    if (!is_array($decoded) || !is_array($decoded[0] ?? null)) return ['success'=>false,'error'=>'استجابة خدمة الترجمة غير صالحة.'];
+    $translated = '';
+    foreach ($decoded[0] as $part) if (is_array($part) && isset($part[0])) $translated .= (string)$part[0];
+    $translated = trim($translated);
+    return $translated !== '' ? ['success'=>true,'text'=>$translated] : ['success'=>false,'error'=>'لم تُرجع خدمة الترجمة نصًا.'];
 }

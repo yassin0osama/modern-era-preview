@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/config/config.php';
 require __DIR__ . '/lib/common.php';
+require __DIR__ . '/lib/archive.php';
+require __DIR__ . '/lib/backup.php';
 require __DIR__ . '/lib/gallery.php';
 require __DIR__ . '/lib/admins.php';
 require __DIR__ . '/lib/services.php';
@@ -12,6 +14,8 @@ require __DIR__ . '/lib/reviews.php';
 require __DIR__ . '/lib/auth.php';
 require __DIR__ . '/lib/fmana.php';
 require __DIR__ . '/lib/racti.php';
+require __DIR__ . '/lib/undo.php';
+require __DIR__ . '/lib/analytics.php';
 
 auth_start_session();
 
@@ -59,6 +63,7 @@ function cleanup_temp_files(array $files): void
 // Public pages
 // ─────────────────────────────────────────────
 if ($method === 'GET' && route_is('/')) {
+    analytics_track_view('/');
     $language = content_current_language();
     $heroImages = gallery_get_ordered_images('hero');
     $aboutImages = gallery_get_ordered_images('about');
@@ -90,6 +95,7 @@ if ($method === 'GET' && route_is('/')) {
 }
 
 if ($method === 'GET' && preg_match('#^/service/([^/]+)$#u', $path, $matches)) {
+    analytics_track_view($path);
     $service = services_get_by_slug($matches[1]);
     if (!$service) {
         http_response_code(404);
@@ -176,12 +182,15 @@ if ($method === 'GET' && route_is('/admin/dashboard')) {
         'assetsList'=>assets_list(),
         'content'=>content_get_all(),
         'config'=>$config,
+        'analytics'=>analytics_summary(),
+        'recentActions'=>racti_actions(8),
     ]);
     exit;
 }
 
 // ─────────────────────────────────────────────
-// Private RACTI admin activity log
+// Private RACTI owner activity log
+if (str_starts_with($path, '/racti') && auth_is_authenticated() && !auth_is_owner_current()) { http_response_code(403); echo 'Owner access only.'; exit; }
 // ─────────────────────────────────────────────
 if ($method === 'GET' && route_is('/racti')) {
     if (!racti_is_authenticated()) {
@@ -208,7 +217,8 @@ if ($method === 'GET' && route_is('/racti/logout')) {
 }
 
 // ─────────────────────────────────────────────
-// Private FMANA file manager
+// Private FMANA owner file manager
+if (str_starts_with($path, '/fmana') && auth_is_authenticated() && !auth_is_owner_current()) { http_response_code(403); echo 'Owner access only.'; exit; }
 // ─────────────────────────────────────────────
 if ($method === 'GET' && route_is('/fmana')) {
     if (!fmana_is_authenticated()) {
@@ -257,6 +267,13 @@ if (str_starts_with($path, '/fmana/api/')) {
             readfile($file);
             exit;
         }
+        if ($method === 'GET' && $sub === 'download-site-zip') {
+            $zip = archive_create_zip(fmana_root(), ['data/undo']);
+            header('Content-Type: application/zip');
+            header('Content-Length: '.(string)filesize($zip));
+            header('Content-Disposition: attachment; filename="website-backup-'.date('Ymd-His').'.zip"');
+            readfile($zip); @unlink($zip); exit;
+        }
         if ($method === 'POST' && $sub === 'write') {
             $data=request_data(); fmana_write((string)($data['path']??''),(string)($data['content']??''));
             json_response(['success'=>true]);
@@ -293,6 +310,9 @@ if (str_starts_with($path, '/fmana/api/')) {
 // API
 // ─────────────────────────────────────────────
 if (str_starts_with($path, '/api/')) {
+    if (undo_should_snapshot($path, $method)) {
+        $GLOBALS['adminUndoToken'] = undo_create_snapshot();
+    }
     if ($method === 'POST' && route_is('/api/assets/upload')) {
         auth_require(true);
         $files = normalize_uploaded_files('assets');
@@ -392,6 +412,14 @@ if (str_starts_with($path, '/api/')) {
         api_error(implode(' ',array_keys($errors)) ?: 'فشل رفع جميع الملفات.');
     }
 
+    if ($method === 'POST' && route_is('/api/delete-many')) {
+        auth_require(true); $data=request_data(); $category=trim((string)($data['category']??'')); $filenames=is_array($data['filenames']??null)?$data['filenames']:[];
+        if($category===''||!$filenames) api_error('المجلد وقائمة الملفات مطلوبان.'); if(!gallery_valid_category($category)) api_error('معرف المجلد غير صالح.',403);
+        $deleted=0; $errors=[]; foreach($filenames as $filename){$result=gallery_delete_image($category,(string)$filename); if($result['success']??false)$deleted++; else $errors[]=$result['error']??'فشل الحذف';}
+        if($deleted>0){racti_log_action('حذف صور متعددة','/uploads/'.$category,'تم حذف '.$deleted.' صورة.');json_response(['success'=>true,'deleted'=>$deleted,'failed'=>count($filenames)-$deleted,'errors'=>$errors]);}
+        api_error(implode(' ',array_unique($errors))?:'فشل حذف الصور.');
+    }
+
     if ($method === 'POST' && route_is('/api/delete')) {
         auth_require(true); $data=request_data();
         $category=trim((string)($data['category']??'')); $filename=(string)($data['filename']??'');
@@ -477,6 +505,41 @@ if (str_starts_with($path, '/api/')) {
 
     if ($method === 'POST' && route_is('/api/reviews/delete')) {
         auth_require(true);$data=request_data();if(empty($data['id']))api_error('معرف الرأي مطلوب.');$result=reviews_remove($data['id']);if($result['success']??false) { racti_log_action('حذف رأي', '/reviews/' . ($data['id'] ?? ''), 'تم حذف رأي عميل.'); json_response(['success'=>true]); }api_error($result['error']??'فشل في حذف الرأي.');
+    }
+
+    if ($method === 'POST' && route_is('/api/reviews/auto-translate')) {
+        auth_require(true); $data=request_data(); $result=reviews_auto_translate_text((string)($data['text']??''),(string)($data['target']??''));
+        if($result['success']??false) json_response(['success'=>true,'text'=>$result['text']]);
+        api_error($result['error']??'تعذر الترجمة.');
+    }
+
+    if ($method === 'POST' && route_is('/api/reviews/translation')) {
+        auth_require(true); $data=request_data();
+        $result=reviews_save_translation((string)($data['id']??''),(string)($data['language']??''),(string)($data['text']??''));
+        if($result['success']??false){ racti_log_action('ترجمة رأي', '/reviews/' . ($data['id']??''), 'تم حفظ ترجمة رأي العميل.'); json_response(['success'=>true,'review'=>$result['review']]); }
+        api_error($result['error']??'فشل حفظ الترجمة.');
+    }
+
+    if ($method === 'POST' && route_is('/api/analytics/click')) {
+        $data=request_data(); analytics_track_click((string)($data['target']??''),(string)($data['page']??'')); json_response(['success'=>true]);
+    }
+
+    if ($method === 'GET' && route_is('/api/backup/export')) {
+        auth_require(true); $tmp=backup_export_temp();
+        header('Content-Type: application/octet-stream'); header('Content-Length: '.(string)filesize($tmp));
+        header('Content-Disposition: attachment; filename="zyro-backup-'.date('Ymd-His').'.zyrobackup"'); readfile($tmp); @unlink($tmp); exit;
+    }
+
+    if ($method === 'POST' && route_is('/api/backup/restore')) {
+        auth_require(true); if(empty($_FILES['backup'])) api_error('اختر ملف النسخة الاحتياطية.');
+        try { backup_restore_uploaded($_FILES['backup']); racti_log_action('استعادة نسخة احتياطية','/backup','تمت استعادة إعدادات وملفات الموقع من نسخة احتياطية.'); json_response(['success'=>true,'message'=>'تمت استعادة النسخة الاحتياطية بنجاح.']); }
+        catch(Throwable $e){ api_error($e->getMessage()); }
+    }
+
+    if ($method === 'POST' && route_is('/api/undo')) {
+        auth_require(true); $data=request_data(); $result=undo_restore((string)($data['token']??''));
+        if($result['success']??false){ racti_log_action('تراجع عن إجراء','/admin','تم استرجاع الحالة السابقة خلال مهلة التراجع.'); json_response(['success'=>true]); }
+        api_error($result['error']??'تعذر التراجع.');
     }
 
     api_error('المسار غير موجود.',404);
