@@ -136,7 +136,7 @@ if (!$allowedViews) $allowedViews[] = 'none';
         .label-with-action{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
         .settings-card{padding:20px}
         .backup-box{background:#251b68!important;border:1px solid rgba(238,238,239,.10)!important;color:#eeeeef!important;border-radius:16px!important;box-shadow:none!important}.backup-box h3,.backup-box strong{color:#eeeeef!important}.backup-box .identity-settings-note{color:#b4afc9!important}.backup-box .identity-settings-note b{color:#f08a45}
-        .backup-auto-note{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}.backup-auto-note>i{font-size:1.3rem;color:#ec6c25;margin-top:3px}.backup-auto-note strong{display:block;margin-bottom:4px}
+        .backup-auto-note{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}.backup-auto-note>i{font-size:1.3rem;color:#ec6c25;margin-top:3px}.backup-auto-note strong{display:block;margin-bottom:4px}.backup-auto-body{flex:1;min-width:0}.backup-auto-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.backup-auto-head strong{margin:0;font-size:1.05rem}.backup-interval-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}.backup-interval-row[hidden]{display:none}.backup-interval-row label{font-weight:700;color:#eeeeef}.backup-interval-row select{width:auto;min-width:160px;flex:0 1 220px}
         .settings-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:20px}
         .settings-toggle-text h4{margin:0 0 6px;display:flex;gap:8px;align-items:center}
         .switch-control{display:inline-flex;align-items:center;gap:10px;cursor:pointer;flex:0 0 auto}
@@ -989,14 +989,36 @@ if (!$allowedViews) $allowedViews[] = 'none';
         <!-- ══════════ BACKUP VIEW ══════════ -->
         <?php if ($can('backup')): ?>
         <div id="backupView" style="display:none;">
-            <div class="category-header"><div class="category-title"><i class="fas fa-box-archive"></i><div><h3>النسخ الاحتياطي والاستعادة</h3><p class="content-admin-hint">نسخ يومية تلقائية محفوظة داخل الموقع، ونسخة يدوية في أي وقت.</p></div></div>
+            <div class="category-header"><div class="category-title"><i class="fas fa-box-archive"></i><div><h3>النسخ الاحتياطي والاستعادة</h3><p class="content-admin-hint">نسخ تلقائية محفوظة داخل الموقع، ونسخة يدوية في أي وقت.</p></div></div>
                 <div class="category-actions"><button class="btn btn-primary" id="createStoredBackupBtn" type="button"><i class="fas fa-floppy-disk"></i> حفظ نسخة الآن</button></div>
             </div>
+            <?php
+                $backupSettings = $backupSettings ?? ['enabled'=>true,'interval_days'=>1];
+                $backupIntervals = autobackup_interval_options();
+                $backupNextAt = autobackup_next_run_at();
+            ?>
             <div class="backup-box backup-auto-note">
                 <i class="fas fa-clock"></i>
-                <div>
-                    <strong>النسخ اليومي التلقائي يعمل</strong>
-                    <p class="identity-settings-note">كل يوم الساعة 11:55 مساءً بتوقيت السعودية يتم حفظ نسخة كاملة من الموقع بالتاريخ والساعة، <b>فقط إذا تم تغيير أي شيء في هذا اليوم</b> (نصوص، ألوان، صور، خدمات، آراء، مشرفين). يتم الاحتفاظ بآخر <?= h(autobackup_keep()) ?> نسخة تلقائية، والنسخ اليدوية لا تُحذف تلقائيًا.</p>
+                <div class="backup-auto-body">
+                    <div class="backup-auto-head">
+                        <strong>النسخ التلقائي</strong>
+                        <label class="switch-control" for="autoBackupEnabled">
+                            <input type="checkbox" id="autoBackupEnabled"<?= $backupSettings['enabled'] ? ' checked' : '' ?>>
+                            <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+                            <span class="switch-label" id="autoBackupEnabledLabel"><?= $backupSettings['enabled'] ? 'مفعّل' : 'متوقف' ?></span>
+                        </label>
+                    </div>
+                    <div class="backup-interval-row" id="autoBackupIntervalRow"<?= $backupSettings['enabled'] ? '' : ' hidden' ?>>
+                        <label for="autoBackupInterval">المدة بين كل نسخة والتالية</label>
+                        <select id="autoBackupInterval" class="form-input">
+                            <?php foreach ($backupIntervals as $days => $label): ?>
+                            <option value="<?= (int)$days ?>"<?= (int)$backupSettings['interval_days'] === (int)$days ? ' selected' : '' ?>><?= h($label) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <button class="btn btn-primary btn-sm" id="saveAutoBackupBtn" type="button"><i class="fas fa-save"></i> حفظ</button>
+                    </div>
+                    <p class="identity-settings-note">النسخة تُحفظ الساعة 11:55 مساءً بتوقيت السعودية بالتاريخ والساعة، <b>فقط إذا تم تغيير أي شيء منذ آخر نسخة</b> (نصوص، ألوان، صور، خدمات، آراء، مشرفين). يتم الاحتفاظ بآخر <?= h(autobackup_keep()) ?> نسخة تلقائية، والنسخ اليدوية لا تُحذف تلقائيًا.</p>
+                    <p class="identity-settings-note" id="autoBackupNext"><?php if ($backupNextAt): ?>الفحص القادم: <?= h(autobackup_label($backupNextAt)) ?><?php else: ?>النسخ التلقائي متوقف حاليًا. يمكنك حفظ نسخة يدويًا في أي وقت.<?php endif; ?></p>
                     <?php if (!empty($backupState['last_backup_at'])): ?>
                     <p class="identity-settings-note">آخر نسخة تلقائية: <?= h(autobackup_label((int)$backupState['last_backup_at'])) ?></p>
                     <?php endif; ?>
@@ -1004,14 +1026,14 @@ if (!$allowedViews) $allowedViews[] = 'none';
             </div>
             <div class="settings-list" id="storedBackupsList">
                 <?php if (!$storedBackups): ?>
-                <div class="empty-state"><i class="fas fa-box-archive"></i><h4>لا توجد نسخ محفوظة بعد</h4><p>ستظهر هنا أول نسخة تلقائية في نهاية أول يوم يتم فيه تعديل الموقع.</p></div>
+                <div class="empty-state"><i class="fas fa-box-archive"></i><h4>لا توجد نسخ محفوظة بعد</h4><p>ستظهر هنا النسخ التلقائية بعد أول تعديل على الموقع، أو اضغط «حفظ نسخة الآن».</p></div>
                 <?php endif; ?>
                 <?php foreach ($storedBackups as $backup): ?>
                 <div class="settings-row" data-backup="<?= h($backup['name']) ?>">
                     <div class="settings-row-icon"><i class="fas <?= $backup['kind'] === 'manual' ? 'fa-hand-pointer' : 'fa-clock-rotate-left' ?>"></i></div>
                     <div class="settings-row-info">
                         <strong><?= h(autobackup_label((int)$backup['created'])) ?></strong>
-                        <span><?= $backup['kind'] === 'manual' ? 'نسخة يدوية' : 'نسخة يومية تلقائية' ?> · <?= h(gallery_format_bytes((int)$backup['size'])) ?></span>
+                        <span><?= $backup['kind'] === 'manual' ? 'نسخة يدوية' : 'نسخة تلقائية' ?> · <?= h(gallery_format_bytes((int)$backup['size'])) ?></span>
                     </div>
                     <div class="settings-row-actions">
                         <a class="btn btn-outline btn-sm" href="/api/backups/download?name=<?= h(rawurlencode($backup['name'])) ?>"><i class="fas fa-download"></i> تحميل</a>
@@ -1753,6 +1775,28 @@ if (!$allowedViews) $allowedViews[] = 'none';
             if (result.success) { showToast('تم حفظ الإعدادات.', 'success'); setTimeout(() => { location.hash = '#settings'; location.reload(); }, 450); }
             else showToast(result.error || 'فشل حفظ الإعدادات.', 'error');
         });
+
+        // ─── Automatic backup settings ───
+        const autoBackupToggle = document.getElementById('autoBackupEnabled');
+        async function saveAutoBackupSettings(btn) {
+            if (btn) btn.disabled = true;
+            const result = await apiCall('/api/backups/settings', {
+                enabled: autoBackupToggle.checked,
+                interval_days: Number(document.getElementById('autoBackupInterval').value || 1)
+            });
+            if (btn) btn.disabled = false;
+            if (!result.success) { showToast(result.error || 'تعذر حفظ إعدادات النسخ.', 'error'); return; }
+            document.getElementById('autoBackupNext').textContent = result.next_label
+                ? 'الفحص القادم: ' + result.next_label
+                : 'النسخ التلقائي متوقف حاليًا. يمكنك حفظ نسخة يدويًا في أي وقت.';
+            showToast(result.settings.enabled ? 'تم حفظ إعدادات النسخ التلقائي.' : 'تم إيقاف النسخ التلقائي.', 'success');
+        }
+        autoBackupToggle?.addEventListener('change', () => {
+            document.getElementById('autoBackupEnabledLabel').textContent = autoBackupToggle.checked ? 'مفعّل' : 'متوقف';
+            document.getElementById('autoBackupIntervalRow').hidden = !autoBackupToggle.checked;
+            saveAutoBackupSettings(null);
+        });
+        document.getElementById('saveAutoBackupBtn')?.addEventListener('click', (event) => saveAutoBackupSettings(event.currentTarget));
 
         // ─── Stored backups ───
         document.getElementById('createStoredBackupBtn')?.addEventListener('click', async (event) => {
